@@ -25,9 +25,9 @@ rotationsSensorRechts:PositionSensor = wheel2.getPositionSensor()
 usVorne:DistanceSensor = robot.getDevice("distance sensor1")        # US-Sensoren (0-8)
 gps:GPS = robot.getDevice("gps")                    # GPS-Sensor
 colorSensor = robot.getDevice("colour_sensor")  # Farb-Sensor
-cam_c:Camera = robot.getDevice("camera1")
-cam_r:Camera = robot.getDevice("camera2")
-cam_l:Camera = robot.getDevice("camera3")
+cam_c:Camera = robot.getDevice("camera2")
+cam_r:Camera = robot.getDevice("camera3")
+cam_l:Camera = robot.getDevice("camera1")
 lidar = robot.getDevice("lidar")
 #gyro:Gyro = robot.getDevice("gyro")
 
