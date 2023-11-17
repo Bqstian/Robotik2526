@@ -42,6 +42,7 @@ startZeit = robot.getTime()             # Startzeit für spätere Berechnungen
 cam_c.enable(timeStep)
 cam_r.enable(timeStep)
 cam_l.enable(timeStep)
+lidar.enale(timeStep)
 
 
 counter:int = 0
