@@ -23,14 +23,14 @@ wheel2 = robot.getDevice("wheel2 motor")   # Motor rechtes Rad
 rotationsSensorLinks:PositionSensor = wheel1.getPositionSensor()    # Rotationssensoren
 rotationsSensorRechts:PositionSensor = wheel2.getPositionSensor()
 usVorne:DistanceSensor = robot.getDevice("distance sensor1")        # US-Sensoren (0-8)
-"""
 gps:GPS = robot.getDevice("gps")                    # GPS-Sensor
 colorSensor = robot.getDevice("colour_sensor")  # Farb-Sensor
-cam_c:Camera = robot.getDevice("camera_centre")
-cam_r:Camera = robot.getDevice("camera_right")
-cam_l:Camera = robot.getDevice("camera_left")
-gyro:Gyro = robot.getDevice("gyro")
-"""
+cam_c:Camera = robot.getDevice("camera1")
+cam_r:Camera = robot.getDevice("camera2")
+cam_l:Camera = robot.getDevice("camera3")
+lidar = robot.getDevice("lidar")
+#gyro:Gyro = robot.getDevice("gyro")
+
 # inertial_unit = robot.getDevice("inertial_unit")
 
 # Setup:
@@ -39,16 +39,17 @@ wheel2.setPosition(float("inf"))
 rotationsSensorLinks.enable(timeStep)
 rotationsSensorRechts.enable(timeStep)
 usVorne.enable(timeStep)        # US-Sensor
-"""
 gps.enable(timeStep)                    # GPS-Sensor
 colorSensor.enable(timeStep)            # Farb-Sensor
 startZeit = robot.getTime()             # Startzeit für spätere Berechnungen
 cam_c.enable(timeStep)
 cam_r.enable(timeStep)
-cam_l.enable(timeStep)
-"""
+cam_l.enable(timeStep) 
+lidar.enable(timeStep)
+
 # inertial_unit.enable(timeStep)
 
 counter:int = 0
 while robot.step(timeStep) != -1:
     print(usVorne.getValue())       # wenn mehr als 0.5, erkennt er ein Loch
+print(colorSensor())
