@@ -49,7 +49,130 @@ lidar.enable(timeStep)
 
 # inertial_unit.enable(timeStep)
 
-counter:int = 0
+class comunication:
+    mapSend = False
+    rec = None
+    emi = None
+    score = 0.0
+    timeLeft = 0
+    maxTime:int = 0
+    def __init__(self) -> None:
+        self.rec:Receiver = robot.getDevice("receiver")
+        self.rec.enable(timeStep)
+        self.emi:Emitter = robot.getDevice("emitter")
+
+        self.receive()
+        self.sendGameInfo()
+        self.receive()
+        self.maxTime = self.timeLeft
+    """
+    def sendPos(self, victimType:str):
+        a:(teil | None) = karte.getTeil(int(bewegen.kästchen_x_Richtung()), int(bewegen.kästchen_z_Richtung()))
+        if (a == None):
+            print("Koordinate unbekannt!!!")
+        else:
+            a.victims = victimType
+        if victimType.isspace():
+            print("Fehler: Kein VictimType angegeben, abbrechen")
+            return
+        print("Position für " + victimType + " wird gesendet")
+        bewegen.delay(1500)
+        self.send(struct.pack("i i c", int(gps.getValues()[0] * 100), int(gps.getValues()[2] * 100), bytes(victimType, "utf-8")))
+        bewegen.delay(1500)
+"""
+    def sendLoP(self):
+        self.send(struct.pack('c', 'L'.encode()))
+    
+    def sendEnd(self):
+        self.send(struct.pack('c', b'E'))
+        #self.send(bytes('E', "utf-8"))
+        #self.send(b'E')
+
+    def sendGameInfo(self):
+        self.send(struct.pack('c', 'G'.encode()))
+    
+    def send(self, mes) -> bool:
+        self.emi.send(mes)
+    
+    def sendMap(self, array:np.ndarray) -> None:
+        ## Get shape
+        s = array.shape
+        ## Get shape as bytes
+        s_bytes = struct.pack('2i',*s)
+        array = array.flatten()
+        ## Flattening the matrix and join with ','
+        flatMap = ','.join(str(v) for v in array)
+        #flatMap = ','.join(map(str, array))
+        ## Encode
+        sub_bytes = flatMap.encode('utf-8')
+        ## Add together, shape + map
+        a_bytes = s_bytes + sub_bytes
+        ## Send map data
+        self.emi.send(a_bytes)
+        robot.step(timeStep)
+        #STEP3 Send map evaluate request
+        map_evaluate_request = struct.pack('c', b'M')
+        self.emi.send(map_evaluate_request)
+    
+    def receive(self) -> int:
+        while self.rec.getQueueLength() > 0:
+            data = self.rec.getBytes()
+            if len(data) > 3:       # G:12      L:1
+                tup = struct.unpack('c f i', data)
+            else:
+                tup = struct.unpack('c', data)
+            sign:str = tup[0].decode("utf-8")
+            if sign == "L":
+                self.onLOP()
+            elif sign == "G":
+                if(self.score != tup[1]):
+                    self.onChangePoints(self.score, tup[1])
+                self.score = float(tup[1])
+                self.timeLeft = int(tup[2])
+                #print(self.timeLeft)
+                #print(self.timeLeft <= endGameTime)
+                #if(self.timeLeft <= endGameTime):
+                #    self.onGameEnd()
+                #if(self.timeLeft <= (self.maxTime / 3) *2 and not allowZone2):
+                #    allowZone2 = True
+                #if(self.timeLeft <= (self.maxTime / 3) and allowZone2 and not allowZone3):
+                #    allowZone3 = True
+            else:
+                print(tup)
+            self.rec.nextPacket()
+        return 0
+    
+    def onLOP(self):
+        print("LOP")
+        pass
+
+    def onChangePoints(self, vorher:int, nachher:int):
+        print("Von " + str(vorher) + " zu " + str(nachher))
+        pass
+
+    def onGameEnd(self):
+        if self.mapSend: 
+            self.sendEnd()
+            return 
+        print("Beende die Runde")
+        """
+        karte.uebersetzung()
+        if saveMap: karte.speichern(karte.map)
+        self.sendMap(karte.map)
+        self.mapSend = True
+        self.sendEnd()
+        robot.step(timeStep)
+        pass
+        """
+
+
+
+class tile:
+
+
+
+
+#counter:int = 0
 while robot.step(timeStep) != -1:
     print(usVorne.getValue())       # wenn mehr als 0.5, erkennt er ein Loch
 print(colorSensor())
