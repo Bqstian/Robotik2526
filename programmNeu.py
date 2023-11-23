@@ -167,12 +167,70 @@ class comunication:
 
 
 
-class tile:
+class teil: 
+    x:int = 0
+    z:int = 0
+    besuche:int = 0
+    start:bool = False
+    loch = False
+    wandRechts = False
+    wandLinks = False 
+    wandOben = False
+    wandUnten = False 
+    swamp = False
+    checkpoint = False
+    connectionTile = 0
+    victims = ""
+    otherLeft = False
+    othersRight = False
+    othersFront = False
+    othersBack = False
+    anzahl = 0  # Anzahl an befreien auf diesem Feld
+
+    def __init__(self, x:int, z:int) -> None:
+        self.x = x
+        self.z = z
+
+    def __eq__(self, __o: object) -> bool:
+        try:
+            #__o:teil = __o
+            #print("Vergleiche: " + str(self.x) + ":" + str(self.y) + " - " + str(__o.x) + ":" + str(__o.y))
+            return (self.x, self.z) == (__o.x, __o.z)
+        except AttributeError:
+            return NotImplemented
+
+class navigation:
+    teilX = 0
+    teilZ = 0
+    groeßeRaumAktuell = []
+
+    def __init__(self, x:int, z:int) -> None:
+        self.teilX = x
+        self.teilZ = z
+        self.groeßeRaumAktuell = [self.teilX,self.teilZ]
+    def groeßeRaumBerechnen(self, aktuellesX:int, aktuellesZ:int) -> int:
+        if aktuellesX > self.teilX:
+            self.teilX = aktuellesX
+        if aktuellesZ > self.teilZ:
+            self.teilZ = aktuellesZ
+        self.groeßeRaumAktuell = [self.teilX, self.teilZ]
+        return self.groeßeRaumAktuell
 
 
-
-
-#counter:int = 0
+counter:int = 0
 while robot.step(timeStep) != -1:
+    image = colorSensor.getImage()     
+    r = colorSensor.imageGetRed(image, 1, 0, 0)
+    g = colorSensor.imageGetGreen(image, 1, 0, 0)
+    b = colorSensor.imageGetBlue(image, 1, 0, 0)
+    img_l = cam_l.getImage()
+    img_c = cam_c.getImage()
+    img_r = cam_r.getImage()
+    cam_img_l = np.frombuffer( img_l , np.uint8).reshape(cam_l.getHeight(), cam_l.getWidth(), 4)
+    cam_img_c = np.frombuffer( img_c , np.uint8).reshape(cam_c.getHeight(), cam_c.getWidth(), 4)
+    cam_img_r = np.frombuffer( img_r , np.uint8).reshape(cam_r.getHeight(), cam_r.getWidth(), 4)
+    
+    aktuellesX = round(gps.getValues()[0] / 0.11)
+    aktuellesZ = round(gps.getValues()[2] / 0.11)
     print(usVorne.getValue())       # wenn mehr als 0.5, erkennt er ein Loch
-print(colorSensor())
+    print(colorSensor())
