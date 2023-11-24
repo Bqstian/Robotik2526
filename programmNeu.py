@@ -443,8 +443,305 @@ class navigation:
         # nutzt Map zum Umfahren
         print("An dieser Stelle sollte ein Loch umfahren werden")
         
+class map:
+    # Y ist eigentlich Z
+    
+    tiles: list = []
+    startingTile:teil
+    map: np.ndarray = []
+    groeßtesX:int
+    groeßtesY:int
+    kleinstesX:int
+    kleinstesY:int
+    letztesX:int         # speichert die Koordinaten vom letzten Feld zwischen
+    letztesY:int
+    
+    def __init__(self, grX:int, grZ:int) -> None:
+        self.letztesX = int(bewegen.kästchen_x_Richtung())    
+        self.letztesY = int(bewegen.kästchen_z_Richtung())
+        self.kleinstesX = int(bewegen.kästchen_x_Richtung())    
+        self.kleinstesY = int(bewegen.kästchen_z_Richtung())
+        self.groeßtesX = grX    
+        self.groeßtesY = grZ                # Idee: teilX und teilZ aus Navigation uebergeben
+        self.startingTile = self.neuesTeil(True)
+        
 
-nav:navigation()
+    def getTeil(self, x:int, y:int) -> (teil | None):
+        t = teil(x, y)
+        for a in self.tiles:
+            if a == t:
+                return a
+        return None
+
+    def richtung(self, x: int, y: int) -> int:
+        print(str(x) + " " + str(y) + " " + str(self.letztesX) + " " + str(self.letztesY))
+
+        if(y < self.letztesY and x == self.letztesX):
+
+            print("wir sind nach oben gefahren")
+            return 10
+            # das, was der Roboter vorne sieht, muss nicht verschoben werden
+
+        elif(y > self.letztesY and x == self.letztesX):
+
+            print("wir sind nach unten gefahren")
+            return -10
+            # das, was der Roboter vorne sieht, muss um zwei nach rechts oder links verschoben werden
+    
+        elif(x < self.letztesX and y == self.letztesY):  
+        
+           print("wir sind nach links gefahren")
+           return 20
+            # das, was der Roboter jetzt vorne sieht, muss um einen nach links geschoben werden
+            
+        elif(x > self.letztesX and y == self.letztesY):
+
+            print("wir sind nach rechts gefahren")
+            return -20
+            # das, was der Roboter vorne sieht, muss um einen nach rechts verschoben werden
+        return 0
+    
+    def ueberpruefeFeld(self, x:float, y:float):
+        print("Checking Position: " + str(int(x)) + " - " + str(int(y)))
+        # startDrehung = rotationsSensorRechts.getValue()
+        if(int(x) == self.letztesX and int(y) == self.letztesY):
+            return
+
+        if(teil(int(x), int(y)) in self.tiles):
+            #print("Schon in der Tiles-Liste")
+            return 
+        self.neuesTeil(False)
+
+        # Damit auch bei bekannten Feldern die Variablen noch stimmen?
+        self.letztesX:int = int(bewegen.kästchen_x_Richtung())    
+        self.letztesY:int = int(bewegen.kästchen_z_Richtung())
+        
+        
+        # drehe einmal im Kreis (in der Mitte des Feldes)
+    
+    def lochHinzufügen(self):
+        #Richtung usw. Loch ist immer ein Feld vor dem Roboter
+        # Vielleicht etwas schwer zu bestimmen
+        pass
+
+    def neuesTeil(self, startingTile: bool):   
+        #bewegen.fahre_vorwaerts()
+        #if bewegen.delay(500):
+        #    return
+
+        print(str(int(bewegen.kästchen_x_Richtung())) + " - " + str(int(bewegen.kästchen_z_Richtung())) + " wurde erkannt")
+        richtung:int = self.richtung(int(bewegen.kästchen_x_Richtung()),  int(bewegen.kästchen_z_Richtung()))
+        self.letztesX:int = int(bewegen.kästchen_x_Richtung())    
+        self.letztesY:int = int(bewegen.kästchen_z_Richtung())
+        tile = teil(self.letztesX, self.letztesY)
+        if tile in self.tiles:  
+            return None
+        self.tiles.append(tile)
+        for i in [-2,-1,0]:   # ,1    # hintere Sensoren ignorieren
+            if(zonen.ecke()[i+2] == 2):
+                print("Richtung: " + str(richtung) + " Wert i: " + str(i))
+                stelle:int = richtung + i #self.verschiebenBerechnen(richtung, i)
+                if (stelle == 8) or (stelle == -11) or (stelle == 21) or (stelle == -20):
+                    print("Wand Rechts")
+                    tile.wandRechts = True
+                elif (stelle == 9) or (stelle == -12) or (stelle == 20) or (stelle == -19):
+                    print("Wand Links")
+                    tile.wandLinks = True
+                elif (stelle == 10) or (stelle == -9) or (stelle == 18) or (stelle == -21):
+                    print("Wand Oben")
+                    tile.wandOben = True
+                elif (stelle == 11) or (stelle == -10) or (stelle == 19) or (stelle == -22):
+                    print("Wand Unten")
+                    tile.wandUnten = True
+                    
+            # Bilder sind auch richtungsabhängig
+        
+        if zonen.erkennen(r, g,b ) == 1:
+            tile.loch = True
+        if zonen.erkennen(r, g, b) == 2:
+            tile.swamp = True
+        if zonen.erkennen(r, g, b) == 3:
+            tile.connectionTile = 7
+        if zonen.erkennen(r, g, b) == 4:
+            tile.connectionTile = 8
+        if zonen.erkennen(r, g, b) == 6:
+            tile.connectionTile = 9
+        if(startingTile): tile.start = True
+        #if zonen.erkennen(r, g, b) == 7:
+        #    tile.connectionTile
+
+        #punkteStandAktuell 
+        #if (punkteStandAktuell - punktestandBevor) == 10:
+        #    tile.checkpoint == True
+        
+        if tile.x > self.groeßtesX:
+            self.groeßtesX = tile.x
+        if tile.x < self.kleinstesX:
+            self.kleinstesX = tile.x
+        if tile.y < self.kleinstesY:
+            self.kleinstesY = tile.y
+        if tile.y > self.groeßtesY:
+            self.groeßtesY = tile.y
+        
+        """
+        for i in range(3):
+            bewegen.neunzigGradDrehung_rechts()
+        
+        """
+        #bewegen.fahre_zurueck()
+        #bewegen.delay(500)
+        return tile
+        pass 
+    
+
+    def verschiebenBerechnen(self, richtung: int, seite: int) ->int:
+        wert = richtung + seite
+        if wert == -3:
+            return 1
+        if wert == 2:
+            return -2
+        if wert == -4:
+            return 0
+        return wert
+
+    def stelleImArrayBerechnen(self, cord:int, kleinste:int)->int:
+        return ((cord- kleinste)*4) 
+
+    def speichern(self, karte:np.ndarray):
+        np.savetxt(imagePath + "karte.txt", karte, fmt="%s") # sep=";")
+
+    def uebersetzung(self):
+        bewegen.stoppen()
+        robot.step(timeStep)
+        #self.map:list = []    
+
+        arrayX:int = self.stelleImArrayBerechnen(self.groeßtesX +1, self.kleinstesX) +1
+        arrayY:int = self.stelleImArrayBerechnen(self.groeßtesY +1, self.kleinstesY) +1
+        self.map:np.ndarray = np.zeros((arrayY,arrayX), int)     # Besser so?
+        print("X: " + str(arrayX) + " - Y: " + str(arrayY))
+        #for i in range(self.stelleImArrayBerechnen(self.groeßtesX +1, self.kleinstesX) -1):
+        #    y:list = []
+        #    for j in range(self.stelleImArrayBerechnen(self.groeßtesY +1, self.kleinstesY) -1):
+        #        y.append(0)
+        #    self.map.append(y)
+        
+
+        # Stört bei Tests erst
+        #for i in range(len(self.map)):  #Vorher außen 1 schreiben. Wenn Fehlerhaft wird es wahrscheinlich überschrieben
+        #    i -= 1
+        #    self.map[i][0] = 1
+        #    self.map[i][len(self.map)-1]
+
+
+        print(self.map[0][0])
+
+        t:teil
+        for t in self.tiles:
+            xStelle = self.stelleImArrayBerechnen((t.x), self.kleinstesX)
+            yStelle = self.stelleImArrayBerechnen((t.y), self.kleinstesY) 
+            #print(str(t.x) + ":" + str(t.y) + " - " + str(xStelle) + ":" + str(yStelle))
+            #robot.step(timeStep)
+            if t.start:
+                self.map[yStelle + 1][xStelle + 1] = 5
+                self.map[yStelle + 1][xStelle + 2] = 0
+                self.map[yStelle + 1][xStelle + 3] = 5
+                self.map[yStelle + 2][xStelle + 1] = 0
+                self.map[yStelle + 2][xStelle + 2] = 0
+                self.map[yStelle + 2][xStelle + 3] = 0
+                self.map[yStelle + 3][xStelle + 1] = 5
+                self.map[yStelle + 3][xStelle + 2] = 0
+                self.map[yStelle + 3][xStelle + 3] = 5
+            if t.wandOben or t.wandLinks:
+                self.map[yStelle][xStelle] = 1
+                if t.wandLinks:
+                    self.map[yStelle + 1] [xStelle] = 1
+                    self.map[yStelle + 2] [xStelle] = 1
+                    self.map[yStelle + 3] [xStelle] = 1
+                if t.wandOben:
+                    self.map[yStelle] [xStelle + 1] = 1
+                    self.map[yStelle] [xStelle + 2] = 1
+                    self.map[yStelle] [xStelle + 3] = 1
+            if t.wandRechts or t.wandUnten:
+                self.map[yStelle + 4][xStelle + 4] = 1
+                if t.wandUnten:
+                        self.map[yStelle + 4][xStelle + 1] = 1
+                        self.map[yStelle + 4][xStelle + 2] = 1
+                        self.map[yStelle + 4][xStelle + 3] = 1
+                if t.wandRechts:
+                        self.map[yStelle + 1][xStelle + 4] = 1
+                        self.map[yStelle + 2][xStelle + 4] = 1
+                        self.map[yStelle + 3][xStelle + 4] = 1                       
+            if t.loch:
+                self.map[yStelle + 1][xStelle + 1] = 2
+                self.map[yStelle + 1][xStelle + 2] = 0
+                self.map[yStelle + 1][xStelle + 3] = 2
+                self.map[yStelle + 2][xStelle + 1] = 0
+                self.map[yStelle + 2][xStelle + 2] = 0
+                self.map[yStelle + 2][xStelle + 3] = 0
+                self.map[yStelle + 3][xStelle + 1] = 2
+                self.map[yStelle + 3][xStelle + 2] = 0
+                self.map[yStelle + 3][xStelle + 3] = 2
+            if t.swamp:
+                self.map[yStelle + 1][xStelle + 1] = 3
+                self.map[yStelle + 1][xStelle + 2] = 0
+                self.map[yStelle + 1][xStelle + 3] = 3
+                self.map[yStelle + 2][xStelle + 1] = 0
+                self.map[yStelle + 2][xStelle + 2] = 0
+                self.map[yStelle + 2][xStelle + 3] = 0
+                self.map[yStelle + 3][xStelle + 1] = 3
+                self.map[yStelle + 3][xStelle + 2] = 0
+                self.map[yStelle + 3][xStelle + 3] = 3
+            if t.connectionTile == 7:
+                self.map[yStelle + 1][xStelle + 1] = 6
+                self.map[yStelle + 1][xStelle + 2] = 0
+                self.map[yStelle + 1][xStelle + 3] = 6
+                self.map[yStelle + 2][xStelle + 1] = 0
+                self.map[yStelle + 2][xStelle + 2] = 0
+                self.map[yStelle + 2][xStelle + 3] = 0
+                self.map[yStelle + 3][xStelle + 1] = 6
+                self.map[yStelle + 3][xStelle + 2] = 0
+                self.map[yStelle + 3][xStelle + 3] = 6
+            if t.connectionTile == 8:
+                self.map[yStelle + 1][xStelle + 1] = 7
+                self.map[yStelle + 1][xStelle + 2] = 0
+                self.map[yStelle + 1][xStelle + 3] = 7
+                self.map[yStelle + 2][xStelle + 1] = 0
+                self.map[yStelle + 2][xStelle + 2] = 0
+                self.map[yStelle + 2][xStelle + 3] = 0
+                self.map[yStelle + 3][xStelle + 1] = 7
+                self.map[yStelle + 3][xStelle + 2] = 0
+                self.map[yStelle + 3][xStelle + 3] = 7
+            if t.connectionTile == 9:
+                self.map[yStelle + 1][xStelle + 1] = 8
+                self.map[yStelle + 1][xStelle + 2] = 0
+                self.map[yStelle + 1][xStelle + 3] = 8
+                self.map[yStelle + 2][xStelle + 1] = 0
+                self.map[yStelle + 2][xStelle + 2] = 0
+                self.map[yStelle + 2][xStelle + 3] = 0
+                self.map[yStelle + 3][xStelle + 1] = 8
+                self.map[yStelle + 3][xStelle + 2] = 0
+                self.map[yStelle + 3][xStelle + 3] = 8
+            
+            if t.connectionTile == 10:
+                self.map[yStelle + 1][xStelle + 1] = 9
+                self.map[yStelle + 1][xStelle + 2] = 0
+                self.map[yStelle + 1][xStelle + 3] = 9
+                self.map[yStelle + 2][xStelle + 1] = 0
+                self.map[yStelle + 2][xStelle + 2] = 0
+                self.map[yStelle + 2][xStelle + 3] = 0
+                self.map[yStelle + 3][xStelle + 1] = 9
+                self.map[yStelle + 3][xStelle + 2] = 0
+                self.map[yStelle + 3][xStelle + 3] = 9
+                
+
+        print(self.map)
+        #com.sendMap(self.map)
+        #for x in self.map:
+        #    print(str(self.map[x]))
+
+    
+
+nav:navigation(0,0)
 counter:int = 0
 while robot.step(timeStep) != -1:
     image = colorSensor.getImage()     
@@ -463,8 +760,8 @@ while robot.step(timeStep) != -1:
 
     print(usVorne.getValue())       # wenn mehr als 0.5, erkennt er ein Loch
 
-    if zonen.lochVorUns:
-        nav.lochUmfahren
-
+    #if zonen.lochVorUns:
+    #    nav.lochUmfahren()
+    #    print("Hier koennte Ihre Werbung stehen")
     if zonen.erkennen != 0 and zonen.erkennen != 1 and zonen.erkennen != 2:
         nav.groeßeRaumBerechnen(aktuellesX, aktuellesZ)
