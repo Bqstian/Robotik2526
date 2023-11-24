@@ -42,9 +42,15 @@ startZeit = robot.getTime()             # Startzeit für spätere Berechnungen
 cam_c.enable(timeStep)
 cam_r.enable(timeStep)
 cam_l.enable(timeStep)
-lidar.enale(timeStep)
+lidar.enable(timeStep)
 
 
 counter:int = 0
 while robot.step(timeStep) != -1:
-    print(usVorne.getValue())       # wenn mehr als 0.5, erkennt er ein Loch
+    
+    rangeImage = lidar.getRangeImage();
+    
+    print(str(round(rangeImage[1024],3)) + " ", end='')
+    print(str(round(rangeImage[1152],3)) + " ", end='')
+    print(str(round(rangeImage[1280],3)) + " ", end='')
+    print(str(round(rangeImage[1408],3)) + " ", end='')
