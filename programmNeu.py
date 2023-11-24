@@ -48,9 +48,30 @@ lidar.enable(timeStep)
 counter:int = 0
 while robot.step(timeStep) != -1:
     
-    rangeImage = lidar.getRangeImage();
+    rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
+
+    print(str(len(rangeImage)) + " ", end='')
     
-    print(str(round(rangeImage[1024],3)) + " ", end='')
-    print(str(round(rangeImage[1152],3)) + " ", end='')
-    print(str(round(rangeImage[1280],3)) + " ", end='')
-    print(str(round(rangeImage[1408],3)) + " ", end='')
+    # Print the first 10 values of the range image.
+    # The range image stores the distances from left to right, from first to last layer
+   # for i in range(0, len(rangeImage), 204) :
+   #     print(str(round(rangeImage[i],3)) + " ", end='')
+   #   i = i +10        
+    wheel1.setVelocity(0)
+    wheel2.setVelocity(0) 
+    #if (round(rangeImage[1152],3)) < 0.1:
+        #print("Wand !!!")
+        #wheel1.setVelocity(6.0)
+        #wheel2.setVelocity(-6.0) 
+
+    #if (round(rangeImage[0],3)) < 100:
+    print("Wand links: " + str((round(rangeImage[1024],3))))
+
+    #if (round(rangeImage[512],3)) < 100:
+    print("Wand vorne: " + str(round(rangeImage[1152],3))+  + str(round(rangeImage[600],3)))
+
+    #if (round(rangeImage[1024],3)) < 100:
+    print("Wand rechts: " + str(round(rangeImage[1280],3)))
+
+    #if (round(rangeImage[1536],3)) < 100:
+    print("Wand hinten: " + str(round(rangeImage[1408],3)))
