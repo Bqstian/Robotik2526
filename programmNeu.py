@@ -74,6 +74,195 @@ class zonen:
             return 6
         elif (r >= 35 and r <= 55) and ( g >= 250) and ( b >= 35 and b <= 55):
             return 7
+    def lochVorUns() -> bool:
+        return (round(usVorne.getValue().equals(1)))
+    
+class bewegen: 
+
+    def drehe_rechts():
+        wheel1.setVelocity(6.0)
+        wheel2.setVelocity(-6.0) 
+    def drehe_links():
+        wheel1.setVelocity(-6.0)
+        wheel2.setVelocity(6.0)
+    def fahre_vorwaerts():
+        wheel1.setVelocity(6.0)
+        wheel2.setVelocity(6.0)
+    def fahre_zurueck():
+        wheel1.setVelocity(-6.0)
+        wheel2.setVelocity(-6.0)
+    def stoppen():
+        wheel1.setVelocity(0.0)
+        wheel2.setVelocity(0.0)
+    def fahre_links():
+        wheel1.setVelocity(3.0)
+        wheel2.setVelocity(6.0)
+    def fahre_rechts():
+        wheel1.setVelocity(6.0)    
+        wheel2.setVelocity(3.0)
+
+    """
+    def neunzigGradDrehung_rechts():
+        startwertlinks = rotationsSensorRechts.getValue() 
+        print("Start: " + str(startwertlinks))
+        print("Stop: " + str(startwertlinks + ((math.pi*71)/4)/(math.pi*(20.5)*2)*2*math.pi))
+        while rotationsSensorRechts.getValue() < (startwertlinks + ((math.pi*71)/4)/(math.pi*(20.5)*2)*2*math.pi) and robot.step(timeStep) != -1:
+            robot.step(timeStep)
+            print ("rotation:"  + str(rotationsSensorRechts.getValue()) + "\tts:" + str(robot.step(timeStep))) 
+            bewegen.drehe_rechts()
+    """            
+    def neunzigGradDrehung_rechts_norm():
+        startwert = rotationsSensorLinks.getValue() 
+        bewegen.drehe_rechts()
+        i:int = 0
+        while i < 30 and robot.step(timeStep) == 0 and rotationsSensorLinks.getValue() < (startwert + math.pi/2 + math.pi/6):
+            bewegen.drehe_rechts()
+            print("Drehe rechts")
+            bewegen.delay(20)
+            i+= 1
+            pass
+        robot.step(timeStep)
+        bewegen.stoppen()
+    """
+    def neunzigGradDrehung_links():
+        startwertrechts = rotationsSensorRechts.getValue() 
+        print("Start: " + str(startwertrechts))
+        print("Stop: " + str(startwertrechts + ((math.pi*71)/4)/(math.pi*(20.5)*2)*2*math.pi))
+        while rotationsSensorRechts.getValue() < (startwertrechts + ((math.pi*71)/4)/(math.pi*(20.5)*2)*2*math.pi) and robot.step(timeStep) != -1:
+            robot.step(timeStep)
+            print ("rotation:"  + str(rotationsSensorRechts.getValue()) + "\tts:" + str(robot.step(timeStep))) 
+            bewegen.drehe_links()
+    """
+    def neunzigGradDrehung_links_norm():
+        aZ = bewegen.kästchen_z_Richtung()
+        aX = bewegen.kästchen_x_Richtung()
+        startwert = rotationsSensorRechts.getValue() 
+        anzahl = 0
+        while rotationsSensorRechts.getValue() < (startwert + math.pi/2 + math.pi/6) and robot.step(timeStep) != -1:
+            #print ("rotation:"  + str(rotationsSensorLinks.getValue()) + "\tts:" + str(robot.step(timeStep))) 
+            bewegen.drehe_links()
+            #print("Links drehen" + str(rotationsSensorRechts.getValue()))
+            anzahl = anzahl + 1
+            #print("Anzahl Links Drehungen: " + str(anzahl))
+            """
+            if anzahl > 12 and letztesX == aX and letztesY == aZ:
+                print(" aufhängen") 
+                x = 0
+                while x < 11:
+                    x += 1
+                    image = colorSensor.getImage()  
+                    rot = colorSensor.imageGetRed(image, 1, 0, 0)
+                    gr = colorSensor.imageGetGreen(image, 1, 0, 0)
+                    blau = colorSensor.imageGetBlue(image, 1, 0, 0)
+                    print(str(rot) + str(gr) + str(blau))
+                    if zonen.erkennen(rot, gr, blau):
+                        print(" we found a hole")
+                        break
+                    bewegen.fahre_vorwaerts()
+                    bewegen.delay(50)
+            """
+        bewegen.stoppen()
+            
+    def kleineDrehung_rechts():
+        startwert2 = rotationsSensorRechts.getValue()
+        while rotationsSensorRechts.getValue() > (startwert2 - ((math.pi*71)/12)/(math.pi*(20.5)*2)*2*math.pi) and robot.step(timeStep) != -1:
+            #print ("rotation:"  + str(rotationsSensorLinks.getValue()) + "\tts:" + str(robot.step(timeStep))) 
+            bewegen.drehe_rechts()
+           
+    def kleineDrehung_links():
+        startwert2 = rotationsSensorRechts.getValue()
+        while rotationsSensorRechts.getValue()  (startwert2 - ((3.1416*71)/12)/(3.1416*(20.5)*2)*2*3.1416) and robot.step(timeStep) != -1:
+            #print ("rotation:"  + str(rotationsSensorLinks.getValue()) + "\tts:" + str(robot.step(timeStep))) 
+            bewegen.drehe_links()
+    def fahre_zuKoordinate_xRichtung_links():
+        startwertgpsx4 = bewegen.kästchen_x_Richtung()
+        startwertgpsz4 = bewegen.kästchen_z_Richtung()  
+        abstand = -0.09
+        while bewegen.kästchen_x_Richtung() > (startwertgpsx4 + (abstand)) and robot.step(timeStep) != -1 : 
+            if bewegen.kästchen_z_Richtung() > startwertgpsz4:
+               bewegen.fahre_rechts()
+            elif bewegen.kästchen_z_Richtung() < startwertgpsz4:
+               bewegen.fahre_links()
+            elif bewegen.kästchen_z_Richtung() == startwertgpsz4:
+               bewegen.fahre_vorwaerts()
+    def fahre_zuKoordinate_zRichtung():
+       startwertgpsx2 = bewegen.kästchen_x_Richtung()
+       startwertgpsz2 = bewegen.kästchen_z_Richtung()
+       while bewegen.kästchen_z_Richtung() < (startwertgpsz2 - (0.09)) and robot.step(timeStep) != -1:
+            if bewegen.kästchen_x_Richtung() > startwertgpsx2:
+               bewegen.fahre_rechts()
+            elif bewegen.kästchen_x_Richtung() < startwertgpsx2:
+               bewegen.fahre_links()
+            elif bewegen.kästchen_x_Richtung() == startwertgpsx2:
+               bewegen.fahre_vorwaerts()
+              
+    def fahre_zuKoordinate_xRichtung_rechts():
+        startwertgpsx3 = bewegen.kästchen_x_Richtung()
+        startwertgpsz3 = bewegen.kästchen_z_Richtung()
+        abstand = -0.09
+        while bewegen.kästchen_x_Richtung() > (startwertgpsx3 + (abstand)) and robot.step(timeStep) != -1 : 
+            if bewegen.kästchen_z_Richtung() > startwertgpsz3:
+               bewegen.fahre_rechts()
+            elif bewegen.kästchen_z_Richtung() < startwertgpsz3:
+               bewegen.fahre_links()
+            elif bewegen.kästchen_z_Richtung() == startwertgpsz3:
+               bewegen.fahre_vorwaerts()
+    def fahreStrecke_vorwaerts(strecke:float, pruefeZonen:bool, pruefeBilder:bool):
+        durchmesser:float = 0.0205 /2
+        startwert = rotationsSensorLinks.getValue()
+        bewegen.fahre_vorwaerts()
+        print("Startwert: " + str(startwert))  
+        print("Zielwert: " + str( startwert +  ((strecke / ( durchmesser * math.pi ) ) *2 )))
+        
+        while robot.step(timeStep) == 0 and rotationsSensorLinks.getValue() < ( startwert +  ((strecke / ( durchmesser * math.pi ) ) *2 )):     
+            print ("rotation:"  + str(round(rotationsSensorLinks.getValue(), 2)))
+            if pruefeZonen == True: 
+                if zonen.lochVorUns:
+                    print("Noch ein Loch")
+                    break
+            #elif pruefeBilder == True and collectImages:
+            #    if cam.scanSide(cam_img_r, "r"):
+            #        print("Sign")
+            #        bewegen.stoppen()
+            #        cam.scanImage()
+
+            
+    def zurueckAusrichten(radGedreht:float, radVorher:float, bild:int):
+        # Wenn Bild rechts ist
+        if bild==8:
+            while robot.step(timeStep) == 0 and rotationsSensorRechts.getValue() < (radVorher +  (radVorher - radGedreht)):
+                bewegen.drehe_rechts()
+        # Wenn Bild links ist
+        if bild==7:
+            while robot.step(timeStep) == 0 and rotationsSensorRechts.getValue() > (radGedreht - (radGedreht - radVorher)):
+                bewegen.drehe_links()
+        robot.step(timeStep)
+    def delay(time:int):
+        initTime = robot.getTime()
+        while robot.step(timeStep) != -1:
+            image = colorSensor.getImage()            
+            r = colorSensor.imageGetRed(image, 1, 0, 0)
+            g = colorSensor.imageGetGreen(image, 1, 0, 0)
+            b = colorSensor.imageGetBlue(image, 1, 0, 0)  
+            #if zonen.erkennen(r,g,b) == 1:
+            #    print("Loch während der Fahrt gefunden!")
+            #    zonen.lochUmfahren()
+            #    return True # Wenn Loch dann True, sonst None (False kann noch für andere Situation benutzt werden)
+            if (robot.getTime() - initTime) * 1000.0 > time:
+                return None
+    def delayLoch(time:int):
+        initTime = robot.getTime()
+        while robot.step(timeStep) != -1:
+            if (robot.getTime() - initTime) * 1000.0 > time:
+                break
+    def kästchen_x_Richtung() -> float:
+        kästchen = 0.11
+        return ((gps.getValues()[0]) / (kästchen))   # vorher: ((gps.getValues()[0]) -(startwertgpsx)) / (kästchen)
+
+    def kästchen_z_Richtung() -> float:
+        kästchen = 0.11 
+        return ((gps.getValues()[2]) / (kästchen)) # vorher: ((gps.getValues()[2]) - (startwertgpsz)) / (kästchen)
+
 
 class comunication:
     mapSend = False
@@ -236,6 +425,7 @@ class navigation:
         self.teilZ = z
         self.groeßeRaumAktuell = [self.teilX,self.teilZ]
         self.flaecheraumAktuell = self.groeßeRaumAktuell[0] * self.groeßeRaumAktuell[1]
+    
     def groeßeRaum(self, aktuellesX:int, aktuellesZ:int) -> int:
         if aktuellesX > self.teilX:
             self.teilX = aktuellesX
@@ -243,10 +433,16 @@ class navigation:
             self.teilZ = aktuellesZ
         self.groeßeRaumAktuell = [self.teilX, self.teilZ]
         return self.groeßeRaumAktuell
+    
     def gesehenenAnteilRaum(self, besuchteTiles:[]) -> float:
         self.flaecheraumAktuell = self.groeßeRaumAktuell[0] * self.groeßeRaumAktuell[1]
         # Uebergebene Liste soll Tiles beinhalten, auf denen der Roboter schon war, also er soll dort ihre Feldanzahl in X und Z speichern und dann schauen, wenn er z.B. schon die Felder mit X = 1 Z =1 und X=1 Z = 2
         # und X = 2 Z = 2 gesehen hat und die Fläche des Raumes 2*2 ist, soll er halt ausrechnen, wie viele felder er daon prozentual gesehen hat
+    
+    def lochUmfahren():
+        # nutzt Map zum Umfahren
+        print("An dieser Stelle sollte ein Loch umfahren werden")
+        
 
 nav:navigation()
 counter:int = 0
@@ -266,6 +462,9 @@ while robot.step(timeStep) != -1:
     aktuellesZ = round(gps.getValues()[2] / 0.11)
 
     print(usVorne.getValue())       # wenn mehr als 0.5, erkennt er ein Loch
+
+    if zonen.lochVorUns:
+        nav.lochUmfahren
 
     if zonen.erkennen != 0 and zonen.erkennen != 1 and zonen.erkennen != 2:
         nav.groeßeRaumBerechnen(aktuellesX, aktuellesZ)
