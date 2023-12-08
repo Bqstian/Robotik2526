@@ -44,6 +44,8 @@ cam_r.enable(timeStep)
 cam_l.enable(timeStep)
 lidar.enable(timeStep)
 
+max = ""
+start = 0
 
 counter:int = 0
 
@@ -60,18 +62,34 @@ wheel1.setPosition(float("inf"))
 wheel2.setPosition(float("inf"))
 
 
+
 def groeßte_richtung():
-    if (round(rangeImage[1024],3) > round(rangeImage[1280],3) and round(rangeImage[1024],3) > round(rangeImage[640],3) and round(rangeImage[1024],3) > round(rangeImage[1408],3)):
-        max = "links"
+    fahren = 0
+    global start
+    global max
+    if start != 1:
+        if (round(rangeImage[1024],3) > round(rangeImage[1280],3) and round(rangeImage[1024],3) > round(rangeImage[640],3) and round(rangeImage[1024],3) > round(rangeImage[1408],3)):
+            max = "links"
+            
+        elif(round(rangeImage[1280],3) > round(rangeImage[640],3) and round(rangeImage[1280],3) > round(rangeImage[1408],3)):
+            max = "rechts"
         
-    elif(round(rangeImage[1280],3) > round(rangeImage[640],3) and round(rangeImage[1280],3) > round(rangeImage[1408],3)):
-        max = "rechts"
-    
-    elif(round(rangeImage[640],3) > round(rangeImage[1408],3)):
-        max = "vorne"
-    
+        elif(round(rangeImage[640],3) > round(rangeImage[1408],3)):
+            max = "vorne"
+        
+        else:
+            max = "hinten"
+    if (round(rangeImage[640],3) >0.06):
+        fahren = 1
     else:
-        max = "hinten"
+        fahren = 0
+        start = 0
+    if max == "vorne" and fahren == 1:
+        start = 1
+        wheel1.setVelocity(6.0)
+        wheel2.setVelocity(6.0)
+        print(fahren)
+    print(max)
 
 
 def drehe_rechts():
@@ -105,7 +123,7 @@ while robot.step(timeStep) != -1:
     print("Wand links: " + str((round(rangeImage[1024],3))))
 
     #if (round(rangeImage[512],3)) < 100:
-    print("Wand vorne: " + str(round(rangeImage[1152],3))+  str(round(rangeImage[600],3)))
+    print("Wand vorne: " +str(round(rangeImage[600],3)))
 
     #if (round(rangeImage[1024],3)) < 100:
     print("Wand rechts: " + str(round(rangeImage[1280],3)))
@@ -120,6 +138,3 @@ while robot.step(timeStep) != -1:
 
     print(max)
 
-    if max == "vorne":
-            wheel1.setVelocity(6.0)
-            wheel2.setVelocity(6.0)
