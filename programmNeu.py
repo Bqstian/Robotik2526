@@ -46,6 +46,43 @@ lidar.enable(timeStep)
 
 
 counter:int = 0
+
+#Definiere die Rotationssensoren
+rotationsSensorLinks = wheel1.getPositionSensor()    # Encoder initialization
+rotationsSensorRechts = wheel2.getPositionSensor()
+
+#Aktiviere die Rotationssensoren (ACHTUNG: Alle Sensoren müssen aktiviert werden, damit man sie nutzen kann).
+rotationsSensorLinks.enable(timeStep)   
+rotationsSensorRechts.enable(timeStep)
+
+#Setzte die Motoren der Räder auf unendliche Roration, d. h. die Räder hören nicht auf zu drehen, fallls mit einer bestimmten Geschwindigkeit angestellt wurden 
+wheel1.setPosition(float("inf"))       
+wheel2.setPosition(float("inf"))
+
+
+def groeßte_richtung():
+    if (round(rangeImage[1024],3) > round(rangeImage[1280],3) and round(rangeImage[1024],3) > round(rangeImage[640],3) and round(rangeImage[1024],3) > round(rangeImage[1408],3)):
+        max = "links"
+        
+    elif(round(rangeImage[1280],3) > round(rangeImage[640],3) and round(rangeImage[1280],3) > round(rangeImage[1408],3)):
+        max = "rechts"
+    
+    elif(round(rangeImage[640],3) > round(rangeImage[1408],3)):
+        max = "vorne"
+    
+    else:
+        max = "hinten"
+
+
+def drehe_rechts():
+    wheel1.setVelocity(3.0)
+    wheel2.setVelocity(-3.0)
+
+def drehe_links():
+    wheel1.setVelocity(-3.0)
+    wheel2.setVelocity(3.0)
+
+
 while robot.step(timeStep) != -1:
     
     rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
@@ -68,10 +105,21 @@ while robot.step(timeStep) != -1:
     print("Wand links: " + str((round(rangeImage[1024],3))))
 
     #if (round(rangeImage[512],3)) < 100:
-    print("Wand vorne: " + str(round(rangeImage[1152],3))+  + str(round(rangeImage[600],3)))
+    print("Wand vorne: " + str(round(rangeImage[1152],3))+  str(round(rangeImage[600],3)))
 
     #if (round(rangeImage[1024],3)) < 100:
     print("Wand rechts: " + str(round(rangeImage[1280],3)))
 
     #if (round(rangeImage[1536],3)) < 100:
     print("Wand hinten: " + str(round(rangeImage[1408],3)))
+
+    #max = "links" if (rangeImage[1024],3 > rangeImage[1280],3 and rangeImage[1024],3 > rangeImage[640],3 and rangeImage[1024],3 > rangeImage[1408],3) else "rechts" if (rangeImage[1280],3 > rangeImage[640],3 and rangeImage[1280],3 > rangeImage[1408],3) else "vorne" if (rangeImage[640],3 > rangeImage[1408],3) else "hinten"
+
+    groeßte_richtung()
+
+
+    print(max)
+
+    if max == "vorne":
+            wheel1.setVelocity(6.0)
+            wheel2.setVelocity(6.0)
