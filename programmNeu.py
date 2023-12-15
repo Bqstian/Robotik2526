@@ -73,53 +73,95 @@ def groeßte_richtung():
     else:
         max = "hinten"
 
-
-def drehe_rechts():
-    wheel1.setVelocity(3.0)
-    wheel2.setVelocity(-3.0)
-
-def drehe_links():
-    wheel1.setVelocity(-3.0)
-    wheel2.setVelocity(3.0)
-
-
-while robot.step(timeStep) != -1:
-    
+class wand():
     rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
 
     print(str(len(rangeImage)) + " ", end='')
     
-    # Print the first 10 values of the range image.
-    # The range image stores the distances from left to right, from first to last layer
-   # for i in range(0, len(rangeImage), 204) :
-   #     print(str(round(rangeImage[i],3)) + " ", end='')
-   #   i = i +10        
-    wheel1.setVelocity(0)
-    wheel2.setVelocity(0) 
-    #if (round(rangeImage[1152],3)) < 0.1:
-        #print("Wand !!!")
-        #wheel1.setVelocity(6.0)
-        #wheel2.setVelocity(-6.0) 
+    def erkennung():
+        if (round(rangeImage[0],3)) < 100:
+         print("Wand links: " + str((round(rangeImage[1024],3))))
 
-    #if (round(rangeImage[0],3)) < 100:
-    print("Wand links: " + str((round(rangeImage[1024],3))))
+        if (round(rangeImage[512],3)) < 100:
+         print("Wand vorne: " + str(round(rangeImage[1152],3))+  str(round(rangeImage[600],3)))
 
-    #if (round(rangeImage[512],3)) < 100:
-    print("Wand vorne: " + str(round(rangeImage[1152],3))+  str(round(rangeImage[600],3)))
+        if (round(rangeImage[1024],3)) < 100:
+         print("Wand rechts: " + str(round(rangeImage[1280],3)))
 
-    #if (round(rangeImage[1024],3)) < 100:
-    print("Wand rechts: " + str(round(rangeImage[1280],3)))
+        if (round(rangeImage[1536],3)) < 100:
+         print("Wand hinten: " + str(round(rangeImage[1408],3)))
 
-    #if (round(rangeImage[1536],3)) < 100:
-    print("Wand hinten: " + str(round(rangeImage[1408],3)))
+class bewegen(): 
 
-    #max = "links" if (rangeImage[1024],3 > rangeImage[1280],3 and rangeImage[1024],3 > rangeImage[640],3 and rangeImage[1024],3 > rangeImage[1408],3) else "rechts" if (rangeImage[1280],3 > rangeImage[640],3 and rangeImage[1280],3 > rangeImage[1408],3) else "vorne" if (rangeImage[640],3 > rangeImage[1408],3) else "hinten"
+    anzahlDrehungRechts = 0  
 
-    groeßte_richtung()
+    def drehe_rechts():
+        wheel1.setVelocity(6.0)
+        wheel2.setVelocity(-6.0)
+    def drehe_links():
+        wheel1.setVelocity(-6.0)
+        wheel2.setVelocity(6.0)
+    def fahre_vorwaerts():
+        wheel1.setVelocity(6.0)
+        wheel2.setVelocity(6.0)
+    def fahre_zurueck():
+        wheel1.setVelocity(-6.0)
+        wheel2.setVelocity(-6.0)
+    def stoppen():
+        wheel1.setVelocity(0.0)
+        wheel2.setVelocity(0.0)
+    
+    def neunzigGradDrehung_rechts(): 
+        startwert = rotationsSensorLinks.getValue() 
+        bewegen.drehe_rechts()
+        i:int = 0
+        while i < 30 and robot.step(timeStep) == 0 and rotationsSensorLinks.getValue() < (startwert + math.pi/2 + math.pi/6):
+            bewegen.drehe_rechts()
+            print("Drehe rechts")
+            bewegen.delay(20)
+            i+= 1
+            pass
+        robot.step(timeStep)
+        bewegen.stoppen()
+    
+    def neunzigGradDrehung_links():
+        startwert = rotationsSensorRechts.getValue() 
+        bewegen.drehe_links()
+        i:int = 0
+        while i < 30 and robot.step(timeStep) == 0 and rotationsSensorRechts.getValue() < (startwert + math.pi/2 + math.pi/6):
+            bewegen.drehe_links()
+            print("Drehe links")
+            bewegen.delay(20)
+            i+= 1
+            pass
+        robot.step(timeStep)
+        bewegen.stoppen()
+    def delay(time:int):
+        initTime = robot.getTime()
+        #while robot.step(timeStep) != -1:
+        #    image = colorSensor.getImage()            
+        #    r = colorSensor.imageGetRed(image, 1, 0, 0)
+        #    g = colorSensor.imageGetGreen(image, 1, 0, 0)
+        #    b = colorSensor.imageGetBlue(image, 1, 0, 0)  
+            #if zonen.erkennen(r,g,b) == 1:
+            #    print("Loch während der Fahrt gefunden!")
+            #     zonen.lochUmfahren()
+            #    return True # Wenn Loch dann True, sonst None (False kann noch für andere Situation benutzt werden)
+            #if (robot.getTime() - initTime) * 1000.0 > time:
+            #    return None
+        
 
 
-    print(max)
+while robot.step(timeStep) != -1:
 
-    if max == "vorne":
-            wheel1.setVelocity(6.0)
-            wheel2.setVelocity(6.0)
+    image = colorSensor.getImage()     
+    r = colorSensor.imageGetRed(image, 1, 0, 0)
+    g = colorSensor.imageGetGreen(image, 1, 0, 0)
+    b = colorSensor.imageGetBlue(image, 1, 0, 0)
+    print (str(r)+ str(g)+ str(b))
+    rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
+    #print(str(len(rangeImage)) + " ", end='')
+    
+    bewegen.neunzigGradDrehung_rechts()
+    bewegen.fahre_vorwaerts()
+    bewegen.delay(20)
