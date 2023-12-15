@@ -92,13 +92,64 @@ def groeßte_richtung():
     print(max)
 
 
-def drehe_rechts():
-    wheel1.setVelocity(3.0)
-    wheel2.setVelocity(-3.0)
+class bewegen(): 
 
-def drehe_links():
-    wheel1.setVelocity(-3.0)
-    wheel2.setVelocity(3.0)
+    anzahlDrehungRechts = 0  
+
+    def drehe_rechts():
+        wheel1.setVelocity(6.0)
+        wheel2.setVelocity(-6.0)
+    def drehe_links():
+        wheel1.setVelocity(-6.0)
+        wheel2.setVelocity(6.0)
+    def fahre_vorwaerts():
+        wheel1.setVelocity(6.0)
+        wheel2.setVelocity(6.0)
+    def fahre_zurueck():
+        wheel1.setVelocity(-6.0)
+        wheel2.setVelocity(-6.0)
+    def stoppen():
+        wheel1.setVelocity(0.0)
+        wheel2.setVelocity(0.0)
+    
+    def neunzigGradDrehung_rechts(): 
+        startwert = rotationsSensorLinks.getValue() 
+        bewegen.drehe_rechts()
+        i:int = 0
+        while i < 30 and robot.step(timeStep) == 0 and rotationsSensorLinks.getValue() < (startwert + math.pi/2 + math.pi/6):
+            bewegen.drehe_rechts()
+            print("Drehe rechts")
+            bewegen.delay(20)
+            i+= 1
+            pass
+        robot.step(timeStep)
+        bewegen.stoppen()
+    
+    def neunzigGradDrehung_links():
+        startwert = rotationsSensorRechts.getValue() 
+        bewegen.drehe_links()
+        i:int = 0
+        while i < 30 and robot.step(timeStep) == 0 and rotationsSensorRechts.getValue() < (startwert + math.pi/2 + math.pi/6):
+            bewegen.drehe_links()
+            print("Drehe links")
+            bewegen.delay(20)
+            i+= 1
+            pass
+        robot.step(timeStep)
+        bewegen.stoppen()
+    def delay(time:int):
+        initTime = robot.getTime()
+        #while robot.step(timeStep) != -1:
+        #    image = colorSensor.getImage()            
+        #    r = colorSensor.imageGetRed(image, 1, 0, 0)
+        #    g = colorSensor.imageGetGreen(image, 1, 0, 0)
+        #    b = colorSensor.imageGetBlue(image, 1, 0, 0)  
+            #if zonen.erkennen(r,g,b) == 1:
+            #    print("Loch während der Fahrt gefunden!")
+            #     zonen.lochUmfahren()
+            #    return True # Wenn Loch dann True, sonst None (False kann noch für andere Situation benutzt werden)
+            #if (robot.getTime() - initTime) * 1000.0 > time:
+            #    return None
 
 
 while robot.step(timeStep) != -1:
