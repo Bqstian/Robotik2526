@@ -50,30 +50,7 @@ lidar.enable(timeStep)
 # inertial_unit.enable(timeStep)
 
 class zonen:
-    #0: keine zone, die man erkennen soll
-    #1: Loch
-    #2: Swampland
-    #3: Blaue Flaeche, Verbindung Flaeche 1 und 2
-    #4: Lilafarbene Flaeche, Verbindung Flaeche 2 und 3 
-    #6: Rot Flaeche, Verbindung Flaeche 3 und 4 
-    #7: Gruene Flaeche, Verbindung Flaeche 4 und 1 
-    
               
-    def erkennen(r, g, b) -> int:
-        if (r >= 240 and r <= 255) and (g >= 240 and g <= 255) and (b >= 240 and b <= 255):
-            return 0
-        elif ((r >= 50 and r <= 80) and (g >= 50 and g <= 80) and (b >= 50 and b <= 80)):    # or ((r >= 90 and r <= 115) and (g >= 90 and g<= 115) and (b >= 90 and b <= 115))
-            return 1
-        elif (r >= 240 and r <= 248) and (g >= 220 and g <= 230) and (b >= 135 and b <= 145):
-            return 2
-        elif (r >= 70 and r <= 110) and (g >= 70 and g <= 110) and b >= 250:
-            return 3
-        elif (r >= 160 and r <= 195) and (g >= 30 and g <= 95) and (b >= 235 and b <= 255):
-            return 4
-        elif r >= 250 and (g >= 75 and g <= 225) and (b >= 75 and b <= 225):      #118=90
-            return 6
-        elif (r >= 35 and r <= 55) and ( g >= 250) and ( b >= 35 and b <= 55):
-            return 7
     def lochVorUns() -> bool:
         return (round(usVorne.getValue().equals(1)))
     
@@ -417,7 +394,8 @@ class teil:
 class navigation:
     teilX = 0
     teilZ = 0
-    groeßeRaumAktuell = []
+    groeßeRaumAktuell:list = []
+    besuchteTiles:list = []
     flaecheraumAktuell= 0
 
     def __init__(self, x:int, z:int) -> None:
@@ -434,11 +412,21 @@ class navigation:
         self.groeßeRaumAktuell = [self.teilX, self.teilZ]
         return self.groeßeRaumAktuell
     
-    def gesehenenAnteilRaum(self, besuchteTiles:[]) -> float:
+    def aktuelleFelderInRaumFuellen(self, tilesInMap:list):
+        # hier soll die tiles Liste der Map in die Liste der besuchtenTiles reinkommen, die der Methode gesehenAnteilRaum uebergeben werden soll
+        for i in tilesInMap:
+            self.besuchteTiles.append(tilesInMap[i])
+            
+    def gesehenenAnteilRaum(self) -> float:
         self.flaecheraumAktuell = self.groeßeRaumAktuell[0] * self.groeßeRaumAktuell[1]
+        geseheneFlaeche = 0
+        for i in self.besuchteTiles:
+            if self.besuchteTiles[i].x <= self.groeßeRaumAktuell[0] and self.besuchteTiles[i].z <= self.groeßeRaumAktuell[1]:
+                geseheneFlaeche += 1
+        return round(geseheneFlaeche/self.flaecheraumAktuell, 1)
         # Uebergebene Liste soll Tiles beinhalten, auf denen der Roboter schon war, also er soll dort ihre Feldanzahl in X und Z speichern und dann schauen, wenn er z.B. schon die Felder mit X = 1 Z =1 und X=1 Z = 2
         # und X = 2 Z = 2 gesehen hat und die Fläche des Raumes 2*2 ist, soll er halt ausrechnen, wie viele felder er daon prozentual gesehen hat
-    
+
     def lochUmfahren():
         # nutzt Map zum Umfahren
         print("An dieser Stelle sollte ein Loch umfahren werden")
