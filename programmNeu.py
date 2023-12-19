@@ -15,6 +15,8 @@ max_velocity:float = 3  #6.27 # Maximale Geschwindigkeit des Roboters. s.Dokumen
 image, r, g, b, gpsX, gpsY, gpsZ, img_l, img_c, img_r, cam_img_l, cam_img_c, cam_img_r = (None,)*13
 imagePath:str = "/home/webots/Image"
 
+allowEnter = False
+
 # Objekte:
 robot:Robot = Robot()
 #cam = erkennen (s. unten)
@@ -50,7 +52,31 @@ lidar.enable(timeStep)
 # inertial_unit.enable(timeStep)
 
 class zonen:
+     #0: keine zone, die man erkennen soll
+    #1: Loch
+    #2: Swampland
+    #3: Blaue Flaeche, Verbindung Flaeche 1 und 2
+    #4: Lilafarbene Flaeche, Verbindung Flaeche 2 und 3 
+    #6: Rot Flaeche, Verbindung Flaeche 3 und 4 
+    #7: Gruene Flaeche, Verbindung Flaeche 4 und 1 
+    
               
+    def erkennen(r, g, b) -> int:
+        if (r >= 240 and r <= 255) and (g >= 240 and g <= 255) and (b >= 240 and b <= 255):
+            return 0
+        elif ((r >= 50 and r <= 80) and (g >= 50 and g <= 80) and (b >= 50 and b <= 80)):    # or ((r >= 90 and r <= 115) and (g >= 90 and g<= 115) and (b >= 90 and b <= 115))
+            return 1
+        elif (r >= 240 and r <= 248) and (g >= 220 and g <= 230) and (b >= 135 and b <= 145):
+            return 2
+        elif (r >= 70 and r <= 110) and (g >= 70 and g <= 110) and b >= 250:
+            return 3
+        elif (r >= 160 and r <= 195) and (g >= 30 and g <= 95) and (b >= 235 and b <= 255):
+            return 4
+        elif r >= 250 and (g >= 75 and g <= 225) and (b >= 75 and b <= 225):      #118=90
+            return 6
+        elif (r >= 35 and r <= 55) and ( g >= 250) and ( b >= 35 and b <= 55):
+            return 7
+                  
     def lochVorUns() -> bool:
         return (round(usVorne.getValue().equals(1)))
     
@@ -239,6 +265,10 @@ class bewegen:
     def kästchen_z_Richtung() -> float:
         kästchen = 0.11 
         return ((gps.getValues()[2]) / (kästchen)) # vorher: ((gps.getValues()[2]) - (startwertgpsz)) / (kästchen)
+    def fahreZuFeld(xKoordinate:int, zKoordinate:int):
+        startwertX = bewegen.kästchen_x_Richtung()
+        startwertZ = bewegen.kästchen_z_Richtung()
+        # mithilfe des Lidars zum Feld navigieren
 
 
 class comunication:
@@ -404,29 +434,35 @@ class navigation:
         self.groeßeRaumAktuell = [self.teilX,self.teilZ]
         self.flaecheraumAktuell = self.groeßeRaumAktuell[0] * self.groeßeRaumAktuell[1]
     
-    def groeßeRaum(self, aktuellesX:int, aktuellesZ:int) -> int:
+    def groeßeRaum(self, aktuellesX:int, aktuellesZ:int):   #warum gaben wir hier eine Zahl zurueck? Sinn?
         if aktuellesX > self.teilX:
             self.teilX = aktuellesX
         if aktuellesZ > self.teilZ:
             self.teilZ = aktuellesZ
         self.groeßeRaumAktuell = [self.teilX, self.teilZ]
-        return self.groeßeRaumAktuell
     
     def aktuelleFelderInRaumFuellen(self, tilesInMap:list):
         # hier soll die tiles Liste der Map in die Liste der besuchtenTiles reinkommen, die der Methode gesehenAnteilRaum uebergeben werden soll
         for i in tilesInMap:
             self.besuchteTiles.append(tilesInMap[i])
             
-    def gesehenenAnteilRaum(self) -> float:
+    def gesehenenAnteilRaum(self, x:int, z:int, listeFelder:list) -> float:
+        self.groeßeRaum(x, z)
         self.flaecheraumAktuell = self.groeßeRaumAktuell[0] * self.groeßeRaumAktuell[1]
         geseheneFlaeche = 0
+        self.aktuelleFelderInRaumFuellen(listeFelder)
         for i in self.besuchteTiles:
             if self.besuchteTiles[i].x <= self.groeßeRaumAktuell[0] and self.besuchteTiles[i].z <= self.groeßeRaumAktuell[1]:
                 geseheneFlaeche += 1
-        return round(geseheneFlaeche/self.flaecheraumAktuell, 1)
+        return round(geseheneFlaeche/self.flaecheraumAktuell, 2)
         # Uebergebene Liste soll Tiles beinhalten, auf denen der Roboter schon war, also er soll dort ihre Feldanzahl in X und Z speichern und dann schauen, wenn er z.B. schon die Felder mit X = 1 Z =1 und X=1 Z = 2
         # und X = 2 Z = 2 gesehen hat und die Fläche des Raumes 2*2 ist, soll er halt ausrechnen, wie viele felder er daon prozentual gesehen hat
 
+    def ungeseheneFelderInRaumBesuchen(self):
+        for i in self.groeßeRaumAktuell:
+            if self.groeßeRaumAktuell[i] not in self.besuchteTiles:
+                bewegen.fahreZuFeld(self.groeßeRaumAktuell[i].x, self.groeßeRaumAktuell[i].z)
+    
     def lochUmfahren():
         # nutzt Map zum Umfahren
         print("An dieser Stelle sollte ein Loch umfahren werden")
@@ -729,8 +765,9 @@ class map:
 
     
 
-nav:navigation(0,0)
+nav:navigation = navigation(0,0)
 counter:int = 0
+karte:map = map()
 while robot.step(timeStep) != -1:
     image = colorSensor.getImage()     
     r = colorSensor.imageGetRed(image, 1, 0, 0)
@@ -743,13 +780,20 @@ while robot.step(timeStep) != -1:
     cam_img_c = np.frombuffer( img_c , np.uint8).reshape(cam_c.getHeight(), cam_c.getWidth(), 4)
     cam_img_r = np.frombuffer( img_r , np.uint8).reshape(cam_r.getHeight(), cam_r.getWidth(), 4)
     
-    aktuellesX = round(gps.getValues()[0] / 0.11)
-    aktuellesZ = round(gps.getValues()[2] / 0.11)
+    aktuellesX = round(bewegen.kästchen_x_Richtung)
+    aktuellesZ = round(bewegen.kästchen_z_Richtung)
 
     print(usVorne.getValue())       # wenn mehr als 0.5, erkennt er ein Loch
+
+    karte.ueberpruefeFeld(aktuellesX, aktuellesZ)
 
     #if zonen.lochVorUns:
     #    nav.lochUmfahren()
     #    print("Hier koennte Ihre Werbung stehen")
-    if zonen.erkennen != 0 and zonen.erkennen != 1 and zonen.erkennen != 2:
-        nav.groeßeRaumBerechnen(aktuellesX, aktuellesZ)
+    if zonen.erkennen(r, g, b) != 0 and zonen.erkennen(r, g, b) != 1 and zonen.erkennen(r, g, b) != 2:
+        if round(nav.gesehenenAnteilRaum(aktuellesX, aktuellesZ, map.tiles), 2) < 0.9:
+            allowEnter = False
+            # mit der Map arbeiten und zu ungesehenen Feldern fahren
+        else:
+            allowEnter = True
+
