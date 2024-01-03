@@ -45,7 +45,9 @@ cam_l.enable(timeStep)
 lidar.enable(timeStep)
 
 max = ""
-start = 0
+start = 1
+richtung = 640
+testtesttest = "testtest"
 
 counter:int = 0
 
@@ -63,32 +65,60 @@ wheel2.setPosition(float("inf"))
 
 
 
+        
+
+
 def groeßte_richtung():
     fahren = 0
     global start
     global max
-    if start != 1:
-        if (round(rangeImage[1024],3) > round(rangeImage[1280],3) and round(rangeImage[1024],3) > round(rangeImage[640],3) and round(rangeImage[1024],3) > round(rangeImage[1408],3)):
-            max = "links"
+    global testtesttest
+    print(start)
+    global richtung
+    if start != 2:
+        if (round(rangeImage[1024],3) > 0.060 or round(rangeImage[1280],3) > 0.060 or round(rangeImage[640],3) > 0.060):
+            if (round(rangeImage[1024],3) > round(rangeImage[1280],3) and round(rangeImage[1024],3) > round(rangeImage[640],3)): #and round(rangeImage[1024],3) > round(rangeImage[1408],3)):
+                max = "links"
+                richtung = 1024
             
-        elif(round(rangeImage[1280],3) > round(rangeImage[640],3) and round(rangeImage[1280],3) > round(rangeImage[1408],3)):
-            max = "rechts"
+            elif(round(rangeImage[1280],3) > round(rangeImage[640],3)): #and round(rangeImage[1280],3) > round(rangeImage[1408],3))
+                max = "rechts"
+                richtung = 1280
         
-        elif(round(rangeImage[640],3) > round(rangeImage[1408],3)):
-            max = "vorne"
+            else: #if(round(rangeImage[640],3) > round(rangeImage[1408],3)):
+                max = "vorne"
+                richtung = 640
         
         else:
             max = "hinten"
-    if (round(rangeImage[640],3) >0.06):
+            richtung = 1408
+    print(richtung)        
+    if (round(rangeImage[richtung],3) >0.06):
         fahren = 1
     else:
         fahren = 0
         start = 0
     if max == "vorne" and fahren == 1:
-        start = 1
+        start = 2
         wheel1.setVelocity(6.0)
         wheel2.setVelocity(6.0)
         print(fahren)
+
+    if max == "hinten" and fahren == 1:
+        start = 2
+        bewegen.neunzigGradDrehung_rechts()
+        bewegen.neunzigGradDrehung_rechts()
+
+    if max == "rechts" and fahren == 1:
+        start = 2
+        bewegen.neunzigGradDrehung_rechts()
+
+    if max == "links" and fahren == 1:
+        start = 2
+        bewegen.neunzigGradDrehung_links()
+        
+        print(fahren)
+
     print(max)
 
 
@@ -185,6 +215,8 @@ while robot.step(timeStep) != -1:
     #max = "links" if (rangeImage[1024],3 > rangeImage[1280],3 and rangeImage[1024],3 > rangeImage[640],3 and rangeImage[1024],3 > rangeImage[1408],3) else "rechts" if (rangeImage[1280],3 > rangeImage[640],3 and rangeImage[1280],3 > rangeImage[1408],3) else "vorne" if (rangeImage[640],3 > rangeImage[1408],3) else "hinten"
 
     groeßte_richtung()
+
+
 
 
     print(max)
