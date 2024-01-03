@@ -108,14 +108,20 @@ def groeßte_richtung():
         start = 2
         bewegen.neunzigGradDrehung_rechts()
         bewegen.neunzigGradDrehung_rechts()
+        wheel1.setVelocity(6.0)
+        wheel2.setVelocity(6.0)
 
     if max == "rechts" and fahren == 1:
         start = 2
         bewegen.neunzigGradDrehung_rechts()
+        wheel1.setVelocity(6.0)
+        wheel2.setVelocity(6.0)
 
     if max == "links" and fahren == 1:
         start = 2
         bewegen.neunzigGradDrehung_links()
+        wheel1.setVelocity(6.0)
+        wheel2.setVelocity(6.0)
         
         print(fahren)
 
@@ -127,11 +133,11 @@ class bewegen():
     anzahlDrehungRechts = 0  
 
     def drehe_rechts():
-        wheel1.setVelocity(6.0)
-        wheel2.setVelocity(-6.0)
-    def drehe_links():
         wheel1.setVelocity(-6.0)
         wheel2.setVelocity(6.0)
+    def drehe_links():
+        wheel1.setVelocity(6.0)
+        wheel2.setVelocity(-6.0)
     def fahre_vorwaerts():
         wheel1.setVelocity(6.0)
         wheel2.setVelocity(6.0)
