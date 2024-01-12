@@ -76,7 +76,7 @@ def groeßte_richtung():
     print(start)
     global richtung
     if start != 2:
-        if (round(rangeImage[1024],3) > 0.060 or round(rangeImage[1280],3) > 0.060 or round(rangeImage[640],3) > 0.060):
+        if (round(rangeImage[1024],3) > 0.06 or round(rangeImage[1280],3) > 0.06 or round(rangeImage[640],3) > 0.06):
             if (round(rangeImage[1024],3) > round(rangeImage[1280],3) and round(rangeImage[1024],3) > round(rangeImage[640],3)): #and round(rangeImage[1024],3) > round(rangeImage[1408],3)):
                 max = "links"
                 richtung = 1024
@@ -108,20 +108,17 @@ def groeßte_richtung():
         start = 2
         bewegen.neunzigGradDrehung_rechts()
         bewegen.neunzigGradDrehung_rechts()
-        wheel1.setVelocity(6.0)
-        wheel2.setVelocity(6.0)
+        bewegen.fahre_vorwaerts()
 
     if max == "rechts" and fahren == 1:
         start = 2
         bewegen.neunzigGradDrehung_rechts()
-        wheel1.setVelocity(6.0)
-        wheel2.setVelocity(6.0)
+        bewegen.fahre_vorwaerts()
 
     if max == "links" and fahren == 1:
         start = 2
         bewegen.neunzigGradDrehung_links()
-        wheel1.setVelocity(6.0)
-        wheel2.setVelocity(6.0)
+        bewegen.fahre_vorwaerts()
         
         print(fahren)
 
@@ -199,8 +196,8 @@ while robot.step(timeStep) != -1:
    # for i in range(0, len(rangeImage), 204) :
    #     print(str(round(rangeImage[i],3)) + " ", end='')
    #   i = i +10        
-    wheel1.setVelocity(0)
-    wheel2.setVelocity(0) 
+    #wheel1.setVelocity(0)
+    #wheel2.setVelocity(0) 
     #if (round(rangeImage[1152],3)) < 0.1:
         #print("Wand !!!")
         #wheel1.setVelocity(6.0)
@@ -222,8 +219,7 @@ while robot.step(timeStep) != -1:
 
     groeßte_richtung()
 
-
-
+    
 
     print(max)
 
