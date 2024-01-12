@@ -174,7 +174,18 @@ class bewegen():
         robot.step(timeStep)
         bewegen.stoppen()
     def delay(time:int):
-        initTime = robot.getTikäst
+        initTime = robot.getTime()
+        #while robot.step(timeStep) != -1:
+        #    image = colorSensor.getImage()            
+        #    r = colorSensor.imageGetRed(image, 1, 0, 0)
+        #    g = colorSensor.imageGetGreen(image, 1, 0, 0)
+        #    b = colorSensor.imageGetBlue(image, 1, 0, 0)  
+            #if zonen.erkennen(r,g,b) == 1:
+            #    print("Loch während der Fahrt gefunden!")
+            #     zonen.lochUmfahren()
+            #    return True # Wenn Loch dann True, sonst None (False kann noch für andere Situation benutzt werden)
+            #if (robot.getTime() - initTime) * 1000.0 > time:
+            #    return None
         
 
 
@@ -184,17 +195,10 @@ while robot.step(timeStep) != -1:
     r = colorSensor.imageGetRed(image, 1, 0, 0)
     g = colorSensor.imageGetGreen(image, 1, 0, 0)
     b = colorSensor.imageGetBlue(image, 1, 0, 0)
-    print ("r" + str(r)+ "g" + str(g)+ "b" + str(b))
+    print (str(r)+ str(g)+ str(b))
     rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
     #print(str(len(rangeImage)) + " ", end='')
-    print(str(erkennen.floor(r, g, b)))
-    print ("a" + str(gps.getValues()[0]) + "b" + str(gps.getValues()[1]) + "c" + str(gps.getValues()[2])  )
-    #if ((r >= 50 and r <= 80) and (g >= 50 and g <= 80) and (b >= 50 and b <= 80)):
-     #   bewegen.stoppen()
-       # bewegen.fahre_zurueck()
-        #bewegen.delay(20)
-    #else: bewegen.fahre_vorwaerts()
+    
+    bewegen.neunzigGradDrehung_rechts()
     bewegen.fahre_vorwaerts()
-    bewegen.neunzigGradDrehung_links()
-    bewegen.fahre_vorwaerts()
-    bewegen.delay(30) 
+    bewegen.delay(20)
