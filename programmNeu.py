@@ -164,10 +164,7 @@ class bewegen():
         robot.step(timeStep)
         bewegen.stoppen()
     def delay(time:int):
-        initTime = robot.getTime()
-        
-
-
+        initTime = robot.getTikäst
         
 
 
@@ -182,8 +179,12 @@ while robot.step(timeStep) != -1:
     #print(str(len(rangeImage)) + " ", end='')
     print(str(erkennen.floor(r, g, b)))
     print ("a" + str(gps.getValues()[0]) + "b" + str(gps.getValues()[1]) + "c" + str(gps.getValues()[2])  )
-    if ((r >= 50 and r <= 80) and (g >= 50 and g <= 80) and (b >= 50 and b <= 80)):
-        bewegen.stoppen()
-        bewegen.fahre_zurueck()
-        bewegen.delay(20)
-    else: bewegen.fahre_vorwaerts()
+    #if ((r >= 50 and r <= 80) and (g >= 50 and g <= 80) and (b >= 50 and b <= 80)):
+     #   bewegen.stoppen()
+       # bewegen.fahre_zurueck()
+        #bewegen.delay(20)
+    #else: bewegen.fahre_vorwaerts()
+    bewegen.fahre_vorwaerts()
+    bewegen.neunzigGradDrehung_links()
+    bewegen.fahre_vorwaerts()
+    bewegen.delay(30) 
