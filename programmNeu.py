@@ -258,17 +258,31 @@ class bewegen:
         while robot.step(timeStep) != -1:
             if (robot.getTime() - initTime) * 1000.0 > time:
                 break
-    def kästchen_x_Richtung() -> float:
+    def kästchen_x_Richtung() -> int:
         kästchen = 0.11
-        return ((gps.getValues()[0]) / (kästchen))   # vorher: ((gps.getValues()[0]) -(startwertgpsx)) / (kästchen)
-
-    def kästchen_z_Richtung() -> float:
+        robot.step(timeStep)
+        print("GPS X : " + str(gps.getValues()[0]) + " " + str(gps.getValues()[1]) + " " + str(gps.getValues()[2]))
+        hilf = (gps.getValues()[0]) / (kästchen)   # vorher: ((gps.getValues()[0]) -(startwertgpsx)) / (kästchen)
+        if math.isnan(hilf):
+            print("Nan")
+            return 0
+        print("In diesem Universum ist es (k)eine Zahl: " + str(int(hilf)))
+        return int(hilf)
+    def kästchen_z_Richtung() -> int:
         kästchen = 0.11 
-        return ((gps.getValues()[2]) / (kästchen)) # vorher: ((gps.getValues()[2]) - (startwertgpsz)) / (kästchen)
+        robot.step(timeStep)
+        print("GPS Z : " + str(gps.getValues()[0]) + str(gps.getValues()[1]) + str(gps.getValues()[2]))
+        hilf = (gps.getValues()[2]) / (kästchen) # vorher: ((gps.getValues()[2]) - (startwertgpsz)) / (kästchen)
+        print(str(hilf))
+        if math.isnan(hilf):
+            print("Nan")
+            return 0
+        print("In diesem Universum ist es (k)eine Zahl: " + str(int(hilf)))
+        return int(hilf)
     def fahreZuFeld(xKoordinate:int, zKoordinate:int):
         startwertX = bewegen.kästchen_x_Richtung()
         startwertZ = bewegen.kästchen_z_Richtung()
-        # mithilfe des Lidars zum Feld navigieren
+        # mithilfe des Lidars zum Feld navigierenS
 
 
 class comunication:
@@ -434,7 +448,7 @@ class navigation:
         self.groeßeRaumAktuell = [self.teilX,self.teilZ]
         self.flaecheraumAktuell = self.groeßeRaumAktuell[0] * self.groeßeRaumAktuell[1]
     
-    def groeßeRaum(self, aktuellesX:int, aktuellesZ:int):   #warum gaben wir hier eine Zahl zurueck? Sinn?
+    def groeßeRaum(self, aktuellesX:int, aktuellesZ:int):   
         if aktuellesX > self.teilX:
             self.teilX = aktuellesX
         if aktuellesZ > self.teilZ:
@@ -480,13 +494,13 @@ class map:
     letztesX:int         # speichert die Koordinaten vom letzten Feld zwischen
     letztesY:int
     
-    def __init__(self, grX:int, grZ:int) -> None:
-        self.letztesX = int(bewegen.kästchen_x_Richtung())    
-        self.letztesY = int(bewegen.kästchen_z_Richtung())
-        self.kleinstesX = int(bewegen.kästchen_x_Richtung())    
-        self.kleinstesY = int(bewegen.kästchen_z_Richtung())
-        self.groeßtesX = grX    
-        self.groeßtesY = grZ                # Idee: teilX und teilZ aus Navigation uebergeben
+    def __init__(self) -> None:
+        self.letztesX = bewegen.kästchen_x_Richtung()  
+        self.letztesY = bewegen.kästchen_z_Richtung()
+        self.kleinstesX = bewegen.kästchen_x_Richtung()    
+        self.kleinstesY = bewegen.kästchen_z_Richtung()
+        self.groeßtesX = bewegen.kästchen_x_Richtung()    
+        self.groeßtesY = bewegen.kästchen_z_Richtung()
         self.startingTile = self.neuesTeil(True)
         
 
@@ -525,20 +539,20 @@ class map:
             # das, was der Roboter vorne sieht, muss um einen nach rechts verschoben werden
         return 0
     
-    def ueberpruefeFeld(self, x:float, y:float):
-        print("Checking Position: " + str(int(x)) + " - " + str(int(y)))
+    def ueberpruefeFeld(self, x:int, y:int):
+        print("Checking Position: " + str(x) + " - " + str(y))
         # startDrehung = rotationsSensorRechts.getValue()
-        if(int(x) == self.letztesX and int(y) == self.letztesY):
+        if(x == self.letztesX and y == self.letztesY):
             return
 
-        if(teil(int(x), int(y)) in self.tiles):
+        if(teil(x, y) in self.tiles):
             #print("Schon in der Tiles-Liste")
             return 
         self.neuesTeil(False)
 
         # Damit auch bei bekannten Feldern die Variablen noch stimmen?
-        self.letztesX:int = int(bewegen.kästchen_x_Richtung())    
-        self.letztesY:int = int(bewegen.kästchen_z_Richtung())
+        self.letztesX:int = bewegen.kästchen_x_Richtung()  
+        self.letztesY:int = bewegen.kästchen_z_Richtung()
         
         
         # drehe einmal im Kreis (in der Mitte des Feldes)
@@ -553,14 +567,16 @@ class map:
         #if bewegen.delay(500):
         #    return
 
-        print(str(int(bewegen.kästchen_x_Richtung())) + " - " + str(int(bewegen.kästchen_z_Richtung())) + " wurde erkannt")
-        richtung:int = self.richtung(int(bewegen.kästchen_x_Richtung()),  int(bewegen.kästchen_z_Richtung()))
-        self.letztesX:int = int(bewegen.kästchen_x_Richtung())    
-        self.letztesY:int = int(bewegen.kästchen_z_Richtung())
+        print(str(bewegen.kästchen_x_Richtung()) + " - " + str(bewegen.kästchen_z_Richtung()) + " wurde erkannt")
+        richtung:int = self.richtung(bewegen.kästchen_x_Richtung(),  bewegen.kästchen_z_Richtung())
+        self.letztesX:int = bewegen.kästchen_x_Richtung()    
+        self.letztesY:int = bewegen.kästchen_z_Richtung()
         tile = teil(self.letztesX, self.letztesY)
         if tile in self.tiles:  
+            print("In Listes")
             return None
         self.tiles.append(tile)
+        """
         for i in [-2,-1,0]:   # ,1    # hintere Sensoren ignorieren
             if(zonen.ecke()[i+2] == 2):
                 print("Richtung: " + str(richtung) + " Wert i: " + str(i))
@@ -577,9 +593,9 @@ class map:
                 elif (stelle == 11) or (stelle == -10) or (stelle == 19) or (stelle == -22):
                     print("Wand Unten")
                     tile.wandUnten = True
-                    
+        """            
             # Bilder sind auch richtungsabhängig
-        
+        """
         if zonen.erkennen(r, g,b ) == 1:
             tile.loch = True
         if zonen.erkennen(r, g, b) == 2:
@@ -597,15 +613,15 @@ class map:
         #punkteStandAktuell 
         #if (punkteStandAktuell - punktestandBevor) == 10:
         #    tile.checkpoint == True
-        
+        """
         if tile.x > self.groeßtesX:
             self.groeßtesX = tile.x
         if tile.x < self.kleinstesX:
             self.kleinstesX = tile.x
-        if tile.y < self.kleinstesY:
-            self.kleinstesY = tile.y
-        if tile.y > self.groeßtesY:
-            self.groeßtesY = tile.y
+        if tile.z < self.kleinstesY:
+            self.kleinstesY = tile.z
+        if tile.z > self.groeßtesY:
+            self.groeßtesY = tile.z
         
         """
         for i in range(3):
@@ -614,6 +630,7 @@ class map:
         """
         #bewegen.fahre_zurueck()
         #bewegen.delay(500)
+        print("Verlasse neuesTeil")
         return tile
         pass 
     
@@ -764,12 +781,13 @@ class map:
         #    print(str(self.map[x]))
 
     
-
+#letztesX = int (bewegen.kästchen_x_Richtung())
+#letztesY = int (bewegen.kästchen_z_Richtung())
 nav:navigation = navigation(0,0)
 counter:int = 0
 karte:map = map()
 while robot.step(timeStep) != -1:
-    image = colorSensor.getImage()     
+    image = colorSensor.getImage()      
     r = colorSensor.imageGetRed(image, 1, 0, 0)
     g = colorSensor.imageGetGreen(image, 1, 0, 0)
     b = colorSensor.imageGetBlue(image, 1, 0, 0)
@@ -779,13 +797,15 @@ while robot.step(timeStep) != -1:
     cam_img_l = np.frombuffer( img_l , np.uint8).reshape(cam_l.getHeight(), cam_l.getWidth(), 4)
     cam_img_c = np.frombuffer( img_c , np.uint8).reshape(cam_c.getHeight(), cam_c.getWidth(), 4)
     cam_img_r = np.frombuffer( img_r , np.uint8).reshape(cam_r.getHeight(), cam_r.getWidth(), 4)
-    
-    aktuellesX = round(bewegen.kästchen_x_Richtung)
-    aktuellesZ = round(bewegen.kästchen_z_Richtung)
+
+    print("a "+ str(gps.getValues()[0]) + "b " + str(gps.getValues()[1]) + "c " + str(gps.getValues()[2]))    
+    aktuellesX = bewegen.kästchen_x_Richtung
+    aktuellesZ = bewegen.kästchen_z_Richtung
+    print("aktuellesX: " + str(aktuellesX) + "aktullesZ: " + str(aktuellesZ))
 
     print(usVorne.getValue())       # wenn mehr als 0.5, erkennt er ein Loch
 
-    karte.ueberpruefeFeld(aktuellesX, aktuellesZ)
+    karte.ueberpruefeFeld(aktuellesX, aktuellesZ)    
 
     #if zonen.lochVorUns:
     #    nav.lochUmfahren()

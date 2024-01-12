@@ -1,6 +1,20 @@
 # RobotikNeu
 
 
+## Tactic
+
+Since the points we got with our last tactic were at their limits, we decided to renew our stategy in terms of navigating through our map.
+Instead of simply following the right wall to fin the robotś path through the maze, we tried to explore the rooms to a bigger extent than what we used to do. Before entering a new room, the robot should at least have seen about 85% of the current room in order to find the most pictures and therefore max our points. With our last sensors, an overview over the current room would have been difficult, which is why we included the Lidar sensor, which should enable us to find the largest free path for the robot in all directions. We are hoping that we could get a better sense of the roomś size, which we would then compare with the part of the room we saw when standing on a connection tile. The use of the Lidar should ideally also help us navigating directly to the field we missed, which could save us time and provide an efficent navigation. 
+
+## Engineering Journal
+
+
+### December: 
+In order to measure the size of the room, we decided to constantly compare the largest paths to the next wall with the disance to the next wall in both the x and the z direction. It was therefore requiered to being able to detect the most distant wall to the robot and to drive to said wall, which we tried to achieve this month. Simultaniously, we also had to correct the sensors of the robot, since some values did not fit yet or we noticed that we made some mistakes regarding the position of the respective sensors, for example was our camera too high and blocked the signal of the lidar, which we then had to adjust. 
+Moreover, we made a first draw of the calculation of the room size, the comparison of the explored part and the size and how the robot should act upon these calculations. However, we faced among others the problem that our GPS sensor was not yet at the right position, which we noticed after some time, since we did not get any values by the sensor. We tried to fix this mistake by adjusting the position of the GPS sensor from inside the robot to the top of it. 
+
+
+
 
 ## Getting started
 
