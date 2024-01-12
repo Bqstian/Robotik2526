@@ -70,25 +70,30 @@ wheel1.setPosition(float("inf"))
 wheel2.setPosition(float("inf"))
 
 
-def groeßte_richtung():
-    if (round(rangeImage[1024],3) > round(rangeImage[1280],3) and round(rangeImage[1024],3) > round(rangeImage[640],3) and round(rangeImage[1024],3) > round(rangeImage[1408],3)):
-        max = "links"
-        
-    elif(round(rangeImage[1280],3) > round(rangeImage[640],3) and round(rangeImage[1280],3) > round(rangeImage[1408],3)):
-        max = "rechts"
-    
-    elif(round(rangeImage[640],3) > round(rangeImage[1408],3)):
-        max = "vorne"
-    
-    else:
-        max = "hinten"
 
 class erkennen():
     rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
 
     print(str(len(rangeImage)) + " ", end='')
     
+    def groeßte_richtung():
+        global max     
+        if (round(rangeImage[1024],3) > round(rangeImage[1280],3) and round(rangeImage[1024],3) > round(rangeImage[640],3) and round(rangeImage[1024],3) > round(rangeImage[1408],3)):
+            max = "links"
+            
+        elif(round(rangeImage[1280],3) > round(rangeImage[640],3) and round(rangeImage[1280],3) > round(rangeImage[1408],3)):
+            max = "rechts"
+        
+        elif(round(rangeImage[640],3) > round(rangeImage[1408],3)):
+            max = "vorne"
+        
+        else:
+            max = "hinten"
+
+
     def wand():
+        global fahren
+        global start
         if (round(rangeImage[0],3)) < 100:
          print("Wand links: " + str((round(rangeImage[1024],3))))
 
@@ -100,6 +105,12 @@ class erkennen():
 
         if (round(rangeImage[1536],3)) < 100:
          print("Wand hinten: " + str(round(rangeImage[1408],3)))
+        
+        if (round(rangeImage[640],3) >0.06):
+            fahren = 1
+        else:
+            fahren = 0
+            start = 0
 
     def floor(r, g, b) -> int:
         #0: keine zone, die man erkennen soll
@@ -187,6 +198,34 @@ class bewegen():
             #if (robot.getTime() - initTime) * 1000.0 > time:
             #    return None
         
+    def fahr_max():
+        if max == "vorne" and fahren == 1:
+            start = 2
+            wheel1.setVelocity(6.0)
+            wheel2.setVelocity(6.0)
+            print(fahren)
+
+        if max == "hinten" and fahren == 1:
+            start = 2
+            bewegen.neunzigGradDrehung_rechts()
+            bewegen.neunzigGradDrehung_rechts()
+            bewegen.fahre_vorwaerts()
+
+        if max == "rechts" and fahren == 1:
+            start = 2
+            bewegen.neunzigGradDrehung_rechts()
+            bewegen.fahre_vorwaerts()
+
+        if max == "links" and fahren == 1:
+            start = 2
+            bewegen.neunzigGradDrehung_links()
+            bewegen.fahre_vorwaerts()
+            
+            print(fahren)
+
+        print(max)
+
+        
 
 
 while robot.step(timeStep) != -1:
@@ -197,8 +236,17 @@ while robot.step(timeStep) != -1:
     b = colorSensor.imageGetBlue(image, 1, 0, 0)
     print (str(r)+ str(g)+ str(b))
     rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
-    #print(str(len(rangeImage)) + " ", end='')
+    print(str(len(rangeImage)) + " ", end='')
     
-    bewegen.neunzigGradDrehung_rechts()
-    bewegen.fahre_vorwaerts()
-    bewegen.delay(20)
+    #bewegen.neunzigGradDrehung_rechts()
+    #bewegen.fahre_vorwaerts()
+    #bewegen.delay(20)
+        
+        
+    erkennen.groeßte_richtung()
+    erkennen.wand
+    bewegen.fahr_max
+
+    
+
+    print(max)
