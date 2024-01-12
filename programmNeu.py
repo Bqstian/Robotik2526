@@ -45,6 +45,16 @@ cam_l.enable(timeStep)
 lidar.enable(timeStep)
 
 
+min = str("")
+max = str("")
+start = 1
+fahren = 0
+
+vorne = str("")
+links = str("")
+rechts = str("")
+hinten = str("")
+
 counter:int = 0
 
 #Definiere die Rotationssensoren
