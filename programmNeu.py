@@ -62,19 +62,19 @@ class zonen:
     
               
     def erkennen(r, g, b) -> int:
-        if (r >= 240 and r <= 255) and (g >= 240 and g <= 255) and (b >= 240 and b <= 255):
+        if (r >= 180 and r <= 255) and (g >= 180 and g <= 255) and (b >= 180 and b <= 255):
             return 0
-        elif ((r >= 50 and r <= 80) and (g >= 50 and g <= 80) and (b >= 50 and b <= 80)):    # or ((r >= 90 and r <= 115) and (g >= 90 and g<= 115) and (b >= 90 and b <= 115))
+        elif ((r < 50) and (g < 50) and (b < 50)):    # or ((r >= 90 and r <= 115) and (g >= 90 and g<= 115) and (b >= 90 and b <= 115))
             return 1
-        elif (r >= 240 and r <= 248) and (g >= 220 and g <= 230) and (b >= 135 and b <= 145):
+        elif (r >= 190 and r <= 225) and (g >= 160 and g <= 190) and (b >= 90 and b <= 115):
             return 2
-        elif (r >= 70 and r <= 110) and (g >= 70 and g <= 110) and b >= 250:
+        elif (r >= 50 and r <= 80) and (g >= 50 and g <= 80) and (b >= 245 and b <= 255):
             return 3
-        elif (r >= 160 and r <= 195) and (g >= 30 and g <= 95) and (b >= 235 and b <= 255):
+        elif (r >= 130 and r <= 160) and (g >= 50 and g <= 90) and (b >= 210 and b <= 255):
             return 4
-        elif r >= 250 and (g >= 75 and g <= 225) and (b >= 75 and b <= 225):      #118=90
+        elif r >= 245 and (g >= 50 and g <= 100) and (b >= 50 and b <= 100):      #118=90
             return 6
-        elif (r >= 35 and r <= 55) and ( g >= 250) and ( b >= 35 and b <= 55):
+        elif (r >= 30 and r <= 55) and ( g >= 240) and ( b >= 30 and b <= 55):
             return 7
                   
     def lochVorUns() -> bool:
@@ -261,23 +261,13 @@ class bewegen:
     def kästchen_x_Richtung() -> int:
         kästchen = 0.11
         robot.step(timeStep)
-        print("GPS X : " + str(gps.getValues()[0]) + " " + str(gps.getValues()[1]) + " " + str(gps.getValues()[2]))
         hilf = (gps.getValues()[0]) / (kästchen)   # vorher: ((gps.getValues()[0]) -(startwertgpsx)) / (kästchen)
-        if math.isnan(hilf):
-            print("Nan")
-            return 0
-        print("In diesem Universum ist es (k)eine Zahl: " + str(int(hilf)))
         return int(hilf)
     def kästchen_z_Richtung() -> int:
         kästchen = 0.11 
         robot.step(timeStep)
-        print("GPS Z : " + str(gps.getValues()[0]) + str(gps.getValues()[1]) + str(gps.getValues()[2]))
         hilf = (gps.getValues()[2]) / (kästchen) # vorher: ((gps.getValues()[2]) - (startwertgpsz)) / (kästchen)
         print(str(hilf))
-        if math.isnan(hilf):
-            print("Nan")
-            return 0
-        print("In diesem Universum ist es (k)eine Zahl: " + str(int(hilf)))
         return int(hilf)
     def fahreZuFeld(xKoordinate:int, zKoordinate:int):
         startwertX = bewegen.kästchen_x_Richtung()
@@ -445,8 +435,8 @@ class navigation:
     def __init__(self, x:int, z:int) -> None:
         self.teilX = x
         self.teilZ = z
-        self.groeßeRaumAktuell = [self.teilX,self.teilZ]
-        self.flaecheraumAktuell = self.groeßeRaumAktuell[0] * self.groeßeRaumAktuell[1]
+        # self.groeßeRaumAktuell = [self.teilX,self.teilZ]
+        # self.flaecheraumAktuell = self.groeßeRaumAktuell[0] * self.groeßeRaumAktuell[1]
     
     def groeßeRaum(self, aktuellesX:int, aktuellesZ:int):   
         if aktuellesX > self.teilX:
@@ -457,8 +447,9 @@ class navigation:
     
     def aktuelleFelderInRaumFuellen(self, tilesInMap:list):
         # hier soll die tiles Liste der Map in die Liste der besuchtenTiles reinkommen, die der Methode gesehenAnteilRaum uebergeben werden soll
-        for i in tilesInMap:
-            self.besuchteTiles.append(tilesInMap[i])
+        t:teil
+        for t in tilesInMap:
+            self.besuchteTiles.append(tilesInMap[t])
             
     def gesehenenAnteilRaum(self, x:int, z:int, listeFelder:list) -> float:
         self.groeßeRaum(x, z)
@@ -798,15 +789,14 @@ while robot.step(timeStep) != -1:
     cam_img_c = np.frombuffer( img_c , np.uint8).reshape(cam_c.getHeight(), cam_c.getWidth(), 4)
     cam_img_r = np.frombuffer( img_r , np.uint8).reshape(cam_r.getHeight(), cam_r.getWidth(), 4)
 
-    print("a "+ str(gps.getValues()[0]) + "b " + str(gps.getValues()[1]) + "c " + str(gps.getValues()[2]))    
-    aktuellesX = bewegen.kästchen_x_Richtung
-    aktuellesZ = bewegen.kästchen_z_Richtung
-    print("aktuellesX: " + str(aktuellesX) + "aktullesZ: " + str(aktuellesZ))
-
-    print(usVorne.getValue())       # wenn mehr als 0.5, erkennt er ein Loch
+    aktuellesX = bewegen.kästchen_x_Richtung()
+    aktuellesZ = bewegen.kästchen_z_Richtung()
+    # print("aktuellesX: " + str(aktuellesX) + "aktullesZ: " + str(aktuellesZ))
+    
+    # print(usVorne.getValue())       # wenn mehr als 0.5, erkennt er ein Loch
 
     karte.ueberpruefeFeld(aktuellesX, aktuellesZ)    
-
+    print("Farbsensor: " + "r: " + str(r) + "g: " + str(g) + "b: "+ str(b))
     #if zonen.lochVorUns:
     #    nav.lochUmfahren()
     #    print("Hier koennte Ihre Werbung stehen")
