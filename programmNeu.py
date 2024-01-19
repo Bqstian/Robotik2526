@@ -432,6 +432,10 @@ class navigation:
     groeßeRaumAktuell:list = []
     besuchteTiles:list = []
     flaecheraumAktuell= 0
+    tilesRaum1: list = []
+    tilesRaum2: list = []
+    tilesRaum3: list = []
+    letzterRaum = 0
 
     def __init__(self, x:int, z:int) -> None:
         self.teilX = x
@@ -451,7 +455,10 @@ class navigation:
         c = length_hint(tilesInMap)
         for i in range(c):
             self.besuchteTiles.append(tilesInMap[i])
-            
+        if self.letzterRaum == 3:
+            d = length_hint(self.besuchteTiles)
+            for i in range(d):
+                if self.besuchteTiles[i] ==     # Stellen aendern sch ja, also beim ersten Raum nicht, aber nach dem zweiten Raum sind ja die Felder in der besuchtenTiles Liste verrutscht? Auf jeden Fall die gleichen Felder aus der besuchtenTiles lIste loeschen 
     def gesehenenAnteilRaum(self, x:int, z:int, listeFelder:list) -> float:
         self.groeßeRaum(x, z)
         self.flaecheraumAktuell = self.groeßeRaumAktuell[0] * self.groeßeRaumAktuell[1]
@@ -471,6 +478,24 @@ class navigation:
         for i in self.groeßeRaumAktuell:
             if self.groeßeRaumAktuell[i] not in self.besuchteTiles:
                 bewegen.fahreZuFeld(self.groeßeRaumAktuell[i].x, self.groeßeRaumAktuell[i].z)
+    def neuerRaumBetreten(self, connectiontile: int):
+        c = length_hint(nav.besuchteTiles)
+        if connectiontile == 3:
+            for i in c:
+                self.tilesRaum1.append(self.besuchteTiles[i])
+        elif connectiontile == 4:
+            for i in c:
+                self.tilesRaum2.append(self.besuchteTiles[i])
+        elif connectiontile == 6:
+            for i in c:
+                self.tilesRaum3.append(self.besuchteTiles[i])
+        self.teilX = 0
+        self.teilZ = 0
+        self.besuchteTiles = []
+        self.flaecheraumAktuell = 0
+        self.groeßeRaumAktuell = []
+        letzterRaum = connectiontile
+
     
     def lochUmfahren():
         # nutzt Map zum Umfahren
@@ -804,11 +829,14 @@ while robot.step(timeStep) != -1:
     #if zonen.lochVorUns:
     #    nav.lochUmfahren()
     #    print("Hier koennte Ihre Werbung stehen")
-    if zonen.erkennen(r, g, b) != 0 and zonen.erkennen(r, g, b) != 1 and zonen.erkennen(r, g, b) != 2:
+    if zonen.erkennen(r, g, b ) != 0 and zonen.erkennen(r,g, b) != 1 and zonen.erkennen (r, g, b) != 2:
         if round(nav.gesehenenAnteilRaum(aktuellesX, aktuellesZ, map.tiles), 2) < 0.8:
             allowEnter = False
             # mit der Map arbeiten und zu ungesehenen Feldern fahren
         else:
             allowEnter = True
+            raum = zonen.erkennen(r, g, b)
+            nav.neuerRaumBetreten(raum)
+            
     print(allowEnter)
 
