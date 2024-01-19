@@ -1,5 +1,6 @@
 # Imports:
 from controller import Robot, GPS, Camera, Emitter, Receiver, Gyro, DistanceSensor, PositionSensor
+from operator import length_hint
 # from skimage.metrics import structural_similarity as ssim
 import numpy as np
 #import pytesseract             #### TODO: 3 4x4 Bereiche nach schwarzen Pixeln durchsuchen: Oben, Mitte und Unten
@@ -447,19 +448,22 @@ class navigation:
     
     def aktuelleFelderInRaumFuellen(self, tilesInMap:list):
         # hier soll die tiles Liste der Map in die Liste der besuchtenTiles reinkommen, die der Methode gesehenAnteilRaum uebergeben werden soll
-        t:teil
-        for t in tilesInMap:
-            self.besuchteTiles.append(tilesInMap[t])
+        c = length_hint(tilesInMap)
+        for i in range(c):
+            self.besuchteTiles.append(tilesInMap[i])
             
     def gesehenenAnteilRaum(self, x:int, z:int, listeFelder:list) -> float:
         self.groeßeRaum(x, z)
         self.flaecheraumAktuell = self.groeßeRaumAktuell[0] * self.groeßeRaumAktuell[1]
         geseheneFlaeche = 0
         self.aktuelleFelderInRaumFuellen(listeFelder)
-        for i in self.besuchteTiles:
-            if self.besuchteTiles[i].x <= self.groeßeRaumAktuell[0] and self.besuchteTiles[i].z <= self.groeßeRaumAktuell[1]:
+        c = length_hint(self.besuchteTiles)
+        for i in range(c):
+            if ((self.besuchteTiles[i].x )<= self.groeßeRaumAktuell[0]) and ((self.besuchteTiles[i].z) <= self.groeßeRaumAktuell[1]):
                 geseheneFlaeche += 1
-        return round(geseheneFlaeche/self.flaecheraumAktuell, 2)
+        if self.flaecheraumAktuell > 0:
+            return round(geseheneFlaeche/self.flaecheraumAktuell, 2)
+        return 0
         # Uebergebene Liste soll Tiles beinhalten, auf denen der Roboter schon war, also er soll dort ihre Feldanzahl in X und Z speichern und dann schauen, wenn er z.B. schon die Felder mit X = 1 Z =1 und X=1 Z = 2
         # und X = 2 Z = 2 gesehen hat und die Fläche des Raumes 2*2 ist, soll er halt ausrechnen, wie viele felder er daon prozentual gesehen hat
 
@@ -801,9 +805,10 @@ while robot.step(timeStep) != -1:
     #    nav.lochUmfahren()
     #    print("Hier koennte Ihre Werbung stehen")
     if zonen.erkennen(r, g, b) != 0 and zonen.erkennen(r, g, b) != 1 and zonen.erkennen(r, g, b) != 2:
-        if round(nav.gesehenenAnteilRaum(aktuellesX, aktuellesZ, map.tiles), 2) < 0.9:
+        if round(nav.gesehenenAnteilRaum(aktuellesX, aktuellesZ, map.tiles), 2) < 0.8:
             allowEnter = False
             # mit der Map arbeiten und zu ungesehenen Feldern fahren
         else:
             allowEnter = True
+    print(allowEnter)
 
