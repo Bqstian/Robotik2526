@@ -251,6 +251,37 @@ class bewegen():
         
         print(max)
 
+class teil: 
+    x:int = 0
+    z:int = 0
+    besuche:int = 0
+    start:bool = False
+    loch = False
+    wandRechts = False
+    wandLinks = False 
+    wandOben = False
+    wandUnten = False 
+    swamp = False
+    checkpoint = False
+    connectionTile = 0
+    victims = ""
+    otherLeft = False
+    othersRight = False
+    othersFront = False
+    othersBack = False
+    anzahl = 0  # Anzahl an befreien auf diesem Feld
+
+    def __init__(self, x:int, z:int) -> None:
+        self.x = x
+        self.z = z
+
+    def __eq__(self, __o: object) -> bool:
+        try:
+            #__o:teil = __o
+            #print("Vergleiche: " + str(self.x) + ":" + str(self.y) + " - " + str(__o.x) + ":" + str(__o.y))
+            return (self.x, self.z) == (__o.x, __o.z)
+        except AttributeError:
+            return NotImplemented
         
 
 
