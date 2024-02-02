@@ -70,13 +70,12 @@ wheel1.setPosition(float("inf"))
 wheel2.setPosition(float("inf"))
 
 
-
 class erkennen():
     rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
 
     print(str(len(rangeImage)) + " ", end='')
     
-    def groeßte_richtung() -> str:    
+    def groeßte_richtung(letzteRichtung: int) -> str:    
         if (round(rangeImage[1024],3) > round(rangeImage[1280],3) and round(rangeImage[1024],3) > round(rangeImage[640],3) and round(rangeImage[1024],3) > round(rangeImage[1408],3)):
             return "links"
             
@@ -92,6 +91,7 @@ class erkennen():
     
     def vergangeneRichtung() -> int:
 
+        
 
 
     def floor(r, g, b) -> int:
@@ -180,7 +180,74 @@ class bewegen():
             #if (robot.getTime() - initTime) * 1000.0 > time:
             #    return None
         
-    def fahr_max(maxRichtung: int, letzteRichtung: int):
+    def kästchen_x_Richtung() -> int:
+        kästchen = 0.11
+        robot.step(timeStep)
+        hilf = (gps.getValues()[0]) / (kästchen)   # vorher: ((gps.getValues()[0]) -(startwertgpsx)) / (kästchen)
+        return int(hilf)
+    def kästchen_z_Richtung() -> int:
+        kästchen = 0.11 
+        robot.step(timeStep)
+        hilf = (gps.getValues()[2]) / (kästchen) # vorher: ((gps.getValues()[2]) - (startwertgpsz)) / (kästchen)
+        print(str(hilf))
+        return int(hilf)
+    def fahreZuFeld(xKoordinate:int, zKoordinate:int):
+        startwertX = bewegen.kästchen_x_Richtung()
+        startwertZ = bewegen.kästchen_z_Richtung()
+        # mithilfe des Lidars zum Feld navigierenS
+    def neunzigGradDrehung_rechts_norm():
+        startwert = rotationsSensorLinks.getValue() 
+        bewegen.drehe_rechts()
+        i:int = 0
+        while i < 30 and robot.step(timeStep) == 0 and rotationsSensorLinks.getValue() < (startwert + math.pi/2 + math.pi/6):
+            bewegen.drehe_rechts()
+            print("Drehe rechts")
+            bewegen.delay(20)
+            i+= 1
+            pass
+        robot.step(timeStep)
+        bewegen.stoppen()
+    """
+    def neunzigGradDrehung_links():
+        startwertrechts = rotationsSensorRechts.getValue() 
+        print("Start: " + str(startwertrechts))
+        print("Stop: " + str(startwertrechts + ((math.pi*71)/4)/(math.pi*(20.5)*2)*2*math.pi))
+        while rotationsSensorRechts.getValue() < (startwertrechts + ((math.pi*71)/4)/(math.pi*(20.5)*2)*2*math.pi) and robot.step(timeStep) != -1:
+            robot.step(timeStep)
+            print ("rotation:"  + str(rotationsSensorRechts.getValue()) + "\tts:" + str(robot.step(timeStep))) 
+            bewegen.drehe_links()
+    """
+    def neunzigGradDrehung_links_norm():
+        aZ = bewegen.kästchen_z_Richtung()
+        aX = bewegen.kästchen_x_Richtung()
+        startwert = rotationsSensorRechts.getValue() 
+        anzahl = 0
+        while rotationsSensorRechts.getValue() < (startwert + math.pi/2 + math.pi/6) and robot.step(timeStep) != -1:
+            #print ("rotation:"  + str(rotationsSensorLinks.getValue()) + "\tts:" + str(robot.step(timeStep))) 
+            bewegen.drehe_links()
+            #print("Links drehen" + str(rotationsSensorRechts.getValue()))
+            anzahl = anzahl + 1
+            #print("Anzahl Links Drehungen: " + str(anzahl))
+            """
+            if anzahl > 12 and letztesX == aX and letztesY == aZ:
+                print(" aufhängen") 
+                x = 0
+                while x < 11:
+                    x += 1
+                    image = colorSensor.getImage()  
+                    rot = colorSensor.imageGetRed(image, 1, 0, 0)
+                    gr = colorSensor.imageGetGreen(image, 1, 0, 0)
+                    blau = colorSensor.imageGetBlue(image, 1, 0, 0)
+                    print(str(rot) + str(gr) + str(blau))
+                    if zonen.erkennen(rot, gr, blau):
+                        print(" we found a hole")
+                        break
+                    bewegen.fahre_vorwaerts()
+                    bewegen.delay(50)
+            """
+        bewegen.stoppen()
+    
+    def fahr_max(maxRichtung: int):
         
         print(max)
 
@@ -197,15 +264,14 @@ while robot.step(timeStep) != -1:
     rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
     print(str(len(rangeImage)) + " ", end='')
 
-    
+    aktuellesX = bewegen.kästchen_x_Richtung()
+    aktuellesZ = bewegen.kästchen_z_Richtung()
     
     #bewegen.neunzigGradDrehung_rechts()
     #bewegen.fahre_vorwaerts()
     #bewegen.delay(20)
         
-        
     erkennen.groeßte_richtung()
-    erkennen.wand ()
     bewegen.fahr_max ()
 
     
