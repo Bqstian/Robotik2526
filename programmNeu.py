@@ -77,20 +77,21 @@ class erkennen():
 
     print(str(len(rangeImage)) + " ", end='')
     
-    def groeßte_richtung():    
-        if (round(rangeImage[1024],3) > round(rangeImage[1280],3) and round(rangeImage[1024],3) > round(rangeImage[640],3) and round(rangeImage[1024],3) > round(rangeImage[1408],3)):
-            print("links groete Richtung")
-            bewegen.neunzigGradDrehung_links_norm()
+    def groeßte_richtung():
+        if (start != 2):
+            if (round(rangeImage[1024],3) > round(rangeImage[1280],3) and round(rangeImage[1024],3) > round(rangeImage[640],3) and round(rangeImage[1024],3) > round(rangeImage[1408],3)):
+                print("links groete Richtung")
+                bewegen.neunzigGradDrehung_links()
 
-        elif(round(rangeImage[1280],3) > round(rangeImage[640],3) and round(rangeImage[1280],3) > round(rangeImage[1408],3)):
-            print("Rechts groeßte Richtung")
-            bewegen.neunzigGradDrehung_rechts_norm()
+            elif(round(rangeImage[1280],3) > round(rangeImage[640],3) and round(rangeImage[1280],3) > round(rangeImage[1408],3)):
+                print("Rechts groeßte Richtung")
+                bewegen.neunzigGradDrehung_rechts()
 
-        elif(round(rangeImage[640],3) > round(rangeImage[1408],3)):
-            print("vorne groeßte Richtung")
-            # mithilfe des Lidars am Hindernis  / Halbwand vorbei fahren und Kurs halten
-        
-        #if max == "links" and richtung == 4:
+            elif(round(rangeImage[640],3) > round(rangeImage[1408],3)):
+                print("vorne groeßte Richtung")
+                # mithilfe des Lidars am Hindernis  / Halbwand vorbei fahren und Kurs halten
+            
+            #if max == "links" and richtung == 4:
     
     def wand():
         global fahren
@@ -135,11 +136,11 @@ class bewegen():
     anzahlDrehungRechts = 0  
 
     def drehe_rechts():
-        wheel1.setVelocity(6.0)
-        wheel2.setVelocity(-6.0)
-    def drehe_links():
-        wheel1.setVelocity(-6.0)
         wheel2.setVelocity(6.0)
+        wheel1.setVelocity(-6.0)
+    def drehe_links():
+        wheel2.setVelocity(-6.0)
+        wheel1.setVelocity(6.0)
     def fahre_vorwaerts():
         wheel1.setVelocity(6.0)
         wheel2.setVelocity(6.0)
@@ -151,10 +152,10 @@ class bewegen():
         wheel2.setVelocity(0.0)
     
     def neunzigGradDrehung_rechts(): 
-        startwert = rotationsSensorLinks.getValue() 
+        startwert = rotationsSensorRechts.getValue() 
         bewegen.drehe_rechts()
         i:int = 0
-        while i < 30 and robot.step(timeStep) == 0 and rotationsSensorLinks.getValue() < (startwert + math.pi/2 + math.pi/6):
+        while i < 30 and robot.step(timeStep) == 0 and rotationsSensorRechts.getValue() < (startwert + math.pi/2 + math.pi/6):
             bewegen.drehe_rechts()
             print("Drehe rechts")
             bewegen.delay(20)
@@ -164,10 +165,10 @@ class bewegen():
         bewegen.stoppen()
     
     def neunzigGradDrehung_links():
-        startwert = rotationsSensorRechts.getValue() 
+        startwert = rotationsSensorLinks.getValue() 
         bewegen.drehe_links()
         i:int = 0
-        while i < 30 and robot.step(timeStep) == 0 and rotationsSensorRechts.getValue() < (startwert + math.pi/2 + math.pi/6):
+        while i < 30 and robot.step(timeStep) == 0 and rotationsSensorLinks.getValue() < (startwert + math.pi/2 + math.pi/6):
             bewegen.drehe_links()
             print("Drehe links")
             bewegen.delay(20)
@@ -205,10 +206,10 @@ class bewegen():
         startwertZ = bewegen.kästchen_z_Richtung()
         # mithilfe des Lidars zum Feld navigierenS
     def neunzigGradDrehung_rechts_norm():
-        startwert = rotationsSensorLinks.getValue() 
+        startwert = rotationsSensorRechts.getValue() 
         bewegen.drehe_rechts()
         i:int = 0
-        while i < 30 and robot.step(timeStep) == 0 and rotationsSensorLinks.getValue() < (startwert + math.pi/2 + math.pi/6):
+        while i < 30 and robot.step(timeStep) == 0 and rotationsSensorRechts.getValue() < (startwert + math.pi/2 + math.pi/6):
             bewegen.drehe_rechts()
             print("Drehe rechts")
             bewegen.delay(20)
@@ -229,9 +230,9 @@ class bewegen():
     def neunzigGradDrehung_links_norm():
         aZ = bewegen.kästchen_z_Richtung()
         aX = bewegen.kästchen_x_Richtung()
-        startwert = rotationsSensorRechts.getValue() 
+        startwert = rotationsSensorLinks.getValue() 
         anzahl = 0
-        while rotationsSensorRechts.getValue() < (startwert + math.pi/2 + math.pi/6) and robot.step(timeStep) != -1:
+        while rotationsSensorLinks.getValue() < (startwert + math.pi/2 + math.pi/6) and robot.step(timeStep) != -1:
             #print ("rotation:"  + str(rotationsSensorLinks.getValue()) + "\tts:" + str(robot.step(timeStep))) 
             bewegen.drehe_links()
             #print("Links drehen" + str(rotationsSensorRechts.getValue()))
@@ -256,17 +257,33 @@ class bewegen():
             """
         bewegen.stoppen()
     
-    def fahr_max():
+    """def fahr_max():
         # Bilder einbauen
-        while (rangeImage[640]) < 0.1: 
-            print ("ich stehe" )
-            bewegen.stoppen()
-
-        else:
-            bewegen.fahre_vorwaerts ()
+        while rangeImage[640] < 100: 
+            bewegen.fahre_vorwaerts()
         erkennen.groeßte_richtung()
         
-        print(max)
+        print(max)"""
+    
+    def fahr_max():
+        global start
+        global max
+        global fahren
+                
+        if (round(rangeImage[640],3) >0.9):
+            fahren = 1
+        else:
+            fahren = 0
+            start = 0
+
+        if fahren == 1:
+            start = 2
+            bewegen.fahre_vorwaerts()
+            print(fahren)
+
+
+
+
 
 class teil: 
     x:int = 0
@@ -610,8 +627,9 @@ while robot.step(timeStep) != -1:
     b = colorSensor.imageGetBlue(image, 1, 0, 0)
     print (str(r)+ str(g)+ str(b))
     rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
-    print(" LIDAR: " + str(rangeImage[640]))
+    print(" LIDAR: " + str(len(rangeImage)) + " ", end='')
 
+    
     aktuellesX = bewegen.kästchen_x_Richtung()
     aktuellesZ = bewegen.kästchen_z_Richtung()
     
