@@ -92,6 +92,16 @@ class erkennen():
         
         #if max == "links" and richtung == 4:
     
+    def wand():
+        global fahren
+        global start
+        
+        if (round(rangeImage[640],3) >0.06):
+            fahren = 1
+        else:
+            fahren = 0
+            start = 0
+    
 
     def floor(r, g, b) -> int:
         #0: keine zone, die man erkennen soll
@@ -248,8 +258,12 @@ class bewegen():
     
     def fahr_max():
         # Bilder einbauen
-        while rangeImage[640] < 100: 
-            bewegen.fahre_vorwaerts()
+        while (rangeImage[640]) < 0.1: 
+            print ("ich stehe" )
+            bewegen.stoppen()
+
+        else:
+            bewegen.fahre_vorwaerts ()
         erkennen.groeßte_richtung()
         
         print(max)
@@ -596,7 +610,7 @@ while robot.step(timeStep) != -1:
     b = colorSensor.imageGetBlue(image, 1, 0, 0)
     print (str(r)+ str(g)+ str(b))
     rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
-    print(" LIDAR: " + str(len(rangeImage)) + " ", end='')
+    print(" LIDAR: " + str(rangeImage[640]))
 
     aktuellesX = bewegen.kästchen_x_Richtung()
     aktuellesZ = bewegen.kästchen_z_Richtung()
