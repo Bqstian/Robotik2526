@@ -77,25 +77,28 @@ class erkennen():
     print(str(len(rangeImage)) + " ", end='')
     
     def groeßte_richtung():
-        global max     
-        if (round(rangeImage[1024],3) > round(rangeImage[1280],3) and round(rangeImage[1024],3) > round(rangeImage[640],3) and round(rangeImage[1024],3) > round(rangeImage[1408],3)):
-            max = "links"
+        global max
+        if start != 0:     
+            if (round(rangeImage[1024],3) > round(rangeImage[1280],3) and round(rangeImage[1024],3) > round(rangeImage[640],3) and round(rangeImage[1024],3) > round(rangeImage[1408],3)):
+                max = "links"
+                
+            elif(round(rangeImage[1280],3) > round(rangeImage[640],3) and round(rangeImage[1280],3) > round(rangeImage[1408],3)):
+                max = "rechts"
             
-        elif(round(rangeImage[1280],3) > round(rangeImage[640],3) and round(rangeImage[1280],3) > round(rangeImage[1408],3)):
-            max = "rechts"
-        
-        elif(round(rangeImage[640],3) > round(rangeImage[1408],3)):
-            max = "vorne"
-        
-        else:
-            max = "hinten"
+            elif(round(rangeImage[640],3) > round(rangeImage[1408],3)):
+                max = "vorne"
+            
+            else:
+                max = "hinten"
+            print("ich bin in groeßte")
 
 
     def wand():
         global fahren
         global start
-        if (round(rangeImage[0],3)) < 100:
-         print("Wand links: " + str((round(rangeImage[1024],3))))
+        print("gggggggggggggg")
+        """if (round(rangeImage[0],3)) < 100:
+         print("Wand linkut s: " + str((round(rangeImage[1024],3))))
 
         if (round(rangeImage[512],3)) < 100:
          print("Wand vorne: " + str(round(rangeImage[1152],3))+  str(round(rangeImage[600],3)))
@@ -105,13 +108,15 @@ class erkennen():
 
         if (round(rangeImage[1536],3)) < 100:
          print("Wand hinten: " + str(round(rangeImage[1408],3)))
-        
+        """
         if (round(rangeImage[640],3) >0.06):
             fahren = 1
         else:
             fahren = 0
             start = 0
-
+        
+        print((fahren))
+        
     def floor(r, g, b) -> int:
         #0: keine zone, die man erkennen soll
         #1: Loch
@@ -199,6 +204,9 @@ class bewegen():
             #    return None
         
     def fahr_max():
+        global start
+        global max
+        global fahren
         if max == "vorne" and fahren == 1:
             start = 2
             wheel1.setVelocity(6.0)
@@ -234,9 +242,9 @@ while robot.step(timeStep) != -1:
     r = colorSensor.imageGetRed(image, 1, 0, 0)
     g = colorSensor.imageGetGreen(image, 1, 0, 0)
     b = colorSensor.imageGetBlue(image, 1, 0, 0)
-    print (str(r)+ str(g)+ str(b))
+    #print (str(r)+ str(g)+ str(b))
     rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
-    print(str(len(rangeImage)) + " ", end='')
+    #print(str(len(rangeImage)) + " ", end='')
     
     #bewegen.neunzigGradDrehung_rechts()
     #bewegen.fahre_vorwaerts()
@@ -244,8 +252,8 @@ while robot.step(timeStep) != -1:
         
         
     erkennen.groeßte_richtung()
-    erkennen.wand
-    bewegen.fahr_max
+    erkennen.wand()
+    bewegen.fahr_max()
 
     
 
