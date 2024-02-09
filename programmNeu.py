@@ -79,6 +79,7 @@ class erkennen():
     def groeßte_richtung():
         global max
         if start != 0:     
+            
             if (round(rangeImage[1024],3) > round(rangeImage[1280],3) and round(rangeImage[1024],3) > round(rangeImage[640],3) and round(rangeImage[1024],3) > round(rangeImage[1408],3)):
                 max = "links"
                 
