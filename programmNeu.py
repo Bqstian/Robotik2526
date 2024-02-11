@@ -100,24 +100,21 @@ class erkennen():
     
     def kleinste_richtung():
         global start
-        print("keine groeßte_abfrage")
-        print("groeßte_abfrage")
-        if (round(rangeImage[1024],3) < round(rangeImage[1280],3)):
-            print("links kleinste Richtung")
-            bewegen.korrigiere("links")
-            start = 2
+        print("keine kleinste_abfrage")
+        print("kleinste_abfrage")
+        if (((round(rangeImage[1088],3)) < 0.1) and ((round(rangeImage[1472],3)) < 0.1)):
+            if (((round(rangeImage[1088],3))+ round(rangeImage[1472],3 ))/2 < ((round(rangeImage[1216],3))+ round(rangeImage[1344],3))/2) :
+                print("links kleinste Richtung")
+                bewegen.korrigiere("links")
+                start = 2
+                
 
-        else:
+        elif (((round(rangeImage[1216],3)) < 0.1) and ((round(rangeImage[1344],3)) < 0.1)):
             print("Rechts kleinste Richtung")
             print("rechts k richtung")
             bewegen.korrigiere("rechts")
             start = 2
 
-
-            """else:
-                print("vorne groeßte Richtung")
-                start = 2
-                # mithilfe des Lidars am Hindernis  / Halbwand vorbei fahren und Kurs halten"""
 
     
     def wand():
@@ -302,14 +299,17 @@ class bewegen():
         global fahren
         print("durch")       
         
-        if (round(rangeImage[640],3) >0.05):
+        if ((round(rangeImage[640],3) > 0.15) and (round(rangeImage[1024],3) > 0.15) and (round(rangeImage[1280],3) > 0.15) and (round(rangeImage[1408],3) > 0.15)):
+            fahren = 0
+            start = 0
+        
+        elif (round(rangeImage[640],3) > 0.05):   
             fahren = 1
         else:
             print("LIDARstop:" + str(round(rangeImage[640],3)))
             fahren = 0
             start = 0
             bewegen.stoppen()
-            bewegen.delay(20)
             print("stop")
 
         if fahren == 1:
@@ -325,32 +325,24 @@ class bewegen():
             if (round(rangeImage[1088],3)) != (round(rangeImage[1472],3)):
                 if (round(rangeImage[1088],3)) < (round(rangeImage[1472],3)):
                     print("linke rechts")
-                    bewegen.stoppen()
-                    bewegen.delay(20)
                     bewegen.drehe_rechts()
-                    bewegen.delay(40)
+                    bewegen.delay(1)
 
                 else:
-                    bewegen.stoppen()
-                    bewegen.delay(20)
                     bewegen.drehe_links()
-                    bewegen.delay(40)
+                    bewegen.delay(1)
                     print("linke links")
         
         else:
              if (round(rangeImage[1216],3)) != (round(rangeImage[1344],3)):
                 if (round(rangeImage[1216],3)) < (round(rangeImage[1344],3)):
-                    bewegen.stoppen()
-                    bewegen.delay(20)
                     bewegen.drehe_links()
-                    bewegen.delay(40)
+                    bewegen.delay(1)
                     print("rechte links")
 
                 else:
-                    bewegen.stoppen()
-                    bewegen.delay(20)
                     bewegen.drehe_rechts()
-                    bewegen.delay(40)
+                    bewegen.delay(1)                    
                     print("rechte rechts")
 
 
@@ -699,7 +691,7 @@ while robot.step(timeStep) != -1:
     print (str(r)+ str(g)+ str(b))
     rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
     #print(" LIDAR: " + str(len(rangeImage)) + " ", end='')
-    print("LIDAR: links:" + str(round(rangeImage[1088],3)) + " " + str(round(rangeImage[1472],3)) + " rechts:" + str(round(rangeImage[1216],3)) + " " + str(round(rangeImage[1344],3)))
+    print("LIDAR: links:" + str(round(rangeImage[1024],3)) + " " + str(round(rangeImage[640],3)) + " rechts:" + str(round(rangeImage[1280],3)) + " " + str(round(rangeImage[1408],3)))
     print("start:" +str(start))
     aktuellesX = bewegen.kästchen_x_Richtung()
     aktuellesZ = bewegen.kästchen_z_Richtung()
