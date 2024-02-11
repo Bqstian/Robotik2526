@@ -78,17 +78,23 @@ class erkennen():
     print(str(len(rangeImage)) + " ", end='')
     
     def groeßte_richtung():
+        global start
+        print("keine groeßte_abfrage")
         if (start != 2):
-            if (round(rangeImage[1024],3) > round(rangeImage[1280],3) and round(rangeImage[1024],3) > round(rangeImage[640],3) and round(rangeImage[1024],3) > round(rangeImage[1408],3)):
-                print("links groete Richtung")
+            print("groeßte_abfrage")
+            if (round(rangeImage[1024],3) > round(rangeImage[1280],3) and round(rangeImage[1024],3) > round(rangeImage[640],3)):
+                print("links groeßte Richtung")
                 bewegen.neunzigGradDrehung_links()
+                start = 2
 
-            elif(round(rangeImage[1280],3) > round(rangeImage[640],3) and round(rangeImage[1280],3) > round(rangeImage[1408],3)):
+            elif(round(rangeImage[1280],3) > round(rangeImage[640],3)):
                 print("Rechts groeßte Richtung")
                 bewegen.neunzigGradDrehung_rechts()
+                start = 2
 
-            elif(round(rangeImage[640],3) > round(rangeImage[1408],3)):
+            else:
                 print("vorne groeßte Richtung")
+                start = 2
                 # mithilfe des Lidars am Hindernis  / Halbwand vorbei fahren und Kurs halten
             
             #if max == "links" and richtung == 4:
@@ -269,14 +275,19 @@ class bewegen():
         global start
         global max
         global fahren
-                
-        if (round(rangeImage[640],3) >0.9):
+        print("durch")       
+        if (round(rangeImage[640],3) >0.05):
             fahren = 1
         else:
+            print("LIDARstop:" + str(round(rangeImage[640],3)))
             fahren = 0
             start = 0
+            bewegen.stoppen()
+            bewegen.delay(20)
+            print("stop")
 
         if fahren == 1:
+            print("trotzdem")
             start = 2
             bewegen.fahre_vorwaerts()
             print(fahren)
@@ -627,9 +638,9 @@ while robot.step(timeStep) != -1:
     b = colorSensor.imageGetBlue(image, 1, 0, 0)
     print (str(r)+ str(g)+ str(b))
     rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
-    print(" LIDAR: " + str(len(rangeImage)) + " ", end='')
-
-    
+    #print(" LIDAR: " + str(len(rangeImage)) + " ", end='')
+    print("LIDAR:" + str(round(rangeImage[640],3)))
+    print("start:" +str(start))
     aktuellesX = bewegen.kästchen_x_Richtung()
     aktuellesZ = bewegen.kästchen_z_Richtung()
     
@@ -638,8 +649,11 @@ while robot.step(timeStep) != -1:
     #bewegen.delay(20)
     erkennen.groeßte_richtung()
 
-    karte.ueberpruefeFeld(aktuellesX, aktuellesZ) 
+    #karte.ueberpruefeFeld(aktuellesX, aktuellesZ) 
     
+    rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
+
+
     bewegen.fahr_max()
 
     
