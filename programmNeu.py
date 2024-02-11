@@ -209,17 +209,17 @@ class bewegen():
         bewegen.stoppen()
     def delay(time:int):
         initTime = robot.getTime()
-        #while robot.step(timeStep) != -1:
-        #    image = colorSensor.getImage()            
-        #    r = colorSensor.imageGetRed(image, 1, 0, 0)
-        #    g = colorSensor.imageGetGreen(image, 1, 0, 0)
-        #    b = colorSensor.imageGetBlue(image, 1, 0, 0)  
+        while robot.step(timeStep) != -1:
+            image = colorSensor.getImage()            
+            r = colorSensor.imageGetRed(image, 1, 0, 0)
+            g = colorSensor.imageGetGreen(image, 1, 0, 0)
+            b = colorSensor.imageGetBlue(image, 1, 0, 0)  
             #if zonen.erkennen(r,g,b) == 1:
             #    print("Loch während der Fahrt gefunden!")
             #     zonen.lochUmfahren()
             #    return True # Wenn Loch dann True, sonst None (False kann noch für andere Situation benutzt werden)
-            #if (robot.getTime() - initTime) * 1000.0 > time:
-            #    return None
+            if (robot.getTime() - initTime) * 1000.0 > time:
+                return None
         
     def kästchen_x_Richtung() -> int:
         kästchen = 0.11
