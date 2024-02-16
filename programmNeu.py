@@ -82,11 +82,11 @@ class erkennen():
         print("keine groeßte_abfrage")
         if (start == 0 or start == 1):
             print("groeßte_abfrage")
-            if (round(rangeImage[1024],3) > round(rangeImage[1280],3) and round(rangeImage[1024],3) > round(rangeImage[640],3)):
+            if (round(rangeImage[1024],3) > round(rangeImage[1280],3) and round(rangeImage[1024],3) > round(rangeImage[1152],3)):
                 print("links groeßte Richtung")
                 bewegen.neunzigGradDrehung_links()
 
-            elif(round(rangeImage[1280],3) > round(rangeImage[640],3)):
+            elif(round(rangeImage[1280],3) > round(rangeImage[1152],3)):
                 print("Rechts groeßte Richtung")
                 bewegen.neunzigGradDrehung_rechts()
                 
@@ -121,7 +121,7 @@ class erkennen():
         global fahren
         global start
         
-        if (round(rangeImage[640],3) >0.06):
+        if (round(rangeImage[1152],3) >0.06):
             fahren = 1
         else:
             fahren = 0
@@ -299,14 +299,14 @@ class bewegen():
         global fahren
         print("durch")       
         
-        if ((round(rangeImage[640],3) > 0.15) and (round(rangeImage[1024],3) > 0.15) and (round(rangeImage[1280],3) > 0.15) and (round(rangeImage[1408],3) > 0.15)):
+        if ((round(rangeImage[1152],3) > 0.15) and (round(rangeImage[1024],3) > 0.15) and (round(rangeImage[1280],3) > 0.15) and (round(rangeImage[1408],3) > 0.15)):
             fahren = 0
             start = 0
         
-        elif (round(rangeImage[640],3) > 0.05):   
+        elif (round(rangeImage[1152],3) > 0.05):   
             fahren = 1
         else:
-            print("LIDARstop:" + str(round(rangeImage[640],3)))
+            print("LIDARstop:" + str(round(rangeImage[1152],3)))
             fahren = 0
             start = 0
             bewegen.stoppen()
@@ -691,11 +691,13 @@ while robot.step(timeStep) != -1:
     print (str(r)+ str(g)+ str(b))
     rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
     #print(" LIDAR: " + str(len(rangeImage)) + " ", end='')
-    print("LIDAR: links:" + str(round(rangeImage[1024],3)) + " " + str(round(rangeImage[640],3)) + " rechts:" + str(round(rangeImage[1280],3)) + " " + str(round(rangeImage[1408],3)))
+    print("LIDAR: links:" + str(round(rangeImage[1024],3)) + " " + str(round(rangeImage[640],3)) + " rechts:" + str(round(rangeImage[1280],3)) + " " + str(round(rangeImage[1408],3))+ "vorne: " + str(round(rangeImage[1152], 3)) )
     print("start:" +str(start))
     aktuellesX = bewegen.kästchen_x_Richtung()
     aktuellesZ = bewegen.kästchen_z_Richtung()
-    
+
+
+     
     #bewegen.neunzigGradDrehung_rechts()"
     #bewegen.fahre_vorwaerts()
     #bewegen.delay(20)
