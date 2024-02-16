@@ -85,10 +85,12 @@ class erkennen():
             if (round(rangeImage[1024],3) > round(rangeImage[1280],3) and round(rangeImage[1024],3) > round(rangeImage[1152],3)):
                 print("links groeßte Richtung")
                 bewegen.neunzigGradDrehung_links()
+                erkennen.kleinste_richtung()
 
             elif(round(rangeImage[1280],3) > round(rangeImage[1152],3)):
                 print("Rechts groeßte Richtung")
                 bewegen.neunzigGradDrehung_rechts()
+                erkennen.kleinste_richtung()
                 
             else:
                 print("vorne groeßte Richtung")
@@ -299,8 +301,9 @@ class bewegen():
         global fahren
         print("durch")       
         
-        if ((round(rangeImage[1152],3) > 0.15) and (round(rangeImage[1024],3) > 0.15) and (round(rangeImage[1280],3) > 0.15) and (round(rangeImage[1408],3) > 0.15)):
-            fahren = 0
+        if ((round(rangeImage[1152],3) > 0.15) and (round(rangeImage[1024],3) > 0.15) and (round(rangeImage[1280],3) > 0.15) and (round(rangeImage[1408],3) > 0.15) and fahren != 3):
+            print("keine Ahnung wazu ich da bin")
+            fahren = 3
             start = 0
         
         elif (round(rangeImage[1152],3) > 0.05):   
@@ -322,7 +325,7 @@ class bewegen():
     def korrigiere(kRichtung):
         print("ich korrigiere")
         if (kRichtung == "links"):
-            if (round(rangeImage[1088],3)) != (round(rangeImage[1472],3)):
+            if ((round(rangeImage[1088],3)) - (round(rangeImage[1472],3)) > 0.1) or (round(rangeImage[1088],3)) - (round(rangeImage[1472],3)) < 0.1:
                 if (round(rangeImage[1088],3)) < (round(rangeImage[1472],3)):
                     print("linke rechts")
                     bewegen.drehe_rechts()
