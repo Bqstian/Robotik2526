@@ -479,12 +479,19 @@ class navigation:
     def ungeseheneFelderInRaumBesuchen(self, tilesInMaps:list):
         xAnzahl = self.groeßeRaumAktuell[0]
         zAnzahl = self.groeßeRaumAktuell[1]
+        print("xAnzahl: " + str(xAnzahl) + " zAnzahl: " + str(zAnzahl))
+        d = length_hint(tilesInMaps)
+        print("Besuchte Felder:")
+        for i in range(d):
+            print(str(tilesInMaps[i].x) + " " + str(tilesInMaps[i].z))
         for i in range(xAnzahl):
             for g in range(zAnzahl):
-                if teil(i, g) not in map.tiles:
+                if teil(i, g) not in tilesInMaps:
+                    print("wir kennen das Feld mit x " + str(i) + " und z " + str(g) + " nicht")
                     self.unbekannteTiles.append(teil(i, g))
         c = length_hint(self.unbekannteTiles)
         for i in range(c):
+            print("Auf zu neuen Ufern!")
             bewegen.fahreZuFeld(self.unbekannteTiles[i].x, self.unbekannteTiles[i].z)
 
     def neuerRaumBetreten(self, connectiontile: int):
@@ -840,11 +847,11 @@ while robot.step(timeStep) != -1:
     #    nav.lochUmfahren()
     #    print("Hier koennte Ihre Werbung stehen")
     if zonen.erkennen(r, g, b ) != 0 and zonen.erkennen(r,g, b) != 1 and zonen.erkennen (r, g, b) != 2:
-        if round(nav.gesehenenAnteilRaum(aktuellesX, aktuellesZ, map.tiles), 2) < 0.8:
+        if round(nav.gesehenenAnteilRaum(aktuellesX, aktuellesZ, karte.tiles), 2) < 0.8:
             allowEnter = False
             bewegen.stoppen()
             print("Stoppppppp")
-            nav.ungeseheneFelderInRaumBesuchen()
+            nav.ungeseheneFelderInRaumBesuchen(karte.tiles)
             # mit der Map arbeiten und zu ungesehenen Feldern fahren
         else:
             allowEnter = True
