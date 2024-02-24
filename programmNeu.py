@@ -431,6 +431,7 @@ class navigation:
     teilZ = 0
     groeßeRaumAktuell:list = []
     besuchteTiles:list = []
+    unbekannteTiles:list = []
     flaecheraumAktuell= 0
     tilesRaum1: list = []
     tilesRaum2: list = []
@@ -457,8 +458,9 @@ class navigation:
             self.besuchteTiles.append(tilesInMap[i])
         if self.letzterRaum == 3:
             d = length_hint(self.besuchteTiles)
-            for i in range(d):
-                if self.besuchteTiles[i] ==     # Stellen aendern sch ja, also beim ersten Raum nicht, aber nach dem zweiten Raum sind ja die Felder in der besuchtenTiles Liste verrutscht? Auf jeden Fall die gleichen Felder aus der besuchtenTiles lIste
+            #for i in range(d):
+               # if self.besuchteTiles[i] == :
+                     # Stellen aendern sch ja, also beim ersten Raum nicht, aber nach dem zweiten Raum sind ja die Felder in der besuchtenTiles Liste verrutscht? Auf jeden Fall die gleichen Felder aus der besuchtenTiles lIste
     def gesehenenAnteilRaum(self, x:int, z:int, listeFelder:list) -> float:
         self.groeßeRaum(x, z)
         self.flaecheraumAktuell = self.groeßeRaumAktuell[0] * self.groeßeRaumAktuell[1]
@@ -474,10 +476,17 @@ class navigation:
         # Uebergebene Liste soll Tiles beinhalten, auf denen der Roboter schon war, also er soll dort ihre Feldanzahl in X und Z speichern und dann schauen, wenn er z.B. schon die Felder mit X = 1 Z =1 und X=1 Z = 2
         # und X = 2 Z = 2 gesehen hat und die Fläche des Raumes 2*2 ist, soll er halt ausrechnen, wie viele felder er daon prozentual gesehen hat
 
-    def ungeseheneFelderInRaumBesuchen(self):
-        for i in self.groeßeRaumAktuell:
-            if self.groeßeRaumAktuell[i] not in self.besuchteTiles:
-                bewegen.fahreZuFeld(self.groeßeRaumAktuell[i].x, self.groeßeRaumAktuell[i].z)
+    def ungeseheneFelderInRaumBesuchen(self, tilesInMaps:list):
+        xAnzahl = self.groeßeRaumAktuell[0]
+        zAnzahl = self.groeßeRaumAktuell[1]
+        for i in range(xAnzahl):
+            for g in range(zAnzahl):
+                if teil(i, g) not in map.tiles:
+                    self.unbekannteTiles.append(teil(i, g))
+        c = length_hint(self.unbekannteTiles)
+        for i in range(c):
+            bewegen.fahreZuFeld(self.unbekannteTiles[i].x, self.unbekannteTiles[i].z)
+
     def neuerRaumBetreten(self, connectiontile: int):
         c = length_hint(nav.besuchteTiles)
         if connectiontile == 3:
@@ -824,14 +833,18 @@ while robot.step(timeStep) != -1:
     
     # print(usVorne.getValue())       # wenn mehr als 0.5, erkennt er ein Loch
 
-    karte.ueberpruefeFeld(aktuellesX, aktuellesZ)    
-    print("Farbsensor: " + "r: " + str(r) + "g: " + str(g) + "b: "+ str(b))
+    karte.ueberpruefeFeld(aktuellesX, aktuellesZ)   
+
+    print(zonen.erkennen(r, g, b))
     #if zonen.lochVorUns:
     #    nav.lochUmfahren()
     #    print("Hier koennte Ihre Werbung stehen")
     if zonen.erkennen(r, g, b ) != 0 and zonen.erkennen(r,g, b) != 1 and zonen.erkennen (r, g, b) != 2:
         if round(nav.gesehenenAnteilRaum(aktuellesX, aktuellesZ, map.tiles), 2) < 0.8:
             allowEnter = False
+            bewegen.stoppen()
+            print("Stoppppppp")
+            nav.ungeseheneFelderInRaumBesuchen()
             # mit der Map arbeiten und zu ungesehenen Feldern fahren
         else:
             allowEnter = True
