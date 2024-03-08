@@ -77,22 +77,20 @@ class erkennen():
 
     print(str(len(rangeImage)) + " ", end='')
     
-    def groeßte_richtung():
-        global start
-        print("keine groeßte_abfrage")
-        if (start == 0 or start == 1):
-            print("groeßte_abfrage")
-            if (round(rangeImage[1024],3) > round(rangeImage[1280],3) and round(rangeImage[1024],3) > round(rangeImage[1152],3)):
-                print("links groeßte Richtung")
-                bewegen.neunzigGradDrehung_links()
-
-            elif(round(rangeImage[1280],3) > round(rangeImage[1152],3)):
-                print("Rechts groeßte Richtung")
-                bewegen.neunzigGradDrehung_rechts()
+    def groeßte_richtung() -> int: 
+        if (round(rangeImage[1024],3) > round(rangeImage[1280],3) and round(rangeImage[1024],3) > round(rangeImage[1152],3)):
+            print("links groeßte Richtung")
+            return 4
                 
-            else:
-                print("vorne groeßte Richtung")
-            start = 3
+
+        elif(round(rangeImage[1280],3) > round(rangeImage[1152],3)):
+            print("Rechts groeßte Richtung")
+            return 2
+                
+        else:
+            print("vorne groeßte Richtung")
+            return 1 
+           # start = 3
                 # mithilfe des Lidars am Hindernis  / Halbwand vorbei fahren und Kurs halten
             
             #if max == "links" and richtung == 4:
@@ -116,7 +114,7 @@ class erkennen():
             start = 2
 
 
-    
+    '''
     def wand():
         global fahren
         global start
@@ -125,7 +123,7 @@ class erkennen():
             fahren = 1
         else:
             fahren = 0
-            start = 0
+            start = 0 '''
     
 
     def floor(r, g, b) -> int:
@@ -293,30 +291,33 @@ class bewegen():
         
         print(max)"""
     
-    def fahr_max():
-        global start
-        global max
-        global fahren
-        print("durch")       
-        
-        if ((round(rangeImage[1152],3) > 0.15) and (round(rangeImage[1024],3) > 0.15) and (round(rangeImage[1280],3) > 0.15) and (round(rangeImage[1408],3) > 0.15)):
-            fahren = 0
-            start = 0
-        
-        elif (round(rangeImage[1152],3) > 0.05):   
-            fahren = 1
-        else:
-            print("LIDARstop:" + str(round(rangeImage[1152],3)))
-            fahren = 0
-            start = 0
-            bewegen.stoppen()
-            print("stop")
 
-        if fahren == 1:
-            print("trotzdem")
-            start = 2
+    def wand():
+    #    global fahren
+     #   global start
+        
+        if (round(rangeImage[1152],3) >0.06):
+            pass 
+       # else:
+        #    fahren = 0
+         #   start = 0 
+    
+    
+    def fahr_max() -> int : 
+        print(" bin in fahre max")
+        while robot.step(timeStep) != -1 and  erkennen.groeßte_richtung() == 1:
             bewegen.fahre_vorwaerts()
-            print(fahren)
+            abfrage.allgemein()
+            pass 
+            if  erkennen.groeßte_richtung() == 4: 
+                bewegen.neunzigGradDrehung_links()
+                abfrage.allgemein()
+                pass 
+            elif erkennen.groeßte_richtung() == 2: 
+                bewegen.neunzigGradDrehung_rechts()
+                abfrage.allgemein()
+                pass 
+
 
 
     def korrigiere(kRichtung):
@@ -346,6 +347,19 @@ class bewegen():
                     print("rechte rechts")
 
 
+class umfahren: 
+    def loch(): 
+        if usVorne.getValue() > 0.5 and usVorne.getValue() < 0.6: #  
+            print("Loch")
+            bewegen.stoppen()  
+            bewegen.delay(10)
+
+class abfrage: 
+    def allgemein():
+    #   if robot.step(timeStep) != -1:
+            umfahren.loch()
+            bewegen.wand()
+            # kamera überprüfen 
 
 
 class teil: 
@@ -691,13 +705,16 @@ while robot.step(timeStep) != -1:
     print (str(r)+ str(g)+ str(b))
     rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
     #print(" LIDAR: " + str(len(rangeImage)) + " ", end='')
-    print("LIDAR: links:" + str(round(rangeImage[1024],3)) + " " + str(round(rangeImage[640],3)) + " rechts:" + str(round(rangeImage[1280],3)) + " " + str(round(rangeImage[1408],3))+ "vorne: " + str(round(rangeImage[1152], 3)) )
+    print("LIDAR: links:" + str(round(rangeImage[1024],3)) + " " + str(round(rangeImage[1152],3)) + " rechts:" + str(round(rangeImage[1280],3)) + " " + str(round(rangeImage[1408],3))+ "vorne: " + str(round(rangeImage[1152], 3)) )
     print("start:" +str(start))
+    print("Distance:" + str(usVorne.getValue()))
     aktuellesX = bewegen.kästchen_x_Richtung()
     aktuellesZ = bewegen.kästchen_z_Richtung()
 
+    bewegen.fahr_max()
 
-     
+
+    ''' 
     #bewegen.neunzigGradDrehung_rechts()"
     #bewegen.fahre_vorwaerts()
     #bewegen.delay(20)
@@ -712,4 +729,4 @@ while robot.step(timeStep) != -1:
 
     bewegen.fahr_max()
 
-    
+    umfahren.loch()'''
