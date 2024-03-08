@@ -437,10 +437,14 @@ class navigation:
     tilesRaum2: list = []
     tilesRaum3: list = []
     letzterRaum = 0
+    anfangsX = 0
+    anfangsZ = 0
 
     def __init__(self, x:int, z:int) -> None:
         self.teilX = x
         self.teilZ = z
+        self.anfangsX = x
+        self.anfangsZ = z
         # self.groeßeRaumAktuell = [self.teilX,self.teilZ]
         # self.flaecheraumAktuell = self.groeßeRaumAktuell[0] * self.groeßeRaumAktuell[1]
     
@@ -449,13 +453,17 @@ class navigation:
             self.teilX = aktuellesX
         if aktuellesZ > self.teilZ:
             self.teilZ = aktuellesZ
-        self.groeßeRaumAktuell = [self.teilX, self.teilZ]
+        self.groeßeRaumAktuell.insert(0, self.teilX)
+        self.groeßeRaumAktuell.insert(1, self.teilZ)
+        print("Groeße Raum: " + str(self.teilX) + " " + str(self.teilZ))
+        print("array groeßeRaum x: " + str(self.groeßeRaumAktuell[0]) + " z: " + str(self.groeßeRaumAktuell[1]))
     
     def aktuelleFelderInRaumFuellen(self, tilesInMap:list):
         # hier soll die tiles Liste der Map in die Liste der besuchtenTiles reinkommen, die der Methode gesehenAnteilRaum uebergeben werden soll
         c = length_hint(tilesInMap)
         for i in range(c):
             self.besuchteTiles.append(tilesInMap[i])
+            print("Besuchtes Feld: x: " + str(self.besuchteTiles[i].x) + " z: " + str(self.besuchteTiles[i].z) )
         if self.letzterRaum == 3:
             d = length_hint(self.besuchteTiles)
             #for i in range(d):
@@ -465,6 +473,7 @@ class navigation:
         self.groeßeRaum(x, z)
         self.flaecheraumAktuell = self.groeßeRaumAktuell[0] * self.groeßeRaumAktuell[1]
         geseheneFlaeche = 0
+        print("Flaeche des Raumes: " + str(self.flaecheraumAktuell))
         self.aktuelleFelderInRaumFuellen(listeFelder)
         c = length_hint(self.besuchteTiles)
         for i in range(c):
@@ -497,13 +506,13 @@ class navigation:
     def neuerRaumBetreten(self, connectiontile: int):
         c = length_hint(nav.besuchteTiles)
         if connectiontile == 3:
-            for i in c:
+            for i in range(c):
                 self.tilesRaum1.append(self.besuchteTiles[i])
         elif connectiontile == 4:
-            for i in c:
+            for i in range(c):
                 self.tilesRaum2.append(self.besuchteTiles[i])
         elif connectiontile == 6:
-            for i in c:
+            for i in range(c):
                 self.tilesRaum3.append(self.besuchteTiles[i])
         self.teilX = 0
         self.teilZ = 0
@@ -836,7 +845,9 @@ while robot.step(timeStep) != -1:
 
     aktuellesX = bewegen.kästchen_x_Richtung()
     aktuellesZ = bewegen.kästchen_z_Richtung()
-    # print("aktuellesX: " + str(aktuellesX) + "aktullesZ: " + str(aktuellesZ))
+    print("aktuellesX: " + str(aktuellesX) + "aktullesZ: " + str(aktuellesZ))
+
+    nav.groeßeRaum(aktuellesX, aktuellesZ)
     
     # print(usVorne.getValue())       # wenn mehr als 0.5, erkennt er ein Loch
 
@@ -858,5 +869,5 @@ while robot.step(timeStep) != -1:
             raum = zonen.erkennen(r, g, b)
             nav.neuerRaumBetreten(raum)
             
-    print(allowEnter)
+    # print(allowEnter)
 
