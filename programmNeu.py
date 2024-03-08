@@ -78,15 +78,13 @@ class erkennen():
     print(str(len(rangeImage)) + " ", end='')
     
     def groeßte_richtung() -> int: 
+        print("LIDAR: links:" + str(round(rangeImage[1024],3)) + " " + str(round(rangeImage[1152],3)) + " rechts:" + str(round(rangeImage[1280],3)) + " " + str(round(rangeImage[1408],3))+ "vorne: " + str(round(rangeImage[1152], 3)) )
         if (round(rangeImage[1024],3) > round(rangeImage[1280],3) and round(rangeImage[1024],3) > round(rangeImage[1152],3)):
             print("links groeßte Richtung")
             return 4
-                
-
         elif(round(rangeImage[1280],3) > round(rangeImage[1152],3)):
             print("Rechts groeßte Richtung")
             return 2
-                
         else:
             print("vorne groeßte Richtung")
             return 1 
@@ -292,12 +290,13 @@ class bewegen():
         print(max)"""
     
 
-    def wand():
+    def wand() -> bool:
     #    global fahren
      #   global start
         
         if (round(rangeImage[1152],3) >0.06):
-            pass 
+            return True
+        return False 
        # else:
         #    fahren = 0
          #   start = 0 
@@ -307,16 +306,14 @@ class bewegen():
         print(" bin in fahre max")
         while robot.step(timeStep) != -1 and  erkennen.groeßte_richtung() == 1:
             bewegen.fahre_vorwaerts()
-            abfrage.allgemein()
-            pass 
+            #abfrage.allgemein()
             if  erkennen.groeßte_richtung() == 4: 
                 bewegen.neunzigGradDrehung_links()
-                abfrage.allgemein()
-                pass 
+               # abfrage.allgemein()
             elif erkennen.groeßte_richtung() == 2: 
                 bewegen.neunzigGradDrehung_rechts()
-                abfrage.allgemein()
-                pass 
+                #abfrage.allgemein(
+            break
 
 
 
@@ -358,7 +355,8 @@ class abfrage:
     def allgemein():
     #   if robot.step(timeStep) != -1:
             umfahren.loch()
-            bewegen.wand()
+           # if bewegen.wand() == True:
+
             # kamera überprüfen 
 
 
