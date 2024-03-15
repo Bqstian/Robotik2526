@@ -445,17 +445,32 @@ class navigation:
         self.teilZ = z
         self.anfangsX = x
         self.anfangsZ = z
+        print("AnfangsX: " + str(self.anfangsX) + " anfangsZ: " + str(self.anfangsZ))
         # self.groeßeRaumAktuell = [self.teilX,self.teilZ]
         # self.flaecheraumAktuell = self.groeßeRaumAktuell[0] * self.groeßeRaumAktuell[1]
     
     def groeßeRaum(self, aktuellesX:int, aktuellesZ:int):   
-        if aktuellesX > self.teilX:
-            self.teilX = aktuellesX
-        if aktuellesZ > self.teilZ:
-            self.teilZ = aktuellesZ
-        self.groeßeRaumAktuell.insert(0, self.teilX)
-        self.groeßeRaumAktuell.insert(1, self.teilZ)
-        print("Groeße Raum: " + str(self.teilX) + " " + str(self.teilZ))
+        if abs(aktuellesX) > self.teilX:
+            self.teilX = abs(aktuellesX)
+        if abs(aktuellesZ) > self.teilZ:
+            self.teilZ = abs(aktuellesZ)
+        if self.anfangsX < 0:
+            grX = abs(self.teilX + (abs(self.teilX) - abs(self.anfangsX)))
+        else: 
+            grX = abs(self.teilX-self.anfangsX)
+        if grX == abs(self.anfangsX):
+            self.groeßeRaumAktuell.insert(0, 1)
+        else:
+            self.groeßeRaumAktuell.insert(0, grX)
+        if self.anfangsZ < 0:
+            grZ = abs(self.teilZ + (abs(self.teilZ) - abs(self.anfangsZ)))
+        else:
+            grZ = abs(self.teilZ- self.anfangsZ)
+        if grZ == abs(self.anfangsZ):
+            self.groeßeRaumAktuell.insert(1, 1)
+        else:
+            self.groeßeRaumAktuell.insert(1, grZ)
+        print("GroeßtesX: " + str(self.teilX) + " groeßtesZ: " + str(self.teilZ) + " Differenzen: " + str(grX) + " " + str(grZ))
         print("array groeßeRaum x: " + str(self.groeßeRaumAktuell[0]) + " z: " + str(self.groeßeRaumAktuell[1]))
     
     def aktuelleFelderInRaumFuellen(self, tilesInMap:list):
@@ -828,7 +843,7 @@ class map:
     
 #letztesX = int (bewegen.kästchen_x_Richtung())
 #letztesY = int (bewegen.kästchen_z_Richtung())
-nav:navigation = navigation(0,0)
+nav:navigation = navigation(bewegen.kästchen_x_Richtung(), bewegen.kästchen_z_Richtung())
 counter:int = 0
 karte:map = map()
 while robot.step(timeStep) != -1:
