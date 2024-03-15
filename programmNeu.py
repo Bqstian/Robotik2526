@@ -79,7 +79,10 @@ class erkennen():
     
     def groeßte_richtung() -> int: 
         print("LIDAR: links:" + str(round(rangeImage[1024],3)) + " " + str(round(rangeImage[1152],3)) + " rechts:" + str(round(rangeImage[1280],3)) + " " + str(round(rangeImage[1408],3))+ "vorne: " + str(round(rangeImage[1152], 3)) )
-        if (round(rangeImage[1024],3) > round(rangeImage[1280],3) and round(rangeImage[1024],3) > round(rangeImage[1152],3)):
+        if (round(rangeImage[1152], 3)) > 0.06: 
+            print("vorne groeßte Richtung, if")
+            return 1
+        elif  (round(rangeImage[1024],3) > round(rangeImage[1280],3) and round(rangeImage[1024],3) > round(rangeImage[1152],3)):
             print("links groeßte Richtung")
             return 4
         elif(round(rangeImage[1280],3) > round(rangeImage[1152],3)):
@@ -112,16 +115,6 @@ class erkennen():
             start = 2
 
 
-    '''
-    def wand():
-        global fahren
-        global start
-        
-        if (round(rangeImage[1152],3) >0.06):
-            fahren = 1
-        else:
-            fahren = 0
-            start = 0 '''
     
 
     def floor(r, g, b) -> int:
@@ -280,40 +273,22 @@ class bewegen():
                     bewegen.delay(50)
             """
         bewegen.stoppen()
-    
-    """def fahr_max():
-        # Bilder einbauen
-        while rangeImage[640] < 100: 
-            bewegen.fahre_vorwaerts()
-        erkennen.groeßte_richtung()
-        
-        print(max)"""
-    
 
-    def wand() -> bool:
-    #    global fahren
-     #   global start
-        
-        if (round(rangeImage[1152],3) >0.06):
-            return True
-        return False 
-       # else:
-        #    fahren = 0
-         #   start = 0 
-    
     
     def fahr_max() -> int : 
         print(" bin in fahre max")
         while robot.step(timeStep) != -1 and  erkennen.groeßte_richtung() == 1:
             bewegen.fahre_vorwaerts()
-            #abfrage.allgemein()
-            if  erkennen.groeßte_richtung() == 4: 
-                bewegen.neunzigGradDrehung_links()
-               # abfrage.allgemein()
-            elif erkennen.groeßte_richtung() == 2: 
-                bewegen.neunzigGradDrehung_rechts()
-                #abfrage.allgemein(
-            break
+            if abfrage.allgemein()  == True: 
+                break
+            break 
+        if  erkennen.groeßte_richtung() == 4: 
+            bewegen.neunzigGradDrehung_links()
+            # korrigeren 
+        elif erkennen.groeßte_richtung() == 2: 
+            bewegen.neunzigGradDrehung_rechts()
+            # koriiegieren 
+            
 
 
 
@@ -349,15 +324,14 @@ class umfahren:
         if usVorne.getValue() > 0.5 and usVorne.getValue() < 0.6: #  
             print("Loch")
             bewegen.stoppen()  
-            bewegen.delay(10)
+            return True 
 
 class abfrage: 
-    def allgemein():
-    #   if robot.step(timeStep) != -1:
-            umfahren.loch()
-           # if bewegen.wand() == True:
-
-            # kamera überprüfen 
+    def allgemein()-> bool:
+        if umfahren.loch() == True: 
+            return True 
+            # kamera überprüfen
+            # evtl. auf korrigieren überprüfen 
 
 
 class teil: 
