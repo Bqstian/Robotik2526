@@ -441,8 +441,8 @@ class navigation:
     anfangsZ = 0
 
     def __init__(self, x:int, z:int) -> None:
-        self.teilX = x
-        self.teilZ = z
+        #self.teilX = 0
+        #self.teilZ = 0
         self.anfangsX = x
         self.anfangsZ = z
         print("AnfangsX: " + str(self.anfangsX) + " anfangsZ: " + str(self.anfangsZ))
@@ -450,28 +450,57 @@ class navigation:
         # self.flaecheraumAktuell = self.groeßeRaumAktuell[0] * self.groeßeRaumAktuell[1]
     
     def groeßeRaum(self, aktuellesX:int, aktuellesZ:int):   
+        
+        """
         if abs(aktuellesX) > self.teilX:
             self.teilX = abs(aktuellesX)
         if abs(aktuellesZ) > self.teilZ:
             self.teilZ = abs(aktuellesZ)
+        """
+
         if self.anfangsX < 0:
-            grX = abs(self.teilX + (abs(self.teilX) - abs(self.anfangsX)))
+            grX = (abs(self.anfangsX) + (aktuellesX))
+            if grX > self.teilX:
+                self.teilX = grX
+            print("grX: " + str(grX))
         else: 
-            grX = abs(self.teilX-self.anfangsX)
-        if grX == abs(self.anfangsX):
+            grX = ((self.anfangsX) - (aktuellesX))
+            if grX > self.teilX:
+                self.teilX = grX
+            print("else grx: " + str(grX))
+        if self.teilX == 0:
             self.groeßeRaumAktuell.insert(0, 1)
+            print("Insert 0, 1")
         else:
-            self.groeßeRaumAktuell.insert(0, grX)
+            self.groeßeRaumAktuell.insert(0, self.teilX)
+            print(" Insert " + str(self.teilX))
+        
+        
         if self.anfangsZ < 0:
-            grZ = abs(self.teilZ + (abs(self.teilZ) - abs(self.anfangsZ)))
+            grZ = (abs(self.anfangsZ) + (aktuellesZ))
+            if grZ > self.teilZ:
+                self.teilZ = grZ
+            print("grZ: " + str(grZ))
         else:
-            grZ = abs(self.teilZ- self.anfangsZ)
-        if grZ == abs(self.anfangsZ):
+            grZ = ((self.anfangsZ) - (aktuellesZ))
+            if grZ > self.teilZ:
+                self.teilZ = grZ
+            print("else grz: " + str(grZ))
+        if self.teilZ == 0:
             self.groeßeRaumAktuell.insert(1, 1)
+            print("Insert 1, 1")
         else:
-            self.groeßeRaumAktuell.insert(1, grZ)
-        print("GroeßtesX: " + str(self.teilX) + " groeßtesZ: " + str(self.teilZ) + " Differenzen: " + str(grX) + " " + str(grZ))
+            self.groeßeRaumAktuell.insert(1, self.teilZ)
+            print("insert " + str(self.teilZ))
+
+        print("Differenzen: " + str(grX) + " " + str(grZ))
         print("array groeßeRaum x: " + str(self.groeßeRaumAktuell[0]) + " z: " + str(self.groeßeRaumAktuell[1]))
+        print("AnfangX: " + str(self.anfangsX) + "anfangsz: " + str(self.anfangsZ))
+        
+        print("bewegen x richtung: " + str(bewegen.kästchen_x_Richtung()) + " bewegen z richtung: " + str(bewegen.kästchen_z_Richtung()))
+
+        self.flaecheRaumAktuell = self.groeßeRaumAktuell[0] * (self.groeßeRaumAktuell[1] + 1)
+        print("Flaeche RaumAktuell: " + str(self.flaecheRaumAktuell))
     
     def aktuelleFelderInRaumFuellen(self, tilesInMap:list):
         # hier soll die tiles Liste der Map in die Liste der besuchtenTiles reinkommen, die der Methode gesehenAnteilRaum uebergeben werden soll
