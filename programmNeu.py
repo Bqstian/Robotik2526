@@ -78,8 +78,8 @@ class erkennen():
     print(str(len(rangeImage)) + " ", end='')
     
     def groeßte_richtung() -> int: 
-        print("LIDAR: links:" + str(round(rangeImage[1024],3)) + " " + str(round(rangeImage[1152],3)) + " rechts:" + str(round(rangeImage[1280],3)) + " " + str(round(rangeImage[1408],3))+ "vorne: " + str(round(rangeImage[1152], 3)) )
-        if (round(rangeImage[1152], 3)) > 0.06: 
+        print("LIDAR: links:" + str(round(rangeImage[1024],3)) + " vornelinks:" + str(round(rangeImage[1088] , 3)) + " vorne:" + str(round(rangeImage[1152],3)) + " vornerechts:" + str(round(rangeImage[1216] ,3)) + " rechts:" + str(round(rangeImage[1280],3)) + "hintenrechts:" + str(round(rangeImage[1344],3)) + " hinten: " + str(round(rangeImage[1408],3)) + "hintenlinks" + str(round(rangeImage[1472],3)))
+        if (round(rangeImage[1152], 3)) > 0.065: # Wert vorher: 0.06
             print("vorne groeßte Richtung, if")
             return 1
         elif  (round(rangeImage[1024],3) > round(rangeImage[1280],3) and round(rangeImage[1024],3) > round(rangeImage[1152],3)):
@@ -91,32 +91,9 @@ class erkennen():
         else:
             print("vorne groeßte Richtung")
             return 1 
-           # start = 3
-                # mithilfe des Lidars am Hindernis  / Halbwand vorbei fahren und Kurs halten
-            
-            #if max == "links" and richtung == 4:
+        # mithilfe des Lidars am Hindernis  / Halbwand vorbei fahren und Kurs halten, Nutzung von vorne lidar Werten (d.h.: zusätzliche werte für lidar)
     
     
-    def kleinste_richtung():
-        global start
-        print("keine kleinste_abfrage")
-        print("kleinste_abfrage")
-        if (((round(rangeImage[1088],3)) < 0.1) and ((round(rangeImage[1472],3)) < 0.1)):
-            if (((round(rangeImage[1088],3))+ round(rangeImage[1472],3 ))/2 < ((round(rangeImage[1216],3))+ round(rangeImage[1344],3))/2) :
-                print("links kleinste Richtung")
-                bewegen.korrigiere("links")
-                start = 2
-                
-
-        elif (((round(rangeImage[1216],3)) < 0.1) and ((round(rangeImage[1344],3)) < 0.1)):
-            print("Rechts kleinste Richtung")
-            print("rechts k richtung")
-            bewegen.korrigiere("rechts")
-            start = 2
-
-
-    
-
     def floor(r, g, b) -> int:
         #0: keine zone, die man erkennen soll
         #1: Loch
@@ -167,6 +144,18 @@ class bewegen():
     def stoppen():
         wheel1.setVelocity(0.0)
         wheel2.setVelocity(0.0)
+    def fahre_rechts():
+        wheel1.setVelocity(3.0)
+        wheel2.setVelocity(6.0)
+    def fahre_links():
+        wheel1.setVelocity(6.0)    
+        wheel2.setVelocity(3.0)
+    def klein_rechts():
+        wheel1.setVelocity(5.5)
+        wheel2.setVelocity(6.0)
+    def klein_links():
+        wheel1.setVelocity(6.0)
+        wheel2.setVelocity(5.5)
     
     def neunzigGradDrehung_rechts(): 
         startwert = rotationsSensorRechts.getValue() 
@@ -279,57 +268,57 @@ class bewegen():
         print(" bin in fahre max")
         while robot.step(timeStep) != -1 and  erkennen.groeßte_richtung() == 1:
             bewegen.fahre_vorwaerts()
-            if abfrage.allgemein()  == True: 
-                break
+            abfrage.allgemein()
             break 
         if  erkennen.groeßte_richtung() == 4: 
             bewegen.neunzigGradDrehung_links()
-            # korrigeren 
+            bewegen.correctrechts()
         elif erkennen.groeßte_richtung() == 2: 
             bewegen.neunzigGradDrehung_rechts()
-            # koriiegieren 
-            
-
-
-
-    def korrigiere(kRichtung):
-        print("ich korrigiere")
-        if (kRichtung == "links"):
-            if (round(rangeImage[1088],3)) != (round(rangeImage[1472],3)):
-                if (round(rangeImage[1088],3)) < (round(rangeImage[1472],3)):
-                    print("linke rechts")
-                    bewegen.drehe_rechts()
-                    bewegen.delay(1)
-
-                else:
-                    bewegen.drehe_links()
-                    bewegen.delay(1)
-                    print("linke links")
-        
-        else:
-             if (round(rangeImage[1216],3)) != (round(rangeImage[1344],3)):
+            bewegen.correctlinks()
+    
+    def correctrechts(): 
+        if abs((round(rangeImage[1216],3)) - (round(rangeImage[1344],3)))  > 0.1:
+                print("correctrechts: " + str(round(rangeImage[1216] ,3))+ " " + str(round(rangeImage[1344] ,3)))
                 if (round(rangeImage[1216],3)) < (round(rangeImage[1344],3)):
-                    bewegen.drehe_links()
-                    bewegen.delay(1)
-                    print("rechte links")
-
+                    print("correct rechts links")
+                    bewegen.fahre_links()
                 else:
-                    bewegen.drehe_rechts()
-                    bewegen.delay(1)                    
-                    print("rechte rechts")
+                    bewegen.fahre_rechts()
+                    print("correct rechts rechts ")
+
+
+    def correctlinks():
+        if abs((round(rangeImage[1088],3)) - (round(rangeImage[1472],3))) > 0.1 :
+                print("correctlinks: " + str(round(rangeImage[1088] ,3)) + " " + str(round(rangeImage[1472] ,3)))
+                if (round(rangeImage[1088],3)) < (round(rangeImage[1472],3)):
+                    print("correct links rechts")
+                    bewegen.fahre_rechts()
+                else:
+                    bewegen.drehe_links()
+                    print("correct links links ")
+            
+    def wand(): 
+        if (round(rangeImage[1280] ,3)) < 0.045: #and (round(rangeImage[1216] ,3)) < 0.04: #rechteWand #wahrscheinlich vornerechts und evtl. vorne mit einbeziehen 
+            print("rechts wand und correct")
+            bewegen.klein_links()
+        if (round(rangeImage[1024] ,3)) < 0.045: #and (round(rangeImage[1088] ,3)) < 0.04 : #linkeWand #wahrscheinlich vornelinks und evtl. vorne mit einbeziehen 
+            print ("links wand und correct")
+            bewegen.klein_rechts()
+         
+        
 
 
 class umfahren: 
     def loch(): 
-        if usVorne.getValue() > 0.5 and usVorne.getValue() < 0.6: #  
+        if usVorne.getValue() > 0.5 and usVorne.getValue() < 0.6:   
             print("Loch")
             bewegen.stoppen()  
-            return True 
 
 class abfrage: 
-    def allgemein()-> bool:
-        if umfahren.loch() == True: 
-            return True 
+    def allgemein():
+        umfahren.loch()
+        bewegen.wand()  
             # kamera überprüfen
             # evtl. auf korrigieren überprüfen 
 
@@ -677,7 +666,7 @@ while robot.step(timeStep) != -1:
     print (str(r)+ str(g)+ str(b))
     rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
     #print(" LIDAR: " + str(len(rangeImage)) + " ", end='')
-    print("LIDAR: links:" + str(round(rangeImage[1024],3)) + " " + str(round(rangeImage[1152],3)) + " rechts:" + str(round(rangeImage[1280],3)) + " " + str(round(rangeImage[1408],3))+ "vorne: " + str(round(rangeImage[1152], 3)) )
+   # print("LIDAR: links:" + str(round(rangeImage[1024],3)) + "vorne " + str(round(rangeImage[1152],3)) + " rechts:" + str(round(rangeImage[1280],3)) + "hinten" + str(round(rangeImage[1408],3)) )
     print("start:" +str(start))
     print("Distance:" + str(usVorne.getValue()))
     aktuellesX = bewegen.kästchen_x_Richtung()
@@ -685,20 +674,3 @@ while robot.step(timeStep) != -1:
 
     bewegen.fahr_max()
 
-
-    ''' 
-    #bewegen.neunzigGradDrehung_rechts()"
-    #bewegen.fahre_vorwaerts()
-    #bewegen.delay(20)
-    erkennen.groeßte_richtung()
-
-    erkennen.kleinste_richtung()
-
-    #karte.ueberpruefeFeld(aktuellesX, aktuellesZ) 
-
-    rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
-
-
-    bewegen.fahr_max()
-
-    umfahren.loch()'''
