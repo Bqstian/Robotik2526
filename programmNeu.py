@@ -285,39 +285,42 @@ class bewegen():
             break 
         if  erkennen.groeßte_richtung() == 4: 
             bewegen.neunzigGradDrehung_links()
-            # korrigeren 
+            bewegen.correctlinks()
         elif erkennen.groeßte_richtung() == 2: 
             bewegen.neunzigGradDrehung_rechts()
-            # koriiegieren 
+            bewegen.correctrechts()
             
 
 
 
-    def korrigiere(kRichtung):
-        print("ich korrigiere")
-        if (kRichtung == "links"):
-            if (round(rangeImage[1088],3)) != (round(rangeImage[1472],3)):
-                if (round(rangeImage[1088],3)) < (round(rangeImage[1472],3)):
-                    print("linke rechts")
-                    bewegen.drehe_rechts()
-                    bewegen.delay(1)
-
-                else:
-                    bewegen.drehe_links()
-                    bewegen.delay(1)
-                    print("linke links")
-        
-        else:
-             if (round(rangeImage[1216],3)) != (round(rangeImage[1344],3)):
+    def correctrechts(): 
+        if abs((round(rangeImage[1216],3)) - (round(rangeImage[1344],3)))  > 0.1:
+                print("correctrechts: " + str(round(rangeImage[1216] ,3))+ " " + str(round(rangeImage[1344] ,3)))
                 if (round(rangeImage[1216],3)) < (round(rangeImage[1344],3)):
-                    bewegen.drehe_links()
-                    bewegen.delay(1)
-                    print("rechte links")
-
+                    print("correct rechts links")
+                    bewegen.fahre_links()
                 else:
-                    bewegen.drehe_rechts()
-                    bewegen.delay(1)                    
-                    print("rechte rechts")
+                    bewegen.fahre_rechts()
+                    print("correct rechts rechts ")
+
+
+    def correctlinks():
+        if abs((round(rangeImage[1088],3)) - (round(rangeImage[1472],3))) > 0.1 :
+                print("correctlinks: " + str(round(rangeImage[1088] ,3)) + " " + str(round(rangeImage[1472] ,3)))
+                if (round(rangeImage[1088],3)) < (round(rangeImage[1472],3)):
+                    print("correct links rechts")
+                    bewegen.fahre_rechts()
+                else:
+                    bewegen.drehe_links()
+                    print("correct links links ")
+            
+    def wand(): 
+        if (round(rangeImage[1280] ,3)) < 0.045: #and (round(rangeImage[1216] ,3)) < 0.04: #rechteWand #wahrscheinlich vornerechts und evtl. vorne mit einbeziehen 
+            print("rechts wand und correct")
+            bewegen.klein_links()
+        if (round(rangeImage[1024] ,3)) < 0.045: #and (round(rangeImage[1088] ,3)) < 0.04 : #linkeWand #wahrscheinlich vornelinks und evtl. vorne mit einbeziehen 
+            print ("links wand und correct")
+            bewegen.klein_rechts()
 
 
 class umfahren: 
