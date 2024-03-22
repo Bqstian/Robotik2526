@@ -167,6 +167,19 @@ class bewegen():
     def stoppen():
         wheel1.setVelocity(0.0)
         wheel2.setVelocity(0.0)
+    def fahre_rechts():
+        wheel1.setVelocity(3.0)
+        wheel2.setVelocity(6.0)
+    def fahre_links():
+        wheel1.setVelocity(6.0)    
+        wheel2.setVelocity(3.0)
+    def klein_rechts():
+        wheel1.setVelocity(5.5)
+        wheel2.setVelocity(6.0)
+    def klein_links():
+        wheel1.setVelocity(6.0)
+        wheel2.setVelocity(5.5)
+
     
     def neunzigGradDrehung_rechts(): 
         startwert = rotationsSensorRechts.getValue() 
