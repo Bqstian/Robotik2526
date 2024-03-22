@@ -273,7 +273,7 @@ class bewegen:
     def fahreZuFeld(xKoordinate:int, zKoordinate:int):
         startwertX = bewegen.kästchen_x_Richtung()
         startwertZ = bewegen.kästchen_z_Richtung()
-        # mithilfe des Lidars zum Feld navigierenS
+        # mithilfe des Lidars zum Feld navigieren. beachten, dass er auch manchmal zu Feldern moechte, die es nicht im Raum gibt, weil sie theoretisch drin liegen, aber praktisch gibt es zb zu 2  kein 0z i Raum. 
 
 
 class comunication:
@@ -518,7 +518,7 @@ class navigation:
         print("Flaeche des Raumes: " + str(self.flaecheraumAktuell))
         self.aktuelleFelderInRaumFuellen(listeFelder)
         c = length_hint(self.besuchteTiles)
-        geseheneFlaeche = c + 2
+        geseheneFlaeche = c + 1    
         #for i in range(c):
         #    if ((abs(self.besuchteTiles[i].x ))<= self.groeßeRaumAktuell[0]) and (abs((self.besuchteTiles[i].z)) <= self.groeßeRaumAktuell[1]):
         #        geseheneFlaeche += 1
@@ -531,8 +531,8 @@ class navigation:
         # und X = 2 Z = 2 gesehen hat und die Fläche des Raumes 2*2 ist, soll er halt ausrechnen, wie viele felder er daon prozentual gesehen hat
 
     def ungeseheneFelderInRaumBesuchen(self, tilesInMaps:list):
-        xAnzahl = self.groeßeRaumAktuell[0]
-        zAnzahl = self.groeßeRaumAktuell[1]
+        xAnzahl = self.groeßeRaumAktuell[0] + 1
+        zAnzahl = self.groeßeRaumAktuell[1] + 1
         print("xAnzahl: " + str(xAnzahl) + " zAnzahl: " + str(zAnzahl))
         d = length_hint(tilesInMaps)
         print("Besuchte Felder:")
@@ -541,8 +541,11 @@ class navigation:
         for i in range(xAnzahl):
             for g in range(zAnzahl):
                 if teil(i, g) not in tilesInMaps:
-                    print("wir kennen das Feld mit x " + str(i) + " und z " + str(g) + " nicht")
-                    self.unbekannteTiles.append(teil(i, g))
+                    if (i==0 and g ==0) or (i == self.anfangsX and i == self.anfangsZ):
+                        pass
+                    else:
+                        print("wir kennen das Feld mit x " + str(i) + " und z " + str(g) + " nicht")
+                        self.unbekannteTiles.append(teil(i, g))
         c = length_hint(self.unbekannteTiles)
         for i in range(c):
             print("Auf zu neuen Ufern!")
