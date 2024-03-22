@@ -277,10 +277,11 @@ class bewegen():
     
     def fahr_max() -> int : 
         print(" bin in fahre max")
+        print(usVorne.getValue())
         while robot.step(timeStep) != -1 and  erkennen.groeßte_richtung() == 1:
             bewegen.fahre_vorwaerts()
-            if abfrage.allgemein()  == True: 
-                break
+            if abfrage.allgemein()  == 1: 
+                print("Loch wurde umfahren")
             break 
         if  erkennen.groeßte_richtung() == 4: 
             bewegen.neunzigGradDrehung_links()
@@ -321,15 +322,27 @@ class bewegen():
 
 class umfahren: 
     def loch(): 
-        if usVorne.getValue() > 0.5 and usVorne.getValue() < 0.6: #  
+        if usVorne.getValue() > 0.539 and usVorne.getValue() < 0.8: #  
             print("Loch")
-            bewegen.stoppen()  
-            return True 
+            while usVorne.getValue() > 0.5315 and robot.step(timeStep) != -1:
+                bewegen.fahre_vorwaerts()
+                print("Loch.delay")
+            bewegen.stoppen()
+            if (round(rangeImage[1024],3) > round(rangeImage[1280],3)):
+                print("Loch nach links umfahren")
+                bewegen.neunzigGradDrehung_links()
+
+            else:
+                print("Loch nach rechts umfahren")
+                bewegen.neunzigGradDrehung_rechts()
+            return True
+
 
 class abfrage: 
     def allgemein()-> bool:
+        
         if umfahren.loch() == True: 
-            return True 
+            return 1
             # kamera überprüfen
             # evtl. auf korrigieren überprüfen 
 
@@ -677,7 +690,7 @@ while robot.step(timeStep) != -1:
     print (str(r)+ str(g)+ str(b))
     rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
     #print(" LIDAR: " + str(len(rangeImage)) + " ", end='')
-    print("LIDAR: links:" + str(round(rangeImage[1024],3)) + " " + str(round(rangeImage[1152],3)) + " rechts:" + str(round(rangeImage[1280],3)) + " " + str(round(rangeImage[1408],3))+ "vorne: " + str(round(rangeImage[1152], 3)) )
+    print("LIDAR: links:" + str(round(rangeImage[1472],3)) + " " + str(round(rangeImage[1088],3)) + " rechts:" + str(round(rangeImage[1216],3)) + " " + str(round(rangeImage[1344],3))+ "vorne: " + str(round(rangeImage[1344], 3)) )
     print("start:" +str(start))
     print("Distance:" + str(usVorne.getValue()))
     aktuellesX = bewegen.kästchen_x_Richtung()
