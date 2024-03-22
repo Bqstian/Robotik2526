@@ -346,6 +346,7 @@ class abfrage:
         
         if umfahren.loch() == True: 
             return 1
+        bewegen.wand()
             # kamera überprüfen
             # evtl. auf korrigieren überprüfen 
 
