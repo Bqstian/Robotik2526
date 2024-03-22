@@ -499,8 +499,6 @@ class navigation:
         
         print("bewegen x richtung: " + str(bewegen.kästchen_x_Richtung()) + " bewegen z richtung: " + str(bewegen.kästchen_z_Richtung()))
 
-        self.flaecheRaumAktuell = self.groeßeRaumAktuell[0] * (self.groeßeRaumAktuell[1] + 1)
-        print("Flaeche RaumAktuell: " + str(self.flaecheRaumAktuell))
     
     def aktuelleFelderInRaumFuellen(self, tilesInMap:list):
         # hier soll die tiles Liste der Map in die Liste der besuchtenTiles reinkommen, die der Methode gesehenAnteilRaum uebergeben werden soll
@@ -515,15 +513,18 @@ class navigation:
                      # Stellen aendern sch ja, also beim ersten Raum nicht, aber nach dem zweiten Raum sind ja die Felder in der besuchtenTiles Liste verrutscht? Auf jeden Fall die gleichen Felder aus der besuchtenTiles lIste
     def gesehenenAnteilRaum(self, x:int, z:int, listeFelder:list) -> float:
         self.groeßeRaum(x, z)
-        self.flaecheraumAktuell = self.groeßeRaumAktuell[0] * self.groeßeRaumAktuell[1]
+        self.flaecheraumAktuell = (self.groeßeRaumAktuell[0] + 1) * (self.groeßeRaumAktuell[1]) + (self.groeßeRaumAktuell[0] + 1) * 1
         geseheneFlaeche = 0
         print("Flaeche des Raumes: " + str(self.flaecheraumAktuell))
         self.aktuelleFelderInRaumFuellen(listeFelder)
         c = length_hint(self.besuchteTiles)
-        for i in range(c):
-            if ((self.besuchteTiles[i].x )<= self.groeßeRaumAktuell[0]) and ((self.besuchteTiles[i].z) <= self.groeßeRaumAktuell[1]):
-                geseheneFlaeche += 1
+        geseheneFlaeche = c + 2
+        #for i in range(c):
+        #    if ((abs(self.besuchteTiles[i].x ))<= self.groeßeRaumAktuell[0]) and (abs((self.besuchteTiles[i].z)) <= self.groeßeRaumAktuell[1]):
+        #        geseheneFlaeche += 1
+        print("gesehene Flaeche: " + str(geseheneFlaeche))
         if self.flaecheraumAktuell > 0:
+            print("anteil gesehene flaeche: " + str(round(geseheneFlaeche/self.flaecheraumAktuell, 2)))
             return round(geseheneFlaeche/self.flaecheraumAktuell, 2)
         return 0
         # Uebergebene Liste soll Tiles beinhalten, auf denen der Roboter schon war, also er soll dort ihre Feldanzahl in X und Z speichern und dann schauen, wenn er z.B. schon die Felder mit X = 1 Z =1 und X=1 Z = 2
