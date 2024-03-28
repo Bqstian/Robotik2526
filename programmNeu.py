@@ -79,7 +79,8 @@ class erkennen():
     
     def groeßte_richtung() -> int: 
         print("LIDAR: links:" + str(round(rangeImage[1024],3)) + " vornelinks:" + str(round(rangeImage[1088] , 3)) + " vorne:" + str(round(rangeImage[1152],3)) + " vornerechts:" + str(round(rangeImage[1216] ,3)) + " rechts:" + str(round(rangeImage[1280],3)) + "hintenrechts:" + str(round(rangeImage[1344],3)) + " hinten: " + str(round(rangeImage[1408],3)) + "hintenlinks" + str(round(rangeImage[1472],3)))
-        if (round(rangeImage[1152], 3)) > 0.065: # Wert vorher: 0.06
+        print("Lidar: lv" + str(round(rangeImage[1184] ,3)) + " rv " + str(round(rangeImage[1120] ,3)))
+        if (round(rangeImage[1152], 3)) > 0.065 : # Wert vorher: 0.06 für vorne 
             print("vorne groeßte Richtung, if")
             return 1
         elif  (round(rangeImage[1024],3) > round(rangeImage[1280],3) and round(rangeImage[1024],3) > round(rangeImage[1152],3)):
@@ -299,10 +300,10 @@ class bewegen():
                     print("correct links links ")
             
     def wand(): 
-        if (round(rangeImage[1280] ,3)) < 0.045: #and (round(rangeImage[1216] ,3)) < 0.04: #rechteWand #wahrscheinlich vornerechts und evtl. vorne mit einbeziehen 
+        if (round(rangeImage[1280] ,3)) < 0.045: 
             print("rechts wand und correct")
             bewegen.klein_links()
-        if (round(rangeImage[1024] ,3)) < 0.045: #and (round(rangeImage[1088] ,3)) < 0.04 : #linkeWand #wahrscheinlich vornelinks und evtl. vorne mit einbeziehen 
+        if (round(rangeImage[1024] ,3)) < 0.045: 
             print ("links wand und correct")
             bewegen.klein_rechts()
          
@@ -320,7 +321,6 @@ class abfrage:
         umfahren.loch()
         bewegen.wand()  
             # kamera überprüfen
-            # evtl. auf korrigieren überprüfen 
 
 
 class teil: 
