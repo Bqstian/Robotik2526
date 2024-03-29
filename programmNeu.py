@@ -17,6 +17,8 @@ image, r, g, b, gpsX, gpsY, gpsZ, img_l, img_c, img_r, cam_img_l, cam_img_c, cam
 imagePath:str = "/home/webots/Image"
 
 allowEnter = False
+lidarFeldlaenge = 5
+anzahlStartFelder = 1   # weil das Startfeld ja auch ein Feld ist un der Raum nie nll sein kann
 
 # Objekte:
 robot:Robot = Robot()
@@ -429,10 +431,10 @@ class teil:
 class navigation:
     teilX = 0
     teilZ = 0
-    groeßeRaumAktuell:list = []
+    groeßeRaumAktuell = 1
+    geseheneTiles:list = []
     besuchteTiles:list = []
     unbekannteTiles:list = []
-    flaecheraumAktuell= 0
     tilesRaum1: list = []
     tilesRaum2: list = []
     tilesRaum3: list = []
@@ -449,55 +451,49 @@ class navigation:
         # self.groeßeRaumAktuell = [self.teilX,self.teilZ]
         # self.flaecheraumAktuell = self.groeßeRaumAktuell[0] * self.groeßeRaumAktuell[1]
     
-    def groeßeRaum(self, aktuellesX:int, aktuellesZ:int):   
-        
-        """
-        if abs(aktuellesX) > self.teilX:
-            self.teilX = abs(aktuellesX)
-        if abs(aktuellesZ) > self.teilZ:
-            self.teilZ = abs(aktuellesZ)
-        """
-
-        if self.anfangsX < 0:
-            grX = (abs(self.anfangsX) + (aktuellesX))
-            if grX > self.teilX:
-                self.teilX = grX
-            print("grX: " + str(grX))
-        else: 
-            grX = ((self.anfangsX) - (aktuellesX))
-            if grX > self.teilX:
-                self.teilX = grX
-            print("else grx: " + str(grX))
-        if self.teilX == 0:
-            self.groeßeRaumAktuell.insert(0, 1)
-            print("Insert 0, 1")
-        else:
-            self.groeßeRaumAktuell.insert(0, self.teilX)
-            print(" Insert " + str(self.teilX))
-        
-        
-        if self.anfangsZ < 0:
-            grZ = (abs(self.anfangsZ) + (aktuellesZ))
-            if grZ > self.teilZ:
-                self.teilZ = grZ
-            print("grZ: " + str(grZ))
-        else:
-            grZ = ((self.anfangsZ) - (aktuellesZ))
-            if grZ > self.teilZ:
-                self.teilZ = grZ
-            print("else grz: " + str(grZ))
-        if self.teilZ == 0:
-            self.groeßeRaumAktuell.insert(1, 1)
-            print("Insert 1, 1")
-        else:
-            self.groeßeRaumAktuell.insert(1, self.teilZ)
-            print("insert " + str(self.teilZ))
-
-        print("Differenzen: " + str(grX) + " " + str(grZ))
-        print("array groeßeRaum x: " + str(self.groeßeRaumAktuell[0]) + " z: " + str(self.groeßeRaumAktuell[1]))
-        print("AnfangX: " + str(self.anfangsX) + "anfangsz: " + str(self.anfangsZ))
-        
-        print("bewegen x richtung: " + str(bewegen.kästchen_x_Richtung()) + " bewegen z richtung: " + str(bewegen.kästchen_z_Richtung()))
+    def anzahlFelderVonHier(self, case:int, richtung:int):   
+        jetztX = bewegen.kästchen_x_Richtung()
+        jetztZ = bewegen.kästchen_z_Richtung()
+        if case == 0:   
+            #if wand rechts und links nicht:
+            #   groeßeRaumAktuell = groeßeRaumAktuell + (lidarlinks / lidarFeldlaenge) 
+            #   if richtung nach oben oder unten:   -> z gleich, x hat sich geaendert?
+            #       c = (lidarlinks / lidarFeldlaenge)
+            #       for i in c:
+            #           teil = teil(jetztX + i, jetztZ)
+            #           self.geseheneTiles.append(teil)
+            #
+            #   elif richtung nach link oder rechts:    -> x gleich, z hat sich geaendert?
+            #       c = (lidarlinks / lidarFeldlaenge)
+            #       for i in c:
+            #           teil = teil(jetztX, jetztZ + i)
+            #           self.geseheneTiles.append(teil)
+            #
+            #elif wand links und rechts nicht:
+            #   groeßeRaumAktuell = groeßeRaumAktuell + (lidarrechts / lidarFeldlaenge) 
+            #   if richtung nach oben oder unten:   -> z gleich, x hat sich geaendert?
+            #       c = (lidarlinks / lidarFeldlaenge)
+            #       for i in c:
+            #           teil = teil(jetztX + i, jetztZ)
+            #           self.geseheneTiles.append(teil)
+            #
+            #   elif richtung nach link oder rechts:    -> x gleich, z hat sich geaendert?
+            #       c = (lidarlinks / lidarFeldlaenge)
+            #       for i in c:
+            #           teil = teil(jetztX, jetztZ + i)
+            #           self.geseheneTiles.append(teil)
+            #
+            #elif keine wand links oder rechts:
+            #   groeßeRaumAktuell = groeßeRaumAktuell + ((lidarlinks / lidarFeldlaenge) + (lidarrechts / lidarFeldlaenge)) 
+            #   if richtung nach oben oder unten:
+            #       c = (lidarlinks / lidarFeldlaenge) 
+            #       for i in c:
+            #           teil = teil(jetztX)
+            pass
+        elif case == 1:
+            # teil = teil(jetztX, jetztZ)
+            # if teil not in geseheneTiles:
+            #   groeßeRaumaktuell  += 1
 
     
     def aktuelleFelderInRaumFuellen(self, tilesInMap:list):
@@ -512,7 +508,7 @@ class navigation:
                # if self.besuchteTiles[i] == :
                      # Stellen aendern sch ja, also beim ersten Raum nicht, aber nach dem zweiten Raum sind ja die Felder in der besuchtenTiles Liste verrutscht? Auf jeden Fall die gleichen Felder aus der besuchtenTiles lIste
     def gesehenenAnteilRaum(self, x:int, z:int, listeFelder:list) -> float:
-        self.groeßeRaum(x, z)
+        self.groeßeRaumAktuell += anzahlStartFelder
         self.flaecheraumAktuell = (self.groeßeRaumAktuell[0] + 1) * (self.groeßeRaumAktuell[1]) + (self.groeßeRaumAktuell[0] + 1) * 1
         geseheneFlaeche = 0
         print("Flaeche des Raumes: " + str(self.flaecheraumAktuell))
@@ -669,6 +665,10 @@ class map:
             print("In Listes")
             return None
         self.tiles.append(tile)
+        if ((richtung == 10 or richtung == -10) and self.letztesX == nav.anfangsX) or ((richtung == 20 or richtung == -20) and self.letztesY == nav.anfangsZ):
+            nav.anzahlFelderVonHier(0, richtung)
+        else:
+            nav.anzahlFelderVonHier(1, 0)
         """
         for i in [-2,-1,0]:   # ,1    # hintere Sensoren ignorieren
             if(zonen.ecke()[i+2] == 2):
@@ -879,6 +879,14 @@ class map:
 nav:navigation = navigation(bewegen.kästchen_x_Richtung(), bewegen.kästchen_z_Richtung())
 counter:int = 0
 karte:map = map()
+
+#if wand rechts und links nicht:
+#   anzahlStartFelder = lidarlinks / lidarFeldlaenge
+#elif wand links und rechts nicht:
+#   anzahlStartFelder = lidarrechts / lidarFeldlaenge
+#elif keine wand links oder rechts:
+#   anzahlStartFelder = (lidarlinks / lidarFeldlaenge) + (lidarrechts / lidarFeldlaenge)
+
 while robot.step(timeStep) != -1:
     image = colorSensor.getImage()      
     r = colorSensor.imageGetRed(image, 1, 0, 0)
@@ -894,11 +902,7 @@ while robot.step(timeStep) != -1:
     aktuellesX = bewegen.kästchen_x_Richtung()
     aktuellesZ = bewegen.kästchen_z_Richtung()
     print("aktuellesX: " + str(aktuellesX) + "aktullesZ: " + str(aktuellesZ))
-
-    nav.groeßeRaum(aktuellesX, aktuellesZ)
     
-    # print(usVorne.getValue())       # wenn mehr als 0.5, erkennt er ein Loch
-
     karte.ueberpruefeFeld(aktuellesX, aktuellesZ)   
 
     print(zonen.erkennen(r, g, b))
