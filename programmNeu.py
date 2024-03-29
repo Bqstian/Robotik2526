@@ -183,7 +183,7 @@ class bewegen:
     def fahre_zuKoordinate_xRichtung_links():
         startwertgpsx4 = bewegen.kästchen_x_Richtung()
         startwertgpsz4 = bewegen.kästchen_z_Richtung()  
-        abstand = -0.09
+        abstand = -1
         while bewegen.kästchen_x_Richtung() > (startwertgpsx4 + (abstand)) and robot.step(timeStep) != -1 : 
             if bewegen.kästchen_z_Richtung() > startwertgpsz4:
                bewegen.fahre_rechts()
@@ -202,17 +202,22 @@ class bewegen:
             elif bewegen.kästchen_x_Richtung() == startwertgpsx2:
                bewegen.fahre_vorwaerts()
               
-    def fahre_zuKoordinate_xRichtung_rechts():
+    def fahre_zuKoordinate_xRichtung_rechts():      # faehrt ein Feld nach rechts auf x Achse
         startwertgpsx3 = bewegen.kästchen_x_Richtung()
         startwertgpsz3 = bewegen.kästchen_z_Richtung()
-        abstand = -0.09
-        while bewegen.kästchen_x_Richtung() > (startwertgpsx3 + (abstand)) and robot.step(timeStep) != -1 : 
+        abstand = 1
+        print("Dear darling")
+        print("startwertX: " + str(startwertgpsx3) + " ich wil dahin: " + str(startwertgpsx3 + (abstand)))
+        while bewegen.kästchen_x_Richtung() < (startwertgpsx3 + (abstand)) and robot.step(timeStep) != -1 : 
             if bewegen.kästchen_z_Richtung() > startwertgpsz3:
                bewegen.fahre_rechts()
+               print("please excuse my writing")
             elif bewegen.kästchen_z_Richtung() < startwertgpsz3:
                bewegen.fahre_links()
+               print("i cant stop my hands from shaking")
             elif bewegen.kästchen_z_Richtung() == startwertgpsz3:
                bewegen.fahre_vorwaerts()
+               print("i miss you")
     def fahreStrecke_vorwaerts(strecke:float, pruefeZonen:bool, pruefeBilder:bool):
         durchmesser:float = 0.0205 /2
         startwert = rotationsSensorLinks.getValue()
@@ -275,8 +280,17 @@ class bewegen:
     def fahreZuFeld(xKoordinate:int, zKoordinate:int):
         startwertX = bewegen.kästchen_x_Richtung()
         startwertZ = bewegen.kästchen_z_Richtung()
-        # mithilfe des Lidars zum Feld navigieren. beachten, dass er auch manchmal zu Feldern moechte, die es nicht im Raum gibt, weil sie theoretisch drin liegen, aber praktisch gibt es zb zu 2  kein 0z i Raum. 
-
+        
+        differenzX = abs(xKoordinate - startwertX)
+        differenzZ = abs(zKoordinate - startwertZ)
+            
+        # while keine Wand vorne und kein Loch vorne und kein Hindernis vorne:
+        #   if xKoordinate > startwertX:
+        #       bewegen.fahreZuKoordinate_xrichtung_rechts()
+        #       
+        #   if Bild an der Seite:
+        #       Bilderkennung starten
+        #   
 
 class comunication:
     mapSend = False
@@ -432,6 +446,7 @@ class navigation:
     teilX = 0
     teilZ = 0
     groeßeRaumAktuell = 1
+    anteilGesehen = 0
     geseheneTiles:list = []
     besuchteTiles:list = []
     unbekannteTiles:list = []
@@ -639,7 +654,7 @@ class navigation:
             #               groeßeRaumaktuell += 1
             #               self.geseheneTiles.append(hilfsteil)
            
-           
+           pass
 
 
     
@@ -649,29 +664,31 @@ class navigation:
         for i in range(c):
             self.besuchteTiles.append(tilesInMap[i])
             print("Besuchtes Feld: x: " + str(self.besuchteTiles[i].x) + " z: " + str(self.besuchteTiles[i].z) )
-        if self.letzterRaum == 3:
-            d = length_hint(self.besuchteTiles)
+        #if self.letzterRaum == 3:
+        #    d = length_hint(self.besuchteTiles)
             #for i in range(d):
                # if self.besuchteTiles[i] == :
                      # Stellen aendern sch ja, also beim ersten Raum nicht, aber nach dem zweiten Raum sind ja die Felder in der besuchtenTiles Liste verrutscht? Auf jeden Fall die gleichen Felder aus der besuchtenTiles lIste
     def gesehenenAnteilRaum(self, x:int, z:int, listeFelder:list) -> float:
         self.groeßeRaumAktuell += anzahlStartFelder
-        print("Flaeche des Raumes: " + str(self.flaecheraumAktuell))
+        print("Anzahl Felder im Raum: " + str(self.groeßeRaumAktuell))
         self.aktuelleFelderInRaumFuellen(listeFelder)
         c = length_hint(self.besuchteTiles)
-        geseheneFlaeche = c + 1    
-        #for i in range(c):
-        #    if ((abs(self.besuchteTiles[i].x ))<= self.groeßeRaumAktuell[0]) and (abs((self.besuchteTiles[i].z)) <= self.groeßeRaumAktuell[1]):
-        #        geseheneFlaeche += 1
-        print("gesehene Flaeche: " + str(geseheneFlaeche))
-        if self.flaecheraumAktuell > 0:
-            print("anteil gesehene flaeche: " + str(round(geseheneFlaeche/self.flaecheraumAktuell, 2)))
-            return round(geseheneFlaeche/self.flaecheraumAktuell, 2)
-        return 0
-        # Uebergebene Liste soll Tiles beinhalten, auf denen der Roboter schon war, also er soll dort ihre Feldanzahl in X und Z speichern und dann schauen, wenn er z.B. schon die Felder mit X = 1 Z =1 und X=1 Z = 2
-        # und X = 2 Z = 2 gesehen hat und die Fläche des Raumes 2*2 ist, soll er halt ausrechnen, wie viele felder er daon prozentual gesehen hat
-
+        self.anteilGesehen = c / self.groeßeRaumAktuell
+        return round(self.anteilGesehen, 2)
+       
     def ungeseheneFelderInRaumBesuchen(self, tilesInMaps:list):
+        
+        c = length_hint(self.geseheneTiles)
+        for i in c:
+            if self.geseheneTiles[i] not in self.besuchteTiles:
+                self.unbekannteTiles.append(self.geseheneTiles[i])
+        
+        d = length_hint(self.unbekannteTiles)
+        for i in d:
+            print("Fahre zu unbekanntem Feld Nr. " + str(i))
+            bewegen.fahreZuFeld(self.unbekannteTiles[i].x, self.unbekannteTiles[i].z)
+        """
         xAnzahl = self.groeßeRaumAktuell[0] + 1
         zAnzahl = self.groeßeRaumAktuell[1] + 1
         print("xAnzahl: " + str(xAnzahl) + " zAnzahl: " + str(zAnzahl))
@@ -691,6 +708,8 @@ class navigation:
         for i in range(c):
             print("Auf zu neuen Ufern!")
             bewegen.fahreZuFeld(self.unbekannteTiles[i].x, self.unbekannteTiles[i].z)
+        """
+        
 
     def neuerRaumBetreten(self, connectiontile: int):
         c = length_hint(nav.besuchteTiles)
@@ -1019,8 +1038,8 @@ class map:
         #    print(str(self.map[x]))
 
     
-#letztesX = int (bewegen.kästchen_x_Richtung())
-#letztesY = int (bewegen.kästchen_z_Richtung())
+letztesX = int (bewegen.kästchen_x_Richtung())
+letztesY = int (bewegen.kästchen_z_Richtung())
 nav:navigation = navigation(bewegen.kästchen_x_Richtung(), bewegen.kästchen_z_Richtung())
 counter:int = 0
 karte:map = map()
@@ -1065,6 +1084,6 @@ while robot.step(timeStep) != -1:
             allowEnter = True
             raum = zonen.erkennen(r, g, b)
             nav.neuerRaumBetreten(raum)
-            
+        
     # print(allowEnter)
 
