@@ -17,7 +17,7 @@ image, r, g, b, gpsX, gpsY, gpsZ, img_l, img_c, img_r, cam_img_l, cam_img_c, cam
 imagePath:str = "/home/webots/Image"
 
 allowEnter = False
-lidarFeldlaenge = 5
+lidarFeldlaenge = 0.153
 anzahlStartFelder = 1   # weil das Startfeld ja auch ein Feld ist un der Raum nie nll sein kann
 
 # Objekte:
@@ -104,7 +104,7 @@ class erkennen:
             hinten = 5 
         return [rechts, links, vorne, hinten]
 class zonen:
-     #0: keine zone, die man erkennen soll
+    #0: keine zone, die man erkennen soll
     #1: Loch
     #2: Swampland
     #3: Blaue Flaeche, Verbindung Flaeche 1 und 2
@@ -519,85 +519,84 @@ class navigation:
         jetztX = bewegen.kästchen_x_Richtung()
         jetztZ = bewegen.kästchen_z_Richtung()
         if case == 0:   
-            #if wand rechts und links nicht:
-            #   groeßeRaumAktuell = groeßeRaumAktuell + (lidarlinks / lidarFeldlaenge) 
-            #   if richtung nach oben oder unten:   -> z gleich, x hat sich geaendert?
-            #       c = (lidarlinks / lidarFeldlaenge)
-            #       for i in c:   
-            #           if i != 0:                              d
-            #               teil = teil(jetztX - i, jetztZ)
-            #               self.geseheneTiles.append(teil)
-            #
-            #   elif richtung nach link oder rechts:    -> x gleich, z hat sich geaendert?
-            #       c = (lidarlinks / lidarFeldlaenge)
-            #       for i in c:
-            #           if i != 0:
-            #               teil = teil(jetztX, jetztZ + i)
-            #               self.geseheneTiles.append(teil)
-            #
-            #elif wand links und rechts nicht:
-            #   groeßeRaumAktuell = groeßeRaumAktuell + (lidarrechts / lidarFeldlaenge) 
-            #   if richtung nach oben oder unten:   -> z gleich, x hat sich geaendert?
-            #       c = (lidarrechts / lidarFeldlaenge)
-            #       for i in c:
-            #           if i != 0:
-            #               teil = teil(jetztX + i, jetztZ)
-            #               self.geseheneTiles.append(teil)
-            #
-            #   elif richtung nach link oder rechts:    -> x gleich, z hat sich geaendert?
-            #       c = (lidarrechts / lidarFeldlaenge)
-            #       for i in c:
-            #           if i != 0:
-            #               teil = teil(jetztX, jetztZ + i)
-            #               self.geseheneTiles.append(teil)
-            #
-            #elif keine wand links oder rechts:
-            #   groeßeRaumAktuell = groeßeRaumAktuell + ((lidarlinks / lidarFeldlaenge) + (lidarrechts / lidarFeldlaenge)) 
-            #   if richtung nach oben oder unten:
-            #   c = (lidarlinks / lidarFeldlaenge) 
-            #   for i in c:
-            #       if i != 0:
-            #           teil = teil(jetztX - i, jetztZ)
-            #           self.geseheneTiles.append(teil)
-            #   d = (lidarrechts / lidarFeldlaenge)
-            #   for i in d:
-            #       if i != 0:
-            #           teil = teil(jetztX + i, jetztZ)
-            #           self.geseheneTiles.append(teil)
-            pass
+            if erkennen.ecke()[0] != 9 and erkennen.ecke()[1] == 9:
+               groeßeRaumAktuell = groeßeRaumAktuell + (round(rangeImage[1280], 3) / lidarFeldlaenge) 
+               if richtung == 10 or richtung == -10:  # -> z gleich, x hat sich geaendert?
+                   c = (round(rangeImage[1024], 3) / lidarFeldlaenge)
+                   for i in c:   
+                       if i != 0:                              
+                           teil = teil(jetztX - i, jetztZ)
+                           self.geseheneTiles.append(teil)
+            
+               elif richtung == 20 or richtung == -20:    #-> x gleich, z hat sich geaendert?
+                   c = (round(rangeImage[1024], 3) / lidarFeldlaenge)
+                   for i in c:
+                       if i != 0:
+                           teil = teil(jetztX, jetztZ + i)
+                           self.geseheneTiles.append(teil)
+            
+            elif erkennen.ecke()[0] != 9 and erkennen.ecke()[1] == 9:
+               groeßeRaumAktuell = groeßeRaumAktuell + (round(rangeImage[1280], 3) / lidarFeldlaenge) 
+               if richtung == 10 or richtung == -10:   
+                   c = (round(rangeImage[1280], 3) / lidarFeldlaenge)
+                   for i in c:
+                       if i != 0:
+                           teil = teil(jetztX + i, jetztZ)
+                           self.geseheneTiles.append(teil)
+            
+               elif richtung == 20 or richtung == -20:    
+                   c = (round(rangeImage[1280], 3) / lidarFeldlaenge)
+                   for i in c:
+                       if i != 0:
+                        teil = teil(jetztX, jetztZ + i)
+                        self.geseheneTiles.append(teil)
+            
+            elif erkennen.ecke()[0] == 9 and erkennen.ecke()[1] == 9:
+               groeßeRaumAktuell = groeßeRaumAktuell + ((round(rangeImage[1024], 3) / lidarFeldlaenge) + (round(rangeImage[1280], 3) / lidarFeldlaenge)) 
+               if richtung == 10 or richtung == -10:
+                    c = (round(rangeImage[1024], 3) / lidarFeldlaenge) 
+                    for i in c:
+                        if i != 0:
+                            teil = teil(jetztX - i, jetztZ)
+                            self.geseheneTiles.append(teil)
+                    d = (round(rangeImage[1280], 3) / lidarFeldlaenge)
+                    for i in d:
+                        if i != 0:
+                            teil = teil(jetztX + i, jetztZ)
+                            self.geseheneTiles.append(teil)
         
         elif case == 1:
             
-            # teil = teil(jetztX, jetztZ)
-            # if teil not in geseheneTiles:
-            #   groeßeRaumaktuell  += 1
-            # if wand rechts und links nicht:
-            #   if richtung == 10:
-            #       c = length_hint(self.geseheneTiles)
-            #       d = lidarlinks / lidarFeldlaenge
-            #       for i in d:
-            #           hilfsteil = teil((jetztX - i + 1), jetztZ)
-            #           if hilfsteil not in self.geseheneTiles:
-            #               groeßeRaumaktuell += 1
-            #               self.geseheneTiles.append(hilfsteil)
+            teil = teil(jetztX, jetztZ)
+            if teil not in self.geseheneTiles:
+                groeßeRaumaktuell  += 1
+            if wand rechts und links nicht:
+                if richtung == 10:
+                    c = length_hint(self.geseheneTiles)
+                    d = lidarlinks / lidarFeldlaenge
+                    for i in d:
+                        hilfsteil = teil((jetztX - i + 1), jetztZ)
+                        if hilfsteil not in self.geseheneTiles:
+                            groeßeRaumaktuell += 1
+                            self.geseheneTiles.append(hilfsteil)
     
-            #   if richtung == - 10:
-            #       c = length_hint(self.geseheneTiles)
-            #       d = lidarlinks / lidarFeldlaenge
-            #       for i in d:
-            #           hilfsteil = teil((jetztX + i + 1), jetztZ)
-            #           if hilfsteil not in self.geseheneTiles:
-            #               groeßeRaumaktuell += 1
-            #               self.geseheneTiles.append(hilfsteil)
-            #   
-            #   if richtung == 20:
-            #       c = length_hint(self.geseheneTiles)
-            #       d = lidarlinks / lidarFeldlaenge
-            #       for i in d:
-            #           hilfsteil = teil(jetztX, jetztZ - (i + 1))
-            #           if hilfsteil not in self.geseheneTiles:
-            #               groeßeRaumaktuell += 1
-            #               self.geseheneTiles.append(hilfsteil)
+                if richtung == - 10:
+                    c = length_hint(self.geseheneTiles)
+                    d = lidarlinks / lidarFeldlaenge
+                    for i in d:
+                        hilfsteil = teil((jetztX + i + 1), jetztZ)
+                        if hilfsteil not in self.geseheneTiles:
+                            groeßeRaumaktuell += 1
+                            self.geseheneTiles.append(hilfsteil)
+               
+                if richtung == 20:
+                    c = length_hint(self.geseheneTiles)
+                    d = lidarlinks / lidarFeldlaenge
+                    for i in d:
+                        hilfsteil = teil(jetztX, jetztZ - (i + 1))
+                        if hilfsteil not in self.geseheneTiles:
+                            groeßeRaumaktuell += 1
+                            self.geseheneTiles.append(hilfsteil)
             #   if richtung == - 20:
             #       c = length_hint(self.geseheneTiles)
             #       d = lidarlinks / lidarFeldlaenge
@@ -1093,11 +1092,11 @@ nav:navigation = navigation(bewegen.kästchen_x_Richtung(), bewegen.kästchen_z_
 counter:int = 0
 karte:map = map()
 
-#if wand rechts und links nicht:
-#   anzahlStartFelder = lidarlinks / lidarFeldlaenge
-#elif wand links und rechts nicht:
+#if erkennen.ecke()[0] != 9 and erkennen.ecke()[1] == 9:
+#    anzahlStartFelder = lidarlinks / lidarFeldlaenge
+#elif erkennen.ecke()[1] != 9 and erkennen.ecke()[0] == 9:
 #   anzahlStartFelder = lidarrechts / lidarFeldlaenge
-#elif keine wand links oder rechts:
+#elif erkennen.ecke()[0] == 9 and erkennen.ecke()[1] == 9:
 #   anzahlStartFelder = (lidarlinks / lidarFeldlaenge) + (lidarrechts / lidarFeldlaenge)
 
 while robot.step(timeStep) != -1:
