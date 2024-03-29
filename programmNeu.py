@@ -127,6 +127,55 @@ class erkennen():
         elif (r >= 45 and r <= 90) and (g >= 70 and g <= 90) and (b >= 80 and b <= 110):
             return 8
         
+        
+    # 9: Abstand mindestens eine Feldlaenge
+    # 1: Abstand zwischen einm halben Feld und einem Feld
+    # 2: Abstand unter einem halben Feld
+    
+    # return: rechts, links, vorne, 
+    def ecke() -> 'list[int]':
+        vorne, hinten, rechts, links = (0,) *4
+        #Ausgabe von Werten rechts
+        if ((round(rangeImage[1280] ,3)) >= 0.154):
+            rechts = 9 
+        elif ((round(rangeImage[1280] ,3)) >= 0.0981  and  (round(rangeImage[1280] ,3)) <= 0.153):
+            rechts = 1 
+        elif ((round(rangeImage[1280] ,3)) <= 0.098):
+            rechts = 2
+        else: 
+            rechts = 5 
+        
+        #Ausgabe von Werten links
+        if ((round(rangeImage[1024] ,3)) >=  0.154):
+            links = 9 
+        elif ((round(rangeImage[1024] ,3)) >= 0.0981 and  (round(rangeImage[1024] ,3)) <= 0.153):
+            links = 1 
+        elif ((round(rangeImage[1024] ,3)) <= 0.098):
+            links = 2
+        else: 
+            links = 5 
+        
+        #Ausgabe von Werten vorne 
+        if ((round(rangeImage[1152] ,3)) >= 0.154):
+            vorne = 9 
+        elif ((round(rangeImage[1152] ,3)) >= 0.0981 and  (round(rangeImage[1152] ,3)) <= 0.153):
+            vorne = 1 
+        elif ((round(rangeImage[1152] ,3)) <= 0.098):
+            vorne = 2
+        else: 
+            vorne = 5 
+        
+        #Ausgabe von Werten hinten
+        if ((round(rangeImage[1408] ,3)) >=  0.154):
+            hinten = 9 
+        elif ((round(rangeImage[1408] ,3)) >= 0.0981 and  (round(rangeImage[1408] ,3)) <= 0.153):
+            hinten = 1 
+        elif ((round(rangeImage[1408] ,3)) <= 0.098):
+            hinten = 2
+        else: 
+            hinten = 5 
+        return [rechts, links, vorne, hinten]
+        
 
 class bewegen(): 
 
@@ -1230,7 +1279,7 @@ while robot.step(timeStep) != -1:
     cam_img_c = np.frombuffer( img_c , np.uint8).reshape(cam_c.getHeight(), cam_c.getWidth(), 4)
     cam_img_r = np.frombuffer( img_r , np.uint8).reshape(cam_r.getHeight(), cam_r.getWidth(), 4)
     print (str(r)+ str(g)+ str(b))
-    rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
+    rangeImage = lidar.getRangeImage()  # Step 4: Retrieve the range image
     #print(" LIDAR: " + str(len(rangeImage)) + " ", end='')
     # print("LIDAR: links:" + str(round(rangeImage[1024],3)) + "vorne " + str(round(rangeImage[1152],3)) + " rechts:" + str(round(rangeImage[1280],3)) + "hinten" + str(round(rangeImage[1408],3)) )
     print("start:" +str(start))
