@@ -503,19 +503,19 @@ class identify:
         bildL:list[int] = []
         bildC:list[int] = []        
         bildR:list[int] = []
-        '''
+        
         # zonen.ecke kleiner halb Feld (2) oder kleiner ein Feld (1,2)
-        if zonen.ecke()[2] == 2:             #usVorneRechts_0.getValue() < 0.2: # or True:
+        if erkennen.ecke()[2] == 2:             #usVorneRechts_0.getValue() < 0.2: # or True:
             if debug: print("Überprüfe Vorne")
             bildC:list[int] = self.checkImg(img_c)
-        if zonen.ecke()[1] == 2:             #usHalbVorneLinks_6.getValue() < 0.7:
+        if erkennen.ecke()[1] == 2:             #usHalbVorneLinks_6.getValue() < 0.7:
             if debug: print("Überprüfe Links")
             bildL:list[int] = self.checkImg(img_l)
-        if zonen.ecke()[0] == 2:             #usHalbVorneRechts_1.getValue() < 0.7 and usVorneRechts_0.getValue() < 0.2:
+        if erkennen.ecke()[0] == 2:             #usHalbVorneRechts_1.getValue() < 0.7 and usVorneRechts_0.getValue() < 0.2:
             if debug: print("Überprüfe Rechts")
             bildR:list[int] = self.checkImg(img_r)
         
-        waende:list = zonen.ecke()  # [rechts, links, vorne]
+        waende:list = erkennen.ecke()  # [rechts, links, vorne]
         
         if len(bildC) > 5 and waende[2] == 2:       # != 9
             bild = ["c", str(bildC[0]), str(bildC[1]), str(bildC[2]), str(bildC[3]), str(bildC[4]), str(bildC[5])]
@@ -575,7 +575,7 @@ class identify:
                     print("Nichts2")
         timeNew = com.timeLeft
         return []
-    
+        '''
     def countColour(self, img) -> list:
         '''
         Counts pixels of specific power
