@@ -54,6 +54,7 @@ lidar.enable(timeStep)
 
 # inertial_unit.enable(timeStep)
 class erkennen:
+    rangeImage = lidar.getRangeImage()
     # 9: Abstand mindestens eine Feldlaenge
     # 1: Abstand zwischen einm halben Feld und einem Feld
     # 2: Abstand unter einem halben Feld
@@ -1110,6 +1111,7 @@ while robot.step(timeStep) != -1:
     cam_img_l = np.frombuffer( img_l , np.uint8).reshape(cam_l.getHeight(), cam_l.getWidth(), 4)
     cam_img_c = np.frombuffer( img_c , np.uint8).reshape(cam_c.getHeight(), cam_c.getWidth(), 4)
     cam_img_r = np.frombuffer( img_r , np.uint8).reshape(cam_r.getHeight(), cam_r.getWidth(), 4)
+    rangeImage = lidar.getRangeImage()
 
     aktuellesX = bewegen.kästchen_x_Richtung()
     aktuellesZ = bewegen.kästchen_z_Richtung()
