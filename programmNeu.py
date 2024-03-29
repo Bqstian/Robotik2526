@@ -53,7 +53,55 @@ cam_l.enable(timeStep)
 lidar.enable(timeStep)
 
 # inertial_unit.enable(timeStep)
-
+class erkennen:
+    # 9: Abstand mindestens eine Feldlaenge
+    # 1: Abstand zwischen einm halben Feld und einem Feld
+    # 2: Abstand unter einem halben Feld
+    
+    # return: rechts, links, vorne, 
+    def ecke() -> 'list[int]':
+        
+        vorne, hinten, rechts, links = (0,) *4
+        #Ausgabe von Werten rechts
+        if ((round(rangeImage[1280] ,3)) >= 0.154):
+            rechts = 9 
+        elif ((round(rangeImage[1280] ,3)) >= 0.0981  and  (round(rangeImage[1280] ,3)) <= 0.153):
+            rechts = 1 
+        elif ((round(rangeImage[1280] ,3)) <= 0.098):
+            rechts = 2
+        else: 
+            rechts = 5 
+        
+        #Ausgabe von Werten links
+        if ((round(rangeImage[1024] ,3)) >=  0.154):
+            links = 9 
+        elif ((round(rangeImage[1024] ,3)) >= 0.0981 and  (round(rangeImage[1024] ,3)) <= 0.153):
+            links = 1 
+        elif ((round(rangeImage[1024] ,3)) <= 0.098):
+            links = 2
+        else: 
+            links = 5 
+        
+        #Ausgabe von Werten vorne 
+        if ((round(rangeImage[1152] ,3)) >= 0.154):
+            vorne = 9 
+        elif ((round(rangeImage[1152] ,3)) >= 0.0981 and  (round(rangeImage[1152] ,3)) <= 0.153):
+            vorne = 1 
+        elif ((round(rangeImage[1152] ,3)) <= 0.098):
+            vorne = 2
+        else: 
+            vorne = 5 
+        
+        #Ausgabe von Werten hinten
+        if ((round(rangeImage[1408] ,3)) >=  0.154):
+            hinten = 9 
+        elif ((round(rangeImage[1408] ,3)) >= 0.0981 and  (round(rangeImage[1408] ,3)) <= 0.153):
+            hinten = 1 
+        elif ((round(rangeImage[1408] ,3)) <= 0.098):
+            hinten = 2
+        else: 
+            hinten = 5 
+        return [rechts, links, vorne, hinten]
 class zonen:
      #0: keine zone, die man erkennen soll
     #1: Loch
