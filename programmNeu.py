@@ -54,14 +54,14 @@ lidar.enable(timeStep)
 
 # inertial_unit.enable(timeStep)
 class erkennen:
-    rangeImage = lidar.getRangeImage()
+    rangeImage = lidar.getRangeImage();
     # 9: Abstand mindestens eine Feldlaenge
     # 1: Abstand zwischen einm halben Feld und einem Feld
     # 2: Abstand unter einem halben Feld
     
     # return: rechts, links, vorne, 
     def ecke() -> 'list[int]':
-        
+
         vorne, hinten, rechts, links = (0,) *4
         #Ausgabe von Werten rechts
         if ((round(rangeImage[1280] ,3)) >= 0.154):
@@ -520,7 +520,7 @@ class navigation:
         jetztZ = bewegen.kästchen_z_Richtung()
         if case == 0:   
             if erkennen.ecke()[0] != 9 and erkennen.ecke()[1] == 9:
-               self.groeßeRaumAktuell = groeßeRaumAktuell + (round(rangeImage[1024], 3) / lidarFeldlaenge) 
+               self.groeßeRaumAktuell = self.groeßeRaumAktuell + (round(rangeImage[1024], 3) / lidarFeldlaenge) 
                if richtung == 10 or richtung == -10:  # -> z gleich, x hat sich geaendert?
                    c = (round(rangeImage[1024], 3) / lidarFeldlaenge)
                    for i in c:   
@@ -690,7 +690,7 @@ class navigation:
                 if richtung == - 20:
                     c = length_hint(self.geseheneTiles)
                     d = round(rangeImage[1024], 3) / lidarFeldlaenge
-                    e = round(rangeImage[1280], 3)s / lidarFeldlaenge
+                    e = round(rangeImage[1280], 3) / lidarFeldlaenge
                     for i in d:
                         hilfsteil = teil(jetztX, jetztZ + (i + 1))
                         if hilfsteil not in self.geseheneTiles:
@@ -701,6 +701,8 @@ class navigation:
                         if hilfsteil not in self.geseheneTiles:
                             self.groeßeRaumAktuell += 1
                             self.geseheneTiles.append(hilfsteil)
+            
+            print("GroeßeRaumaktuell: " + str(self.groeßeRaumAktuell))
            
 
     
@@ -1090,12 +1092,15 @@ nav:navigation = navigation(bewegen.kästchen_x_Richtung(), bewegen.kästchen_z_
 counter:int = 0
 karte:map = map()
 
-#if erkennen.ecke()[0] != 9 and erkennen.ecke()[1] == 9:
-#    anzahlStartFelder = lidarlinks / lidarFeldlaenge
-#elif erkennen.ecke()[1] != 9 and erkennen.ecke()[0] == 9:
-#   anzahlStartFelder = lidarrechts / lidarFeldlaenge
-#elif erkennen.ecke()[0] == 9 and erkennen.ecke()[1] == 9:
-#   anzahlStartFelder = (lidarlinks / lidarFeldlaenge) + (lidarrechts / lidarFeldlaenge)
+rangeImage = lidar.getRangeImage();
+
+if erkennen.ecke()[0] != 9 and erkennen.ecke()[1] == 9:
+    anzahlStartFelder = round(rangeImage[1024], 3) / lidarFeldlaenge
+elif erkennen.ecke()[1] != 9 and erkennen.ecke()[0] == 9:
+    anzahlStartFelder = round(rangeImage[1280], 3) / lidarFeldlaenge
+elif erkennen.ecke()[0] == 9 and erkennen.ecke()[1] == 9:
+    anzahlStartFelder = (round(rangeImage[1024], 3) / lidarFeldlaenge) + (round(rangeImage[1280], 3) / lidarFeldlaenge)
+print("AnzahlStartfelder: " + str(anzahlStartFelder))
 
 while robot.step(timeStep) != -1:
     image = colorSensor.getImage()      
@@ -1108,7 +1113,7 @@ while robot.step(timeStep) != -1:
     cam_img_l = np.frombuffer( img_l , np.uint8).reshape(cam_l.getHeight(), cam_l.getWidth(), 4)
     cam_img_c = np.frombuffer( img_c , np.uint8).reshape(cam_c.getHeight(), cam_c.getWidth(), 4)
     cam_img_r = np.frombuffer( img_r , np.uint8).reshape(cam_r.getHeight(), cam_r.getWidth(), 4)
-    rangeImage = lidar.getRangeImage()
+    rangeImage = lidar.getRangeImage();
 
     aktuellesX = bewegen.kästchen_x_Richtung()
     aktuellesZ = bewegen.kästchen_z_Richtung()
