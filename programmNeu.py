@@ -380,6 +380,9 @@ class abfrage:
 
 class identify: 
     
+    def __init__(self):
+        pass
+
     def Bild(): 
         if collectImages:
             if (teil_a == None): # or teil_b == None):
@@ -395,8 +398,6 @@ class identify:
 
         
                 
-    def __init__(self):
-        pass
 
     def getImage(self, cam) -> np.ndarray:
         return np.frombuffer( cam.getImage() , np.uint8).reshape(cam.getHeight(), cam.getWidth(), 4)
@@ -530,7 +531,7 @@ class identify:
             self.scanImageOld(bild[0])  # ,bild
             return True
         return ""
-    '''
+    
     def checkImg(self, img:np.ndarray) -> list:
         "@return Liste mit den Werten [x, y, w, h, area, ratio] des gefundenen Zeichens"
         or_img:np.ndarray = img.copy()      # Originalbild sichern
@@ -575,7 +576,7 @@ class identify:
                     print("Nichts2")
         timeNew = com.timeLeft
         return []
-        '''
+
     def countColour(self, img) -> list:
         '''
         Counts pixels of specific power
@@ -1266,7 +1267,7 @@ cam_img_l = np.frombuffer( img_l , np.uint8).reshape(cam_l.getHeight(), cam_l.ge
 cam_img_c = np.frombuffer( img_c , np.uint8).reshape(cam_c.getHeight(), cam_c.getWidth(), 4)
 cam_img_r = np.frombuffer( img_r , np.uint8).reshape(cam_r.getHeight(), cam_r.getWidth(), 4)
 cam = identify()
-com = comunication
+com = comunication()
 
 
 while robot.step(timeStep) != -1:
@@ -1288,7 +1289,18 @@ while robot.step(timeStep) != -1:
     aktuellesZ = bewegen.kästchen_z_Richtung()
     teil_a:(teil | None) = karte.getTeil(int(bewegen.kästchen_x_Richtung()), int(bewegen.kästchen_z_Richtung()))
     
-    
+      
+    if (teil_a == None): # or teil_b == None):
+        print("Koordinate unbekannt!!!")
+    else:
+        if teil_a.victims == "" and teil_a.besuche <= 3: # and teil_b.victims == "":    
+            img_side = cam.check()
+            if img_side != "":  # and debug:
+                teil_a.besuche += 1
+                print("Bild gefunden auf Seite: " +str(img_side))
+                timeNew = com.timeLeft
+        elif debug: print("Bereits Bild an dieser Stelle gefunden: " + str(teil_a.victims) + ":" + str(teil_a.besuche)) # Doch mit Punkten arbeiten?
+
     
     #com.receive()
     #com.sendGameInfo()
