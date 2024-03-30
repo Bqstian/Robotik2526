@@ -520,7 +520,7 @@ class navigation:
         jetztZ = bewegen.kästchen_z_Richtung()
         if case == 0:   
             if erkennen.ecke()[0] != 9 and erkennen.ecke()[1] == 9:
-               groeßeRaumAktuell = groeßeRaumAktuell + (round(rangeImage[1280], 3) / lidarFeldlaenge) 
+               self.groeßeRaumAktuell = groeßeRaumAktuell + (round(rangeImage[1024], 3) / lidarFeldlaenge) 
                if richtung == 10 or richtung == -10:  # -> z gleich, x hat sich geaendert?
                    c = (round(rangeImage[1024], 3) / lidarFeldlaenge)
                    for i in c:   
@@ -535,8 +535,8 @@ class navigation:
                            teil = teil(jetztX, jetztZ + i)
                            self.geseheneTiles.append(teil)
             
-            elif erkennen.ecke()[0] != 9 and erkennen.ecke()[1] == 9:
-               groeßeRaumAktuell = groeßeRaumAktuell + (round(rangeImage[1280], 3) / lidarFeldlaenge) 
+            elif erkennen.ecke()[1] != 9 and erkennen.ecke()[0] == 9:
+               self.groeßeRaumAktuell = self.groeßeRaumAktuell + (round(rangeImage[1280], 3) / lidarFeldlaenge) 
                if richtung == 10 or richtung == -10:   
                    c = (round(rangeImage[1280], 3) / lidarFeldlaenge)
                    for i in c:
@@ -552,7 +552,7 @@ class navigation:
                         self.geseheneTiles.append(teil)
             
             elif erkennen.ecke()[0] == 9 and erkennen.ecke()[1] == 9:
-               groeßeRaumAktuell = groeßeRaumAktuell + ((round(rangeImage[1024], 3) / lidarFeldlaenge) + (round(rangeImage[1280], 3) / lidarFeldlaenge)) 
+               self.groeßeRaumAktuell = self.groeßeRaumAktuell + ((round(rangeImage[1024], 3) / lidarFeldlaenge) + (round(rangeImage[1280], 3) / lidarFeldlaenge)) 
                if richtung == 10 or richtung == -10:
                     c = (round(rangeImage[1024], 3) / lidarFeldlaenge) 
                     for i in c:
@@ -569,137 +569,137 @@ class navigation:
             
             teil = teil(jetztX, jetztZ)
             if teil not in self.geseheneTiles:
-                groeßeRaumaktuell  += 1
-            if wand rechts und links nicht:
+                self.groeßeRaumAktuell  += 1
+            if erkennen.ecke()[0] != 9 and erkennen.ecke()[1] == 9:
                 if richtung == 10:
                     c = length_hint(self.geseheneTiles)
-                    d = lidarlinks / lidarFeldlaenge
+                    d = round(rangeImage[1024], 3) / lidarFeldlaenge
                     for i in d:
                         hilfsteil = teil((jetztX - i + 1), jetztZ)
                         if hilfsteil not in self.geseheneTiles:
-                            groeßeRaumaktuell += 1
+                            self.groeßeRaumAktuell += 1
                             self.geseheneTiles.append(hilfsteil)
     
                 if richtung == - 10:
                     c = length_hint(self.geseheneTiles)
-                    d = lidarlinks / lidarFeldlaenge
+                    d = round(rangeImage[1024], 3) / lidarFeldlaenge
                     for i in d:
                         hilfsteil = teil((jetztX + i + 1), jetztZ)
                         if hilfsteil not in self.geseheneTiles:
-                            groeßeRaumaktuell += 1
+                            self.groeßeRaumAktuell += 1
                             self.geseheneTiles.append(hilfsteil)
                
                 if richtung == 20:
                     c = length_hint(self.geseheneTiles)
-                    d = lidarlinks / lidarFeldlaenge
+                    d = round(rangeImage[1024], 3) / lidarFeldlaenge
                     for i in d:
                         hilfsteil = teil(jetztX, jetztZ - (i + 1))
                         if hilfsteil not in self.geseheneTiles:
-                            groeßeRaumaktuell += 1
+                            self.groeßeRaumAktuell += 1
                             self.geseheneTiles.append(hilfsteil)
                 if richtung == - 20:
                     c = length_hint(self.geseheneTiles)
-                    d = lidarlinks / lidarFeldlaenge
+                    d = round(rangeImage[1024], 3) / lidarFeldlaenge
                     for i in d:
                         hilfsteil = teil(jetztX, jetztZ + (i + 1))
                         if hilfsteil not in self.geseheneTiles:
-                            groeßeRaumaktuell += 1
+                            self.groeßeRaumAktuell += 1
                             self.geseheneTiles.append(hilfsteil)
            
-            if wand links und rechts nicht:
+            if erkennen.ecke()[1] != 9 and erkennen.ecke()[0] == 9:
                 if richtung == 10:
                     c = length_hint(self.geseheneTiles)
-                    d = lidarlinks / lidarFeldlaenge
+                    d = round(rangeImage[1024], 3) / lidarFeldlaenge
                     for i in d:
                         hilfsteil = teil((jetztX + i + 1), jetztZ)
                         if hilfsteil not in self.geseheneTiles:
-                            groeßeRaumaktuell += 1
+                            self.groeßeRaumAktuell += 1
                             self.geseheneTiles.append(hilfsteil)
     
                 if richtung == - 10:
                     c = length_hint(self.geseheneTiles)
-                    d = lidarlinks / lidarFeldlaenge
+                    d = round(rangeImage[1024], 3) / lidarFeldlaenge
                     for i in d:
                         hilfsteil = teil((jetztX - i + 1), jetztZ)
                         if hilfsteil not in self.geseheneTiles:
-                            groeßeRaumaktuell += 1
+                            self.groeßeRaumAktuell += 1
                             self.geseheneTiles.append(hilfsteil)
                
                 if richtung == 20:
                     c = length_hint(self.geseheneTiles)
-                    d = lidarlinks / lidarFeldlaenge
+                    d = round(rangeImage[1024], 3) / lidarFeldlaenge
                     for i in d:
                         hilfsteil = teil(jetztX, jetztZ + (i + 1))
                         if hilfsteil not in self.geseheneTiles:
-                            groeßeRaumaktuell += 1
+                            self.groeßeRaumAktuell += 1
                             self.geseheneTiles.append(hilfsteil)
                 if richtung == - 20:
                     c = length_hint(self.geseheneTiles)
-                    d = lidarlinks / lidarFeldlaenge
+                    d = round(rangeImage[1024], 3) / lidarFeldlaenge
                     for i in d:
                         hilfsteil = teil(jetztX, jetztZ - (i + 1))
                         if hilfsteil not in self.geseheneTiles:
-                            groeßeRaumaktuell += 1
+                            self.groeßeRaumAktuell += 1
                             self.geseheneTiles.append(hilfsteil)
             
-            if keine wand rechts oder links:
+            if erkennen.ecke()[1] == 9 and erkennen.ecke()[0] == 9:
                 if richtung == 10:
                     c = length_hint(self.geseheneTiles)
-                    d = lidarlinks / lidarFeldlaenge
-                    e = lidarrechts / lidarFeldlaenge
+                    d = round(rangeImage[1024], 3) / lidarFeldlaenge
+                    e = round(rangeImage[1280], 3) / lidarFeldlaenge
                     for i in d:
                         hilfsteil = teil((jetztX - (i + 1)), jetztZ)
                         if hilfsteil not in self.geseheneTiles:
-                            groeßeRaumaktuell += 1
+                            self.groeßeRaumAktuell += 1
                             self.geseheneTiles.append(hilfsteil)
                     for i in e:
                         hilfsteil = teil((jetztX + (i + 1)), jetztZ)
                         if hilfsteil not in self.geseheneTiles:
-                            groeßeRaumaktuell += 1
+                            self.groeßeRaumAktuell += 1
                             self.geseheneTiles.append(hilfsteil)
     
                 if richtung == - 10:
                     c = length_hint(self.geseheneTiles)
-                    d = lidarlinks / lidarFeldlaenge
-                    e = lidarrechts / lidarFeldlaenge
+                    d = round(rangeImage[1024], 3) / lidarFeldlaenge
+                    e = round(rangeImage[1280], 3) / lidarFeldlaenge
                     for i in d:
                         hilfsteil = teil((jetztX + (i + 1)), jetztZ)
                         if hilfsteil not in self.geseheneTiles:
-                            groeßeRaumaktuell += 1
+                            self.groeßeRaumAktuell += 1
                             self.geseheneTiles.append(hilfsteil)
                     for i in e:
                         hilfsteil = teil((jetztX - (i + 1)), jetztZ)
                         if hilfsteil not in self.geseheneTiles:
-                            groeßeRaumaktuell += 1
+                            self.groeßeRaumAktuell += 1
                             self.geseheneTiles.append(hilfsteil)
                
                 if richtung == 20:
                     c = length_hint(self.geseheneTiles)
-                    d = lidarlinks / lidarFeldlaenge
-                    e = lidarrechts / lidarFeldlaenge
+                    d = round(rangeImage[1024], 3) / lidarFeldlaenge
+                    e = round(rangeImage[1280], 3) / lidarFeldlaenge
                     for i in d:
                         hilfsteil = teil(jetztX, jetztZ - (i + 1))
                         if hilfsteil not in self.geseheneTiles:
-                            groeßeRaumaktuell += 1
+                            self.groeßeRaumAktuell += 1
                             self.geseheneTiles.append(hilfsteil)
                     for i in e:
                         hilfsteil = teil((jetztX + (i + 1)), jetztZ)
                         if hilfsteil not in self.geseheneTiles:
-                            groeßeRaumaktuell += 1
+                            self.groeßeRaumAktuell += 1
                             self.geseheneTiles.append(hilfsteil)
                 if richtung == - 20:
                     c = length_hint(self.geseheneTiles)
-                    d = lidarlinks / lidarFeldlaenge
-                    e = lidarrechts / lidarFeldlaenge
+                    d = round(rangeImage[1024], 3) / lidarFeldlaenge
+                    e = round(rangeImage[1280], 3)s / lidarFeldlaenge
                     for i in d:
                         hilfsteil = teil(jetztX, jetztZ + (i + 1))
                         if hilfsteil not in self.geseheneTiles:
-                            groeßeRaumaktuell += 1
+                            self.groeßeRaumAktuell += 1
                             self.geseheneTiles.append(hilfsteil)
                     for i in e:
                         hilfsteil = teil(jetztX, jetztZ - (i + 1))
                         if hilfsteil not in self.geseheneTiles:
-                            groeßeRaumaktuell += 1
+                            self.groeßeRaumAktuell += 1
                             self.geseheneTiles.append(hilfsteil)
            
 
