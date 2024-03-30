@@ -530,7 +530,7 @@ class identify:
             self.scanImageOld(bild[0])  # ,bild
             return True
         return ""
-    '''
+
     def checkImg(self, img:np.ndarray) -> list:
         "@return Liste mit den Werten [x, y, w, h, area, ratio] des gefundenen Zeichens"
         or_img:np.ndarray = img.copy()      # Originalbild sichern
@@ -575,7 +575,7 @@ class identify:
                     print("Nichts2")
         timeNew = com.timeLeft
         return []
-        '''
+        
     def countColour(self, img) -> list:
         '''
         Counts pixels of specific power
@@ -1288,10 +1288,13 @@ while robot.step(timeStep) != -1:
     aktuellesZ = bewegen.kästchen_z_Richtung()
     teil_a:(teil | None) = karte.getTeil(int(bewegen.kästchen_x_Richtung()), int(bewegen.kästchen_z_Richtung()))
     
-    
+    if (timeNew - timeLeft >= 10) and robot.step(timeStep) != 1 and ((teil_a != None and teil_a.anzahl < 3) or teil_a == None):
+        if teil_a != None:
+            teil_a.anzahl += 1
+            print("anzahl ueberschritten")
     
     #com.receive()
     #com.sendGameInfo()
-
+    identify.Bild()
     bewegen.fahr_max()
 
