@@ -17,6 +17,11 @@ max_velocity:float = 3  #6.27 # Maximale Geschwindigkeit des Roboters. s.Dokumen
 image, r, g, b, gpsX, gpsY, gpsZ, img_l, img_c, img_r, cam_img_l, cam_img_c, cam_img_r = (None,)*13
 imagePath:str = "/home/webots/Image"
 
+allowEnter = False
+lidarFeldlaenge = 0.153
+anzahlStartFelder = 1   # weil das Startfeld ja auch ein Feld ist un der Raum nie nll sein kann
+
+
 # Objekte:
 robot:Robot = Robot()
 #cam = erkennen (s. unten)
@@ -75,7 +80,7 @@ wheel2.setPosition(float("inf"))
 class erkennen():
     rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
 
-    print(str(len(rangeImage)) + " ", end='')
+    # print(str(len(rangeImage)) + " ", end='')
     
     def groeßte_richtung() -> int: 
         print("LIDAR: links:" + str(round(rangeImage[1024],3)) + " vornelinks:" + str(round(rangeImage[1088] , 3)) + " vorne:" + str(round(rangeImage[1152],3)) + " vornerechts:" + str(round(rangeImage[1216] ,3)) + " rechts:" + str(round(rangeImage[1280],3)) + "hintenrechts:" + str(round(rangeImage[1344],3)) + " hinten: " + str(round(rangeImage[1408],3)) + "hintenlinks" + str(round(rangeImage[1472],3)))
@@ -353,7 +358,139 @@ class bewegen():
         if (round(rangeImage[1024] ,3)) < 0.045: 
             print ("links wand und correct")
             bewegen.klein_rechts()
+    
+    def fahreZuFeld(xKoordinate:int, zKoordinate:int):
+        startwertX = bewegen.kästchen_x_Richtung()
+        startwertZ = bewegen.kästchen_z_Richtung()
+        
+        differenzX = abs(xKoordinate - startwertX)
+        differenzZ = abs(zKoordinate - startwertZ)
+            
+        # while keine Wand vorne und kein Loch vorne und kein Hindernis vorne:
+        #   if xKoordinate > startwertX:
+        #       bewegen.fahreZuKoordinate_xrichtung_rechts()
+        #       
+        #   if Bild an der Seite:
+        #       Bilderkennung starten
+        #   
+
+
          
+class comunication:
+    mapSend = False
+    rec = None
+    emi = None
+    score = 0.0
+    timeLeft = 0
+    maxTime:int = 0
+    def __init__(self) -> None:
+        self.rec:Receiver = robot.getDevice("receiver")
+        self.rec.enable(timeStep)
+        self.emi:Emitter = robot.getDevice("emitter")
+
+        self.receive()
+        self.sendGameInfo()
+        self.receive()
+        self.maxTime = self.timeLeft
+    """
+    def sendPos(self, victimType:str):
+        a:(teil | None) = karte.getTeil(int(bewegen.kästchen_x_Richtung()), int(bewegen.kästchen_z_Richtung()))
+        if (a == None):
+            print("Koordinate unbekannt!!!")
+        else:
+            a.victims = victimType
+        if victimType.isspace():
+            print("Fehler: Kein VictimType angegeben, abbrechen")
+            return
+        print("Position für " + victimType + " wird gesendet")
+        bewegen.delay(1500)
+        self.send(struct.pack("i i c", int(gps.getValues()[0] * 100), int(gps.getValues()[2] * 100), bytes(victimType, "utf-8")))
+        bewegen.delay(1500)
+"""
+    def sendLoP(self):
+        self.send(struct.pack('c', 'L'.encode()))
+    
+    def sendEnd(self):
+        self.send(struct.pack('c', b'E'))
+        #self.send(bytes('E', "utf-8"))
+        #self.send(b'E')
+
+    def sendGameInfo(self):
+        self.send(struct.pack('c', 'G'.encode()))
+    
+    def send(self, mes) -> bool:
+        self.emi.send(mes)
+    
+    def sendMap(self, array:np.ndarray) -> None:
+        ## Get shape
+        s = array.shape
+        ## Get shape as bytes
+        s_bytes = struct.pack('2i',*s)
+        array = array.flatten()
+        ## Flattening the matrix and join with ','
+        flatMap = ','.join(str(v) for v in array)
+        #flatMap = ','.join(map(str, array))
+        ## Encode
+        sub_bytes = flatMap.encode('utf-8')
+        ## Add together, shape + map
+        a_bytes = s_bytes + sub_bytes
+        ## Send map data
+        self.emi.send(a_bytes)
+        robot.step(timeStep)
+        #STEP3 Send map evaluate request
+        map_evaluate_request = struct.pack('c', b'M')
+        self.emi.send(map_evaluate_request)
+    
+    def receive(self) -> int:
+        while self.rec.getQueueLength() > 0:
+            data = self.rec.getBytes()
+            if len(data) > 3:       # G:12      L:1
+                tup = struct.unpack('c f i', data)
+            else:
+                tup = struct.unpack('c', data)
+            sign:str = tup[0].decode("utf-8")
+            if sign == "L":
+                self.onLOP()
+            elif sign == "G":
+                if(self.score != tup[1]):
+                    self.onChangePoints(self.score, tup[1])
+                self.score = float(tup[1])
+                self.timeLeft = int(tup[2])
+                #print(self.timeLeft)
+                #print(self.timeLeft <= endGameTime)
+                #if(self.timeLeft <= endGameTime):
+                #    self.onGameEnd()
+                #if(self.timeLeft <= (self.maxTime / 3) *2 and not allowZone2):
+                #    allowZone2 = True
+                #if(self.timeLeft <= (self.maxTime / 3) and allowZone2 and not allowZone3):
+                #    allowZone3 = True
+            else:
+                print(tup)
+            self.rec.nextPacket()
+        return 0
+    
+    def onLOP(self):
+        print("LOP")
+        pass
+
+    def onChangePoints(self, vorher:int, nachher:int):
+        print("Von " + str(vorher) + " zu " + str(nachher))
+        pass
+
+    def onGameEnd(self):
+        if self.mapSend: 
+            self.sendEnd()
+            return 
+        print("Beende die Runde")
+        """
+        karte.uebersetzung()
+        if saveMap: karte.speichern(karte.map)
+        self.sendMap(karte.map)
+        self.mapSend = True
+        self.sendEnd()
+        robot.step(timeStep)
+        pass
+        """
         
 
 
@@ -368,6 +505,298 @@ class abfrage:
         umfahren.loch()
         bewegen.wand()  
             # kamera überprüfen
+
+class navigation:
+    teilX = 0
+    teilZ = 0
+    groeßeRaumAktuell = 1
+    anteilGesehen = 0
+    geseheneTiles:list = []
+    besuchteTiles:list = []
+    unbekannteTiles:list = []
+    tilesRaum1: list = []
+    tilesRaum2: list = []
+    tilesRaum3: list = []
+    letzterRaum = 0
+    anfangsX = 0
+    anfangsZ = 0
+
+    def __init__(self, x:int, z:int) -> None:
+        #self.teilX = 0
+        #self.teilZ = 0
+        self.anfangsX = x
+        self.anfangsZ = z
+        print("AnfangsX: " + str(self.anfangsX) + " anfangsZ: " + str(self.anfangsZ))
+        # self.groeßeRaumAktuell = [self.teilX,self.teilZ]
+        # self.flaecheraumAktuell = self.groeßeRaumAktuell[0] * self.groeßeRaumAktuell[1]
+    
+    def anzahlFelderVonHier(self, case:int, richtung:int):   
+        jetztX = bewegen.kästchen_x_Richtung()
+        jetztZ = bewegen.kästchen_z_Richtung()
+        if case == 0:   
+            if erkennen.ecke()[0] != 9 and erkennen.ecke()[1] == 9:
+               self.groeßeRaumAktuell = self.groeßeRaumAktuell + (round(rangeImage[1024], 3) / lidarFeldlaenge) 
+               if richtung == 10 or richtung == -10:  # -> z gleich, x hat sich geaendert?
+                   c = (round(rangeImage[1024], 3) / lidarFeldlaenge)
+                   for i in c:   
+                       if i != 0:                              
+                           teil = teil(jetztX - i, jetztZ)
+                           self.geseheneTiles.append(teil)
+            
+               elif richtung == 20 or richtung == -20:    #-> x gleich, z hat sich geaendert?
+                   c = (round(rangeImage[1024], 3) / lidarFeldlaenge)
+                   for i in c:
+                       if i != 0:
+                           teil = teil(jetztX, jetztZ + i)
+                           self.geseheneTiles.append(teil)
+            
+            elif erkennen.ecke()[1] != 9 and erkennen.ecke()[0] == 9:
+               self.groeßeRaumAktuell = self.groeßeRaumAktuell + (round(rangeImage[1280], 3) / lidarFeldlaenge) 
+               if richtung == 10 or richtung == -10:   
+                   c = (round(rangeImage[1280], 3) / lidarFeldlaenge)
+                   for i in c:
+                       if i != 0:
+                           teil = teil(jetztX + i, jetztZ)
+                           self.geseheneTiles.append(teil)
+            
+               elif richtung == 20 or richtung == -20:    
+                   c = (round(rangeImage[1280], 3) / lidarFeldlaenge)
+                   for i in c:
+                       if i != 0:
+                        teil = teil(jetztX, jetztZ + i)
+                        self.geseheneTiles.append(teil)
+            
+            elif erkennen.ecke()[0] == 9 and erkennen.ecke()[1] == 9:
+               self.groeßeRaumAktuell = self.groeßeRaumAktuell + ((round(rangeImage[1024], 3) / lidarFeldlaenge) + (round(rangeImage[1280], 3) / lidarFeldlaenge)) 
+               if richtung == 10 or richtung == -10:
+                    c = (round(rangeImage[1024], 3) / lidarFeldlaenge) 
+                    for i in c:
+                        if i != 0:
+                            teil = teil(jetztX - i, jetztZ)
+                            self.geseheneTiles.append(teil)
+                    d = (round(rangeImage[1280], 3) / lidarFeldlaenge)
+                    for i in d:
+                        if i != 0:
+                            teil = teil(jetztX + i, jetztZ)
+                            self.geseheneTiles.append(teil)
+        
+        elif case == 1:
+            
+            teil = teil(jetztX, jetztZ)
+            if teil not in self.geseheneTiles:
+                self.groeßeRaumAktuell  += 1
+            if erkennen.ecke()[0] != 9 and erkennen.ecke()[1] == 9:
+                if richtung == 10:
+                    c = length_hint(self.geseheneTiles)
+                    d = round(rangeImage[1024], 3) / lidarFeldlaenge
+                    for i in d:
+                        hilfsteil = teil((jetztX - i + 1), jetztZ)
+                        if hilfsteil not in self.geseheneTiles:
+                            self.groeßeRaumAktuell += 1
+                            self.geseheneTiles.append(hilfsteil)
+    
+                if richtung == - 10:
+                    c = length_hint(self.geseheneTiles)
+                    d = round(rangeImage[1024], 3) / lidarFeldlaenge
+                    for i in d:
+                        hilfsteil = teil((jetztX + i + 1), jetztZ)
+                        if hilfsteil not in self.geseheneTiles:
+                            self.groeßeRaumAktuell += 1
+                            self.geseheneTiles.append(hilfsteil)
+               
+                if richtung == 20:
+                    c = length_hint(self.geseheneTiles)
+                    d = round(rangeImage[1024], 3) / lidarFeldlaenge
+                    for i in d:
+                        hilfsteil = teil(jetztX, jetztZ - (i + 1))
+                        if hilfsteil not in self.geseheneTiles:
+                            self.groeßeRaumAktuell += 1
+                            self.geseheneTiles.append(hilfsteil)
+                if richtung == - 20:
+                    c = length_hint(self.geseheneTiles)
+                    d = round(rangeImage[1024], 3) / lidarFeldlaenge
+                    for i in d:
+                        hilfsteil = teil(jetztX, jetztZ + (i + 1))
+                        if hilfsteil not in self.geseheneTiles:
+                            self.groeßeRaumAktuell += 1
+                            self.geseheneTiles.append(hilfsteil)
+           
+            if erkennen.ecke()[1] != 9 and erkennen.ecke()[0] == 9:
+                if richtung == 10:
+                    c = length_hint(self.geseheneTiles)
+                    d = round(rangeImage[1024], 3) / lidarFeldlaenge
+                    for i in d:
+                        hilfsteil = teil((jetztX + i + 1), jetztZ)
+                        if hilfsteil not in self.geseheneTiles:
+                            self.groeßeRaumAktuell += 1
+                            self.geseheneTiles.append(hilfsteil)
+    
+                if richtung == - 10:
+                    c = length_hint(self.geseheneTiles)
+                    d = round(rangeImage[1024], 3) / lidarFeldlaenge
+                    for i in d:
+                        hilfsteil = teil((jetztX - i + 1), jetztZ)
+                        if hilfsteil not in self.geseheneTiles:
+                            self.groeßeRaumAktuell += 1
+                            self.geseheneTiles.append(hilfsteil)
+               
+                if richtung == 20:
+                    c = length_hint(self.geseheneTiles)
+                    d = round(rangeImage[1024], 3) / lidarFeldlaenge
+                    for i in d:
+                        hilfsteil = teil(jetztX, jetztZ + (i + 1))
+                        if hilfsteil not in self.geseheneTiles:
+                            self.groeßeRaumAktuell += 1
+                            self.geseheneTiles.append(hilfsteil)
+                if richtung == - 20:
+                    c = length_hint(self.geseheneTiles)
+                    d = round(rangeImage[1024], 3) / lidarFeldlaenge
+                    for i in d:
+                        hilfsteil = teil(jetztX, jetztZ - (i + 1))
+                        if hilfsteil not in self.geseheneTiles:
+                            self.groeßeRaumAktuell += 1
+                            self.geseheneTiles.append(hilfsteil)
+            
+            if erkennen.ecke()[1] == 9 and erkennen.ecke()[0] == 9:
+                if richtung == 10:
+                    c = length_hint(self.geseheneTiles)
+                    d = round(rangeImage[1024], 3) / lidarFeldlaenge
+                    e = round(rangeImage[1280], 3) / lidarFeldlaenge
+                    for i in d:
+                        hilfsteil = teil((jetztX - (i + 1)), jetztZ)
+                        if hilfsteil not in self.geseheneTiles:
+                            self.groeßeRaumAktuell += 1
+                            self.geseheneTiles.append(hilfsteil)
+                    for i in e:
+                        hilfsteil = teil((jetztX + (i + 1)), jetztZ)
+                        if hilfsteil not in self.geseheneTiles:
+                            self.groeßeRaumAktuell += 1
+                            self.geseheneTiles.append(hilfsteil)
+    
+                if richtung == - 10:
+                    c = length_hint(self.geseheneTiles)
+                    d = round(rangeImage[1024], 3) / lidarFeldlaenge
+                    e = round(rangeImage[1280], 3) / lidarFeldlaenge
+                    for i in d:
+                        hilfsteil = teil((jetztX + (i + 1)), jetztZ)
+                        if hilfsteil not in self.geseheneTiles:
+                            self.groeßeRaumAktuell += 1
+                            self.geseheneTiles.append(hilfsteil)
+                    for i in e:
+                        hilfsteil = teil((jetztX - (i + 1)), jetztZ)
+                        if hilfsteil not in self.geseheneTiles:
+                            self.groeßeRaumAktuell += 1
+                            self.geseheneTiles.append(hilfsteil)
+               
+                if richtung == 20:
+                    c = length_hint(self.geseheneTiles)
+                    d = round(rangeImage[1024], 3) / lidarFeldlaenge
+                    e = round(rangeImage[1280], 3) / lidarFeldlaenge
+                    for i in d:
+                        hilfsteil = teil(jetztX, jetztZ - (i + 1))
+                        if hilfsteil not in self.geseheneTiles:
+                            self.groeßeRaumAktuell += 1
+                            self.geseheneTiles.append(hilfsteil)
+                    for i in e:
+                        hilfsteil = teil((jetztX + (i + 1)), jetztZ)
+                        if hilfsteil not in self.geseheneTiles:
+                            self.groeßeRaumAktuell += 1
+                            self.geseheneTiles.append(hilfsteil)
+                if richtung == - 20:
+                    c = length_hint(self.geseheneTiles)
+                    d = round(rangeImage[1024], 3) / lidarFeldlaenge
+                    e = round(rangeImage[1280], 3) / lidarFeldlaenge
+                    for i in d:
+                        hilfsteil = teil(jetztX, jetztZ + (i + 1))
+                        if hilfsteil not in self.geseheneTiles:
+                            self.groeßeRaumAktuell += 1
+                            self.geseheneTiles.append(hilfsteil)
+                    for i in e:
+                        hilfsteil = teil(jetztX, jetztZ - (i + 1))
+                        if hilfsteil not in self.geseheneTiles:
+                            self.groeßeRaumAktuell += 1
+                            self.geseheneTiles.append(hilfsteil)
+            
+            print("GroeßeRaumaktuell: " + str(self.groeßeRaumAktuell))
+           
+
+    
+    def aktuelleFelderInRaumFuellen(self, tilesInMap:list):
+        # hier soll die tiles Liste der Map in die Liste der besuchtenTiles reinkommen, die der Methode gesehenAnteilRaum uebergeben werden soll
+        c = length_hint(tilesInMap)
+        for i in range(c):
+            self.besuchteTiles.append(tilesInMap[i])
+            print("Besuchtes Feld: x: " + str(self.besuchteTiles[i].x) + " z: " + str(self.besuchteTiles[i].z) )
+        #if self.letzterRaum == 3:
+        #    d = length_hint(self.besuchteTiles)
+            #for i in range(d):
+               # if self.besuchteTiles[i] == :
+                     # Stellen aendern sch ja, also beim ersten Raum nicht, aber nach dem zweiten Raum sind ja die Felder in der besuchtenTiles Liste verrutscht? Auf jeden Fall die gleichen Felder aus der besuchtenTiles lIste
+    def gesehenenAnteilRaum(self, x:int, z:int, listeFelder:list) -> float:
+        self.groeßeRaumAktuell += anzahlStartFelder
+        print("Anzahl Felder im Raum: " + str(self.groeßeRaumAktuell))
+        self.aktuelleFelderInRaumFuellen(listeFelder)
+        c = length_hint(self.besuchteTiles)
+        self.anteilGesehen = c / self.groeßeRaumAktuell
+        return round(self.anteilGesehen, 2)
+       
+    def ungeseheneFelderInRaumBesuchen(self, tilesInMaps:list):
+        
+        c = length_hint(self.geseheneTiles)
+        for i in c:
+            if self.geseheneTiles[i] not in self.besuchteTiles:
+                self.unbekannteTiles.append(self.geseheneTiles[i])
+        
+        d = length_hint(self.unbekannteTiles)
+        for i in d:
+            print("Fahre zu unbekanntem Feld Nr. " + str(i))
+            bewegen.fahreZuFeld(self.unbekannteTiles[i].x, self.unbekannteTiles[i].z)
+        """
+        xAnzahl = self.groeßeRaumAktuell[0] + 1
+        zAnzahl = self.groeßeRaumAktuell[1] + 1
+        print("xAnzahl: " + str(xAnzahl) + " zAnzahl: " + str(zAnzahl))
+        d = length_hint(tilesInMaps)
+        print("Besuchte Felder:")
+        for i in range(d):
+            print(str(tilesInMaps[i].x) + " " + str(tilesInMaps[i].z))
+        for i in range(xAnzahl):
+            for g in range(zAnzahl):
+                if teil(i, g) not in tilesInMaps:
+                    if (i==0 and g ==0) or (i == self.anfangsX and i == self.anfangsZ):
+                        pass
+                    else:
+                        print("wir kennen das Feld mit x " + str(i) + " und z " + str(g) + " nicht")
+                        self.unbekannteTiles.append(teil(i, g))
+        c = length_hint(self.unbekannteTiles)
+        for i in range(c):
+            print("Auf zu neuen Ufern!")
+            bewegen.fahreZuFeld(self.unbekannteTiles[i].x, self.unbekannteTiles[i].z)
+        """
+        
+
+    def neuerRaumBetreten(self, connectiontile: int):
+        c = length_hint(nav.besuchteTiles)
+        if connectiontile == 3:
+            for i in range(c):
+                self.tilesRaum1.append(self.besuchteTiles[i])
+        elif connectiontile == 4:
+            for i in range(c):
+                self.tilesRaum2.append(self.besuchteTiles[i])
+        elif connectiontile == 6:
+            for i in range(c):
+                self.tilesRaum3.append(self.besuchteTiles[i])
+        self.teilX = 0
+        self.teilZ = 0
+        self.besuchteTiles = []
+        self.flaecheraumAktuell = 0
+        self.groeßeRaumAktuell = []
+        letzterRaum = connectiontile
+
+    
+    def lochUmfahren():
+        # nutzt Map zum Umfahren
+        print("An dieser Stelle sollte ein Loch umfahren werden")
+
 
 
 class teil: 
@@ -497,6 +926,11 @@ class map:
             print("In Listes")
             return None
         self.tiles.append(tile)
+        if ((richtung == 10 or richtung == -10) and self.letztesX == nav.anfangsX) or ((richtung == 20 or richtung == -20) and self.letztesZ == nav.anfangsZ):
+            nav.anzahlFelderVonHier(0, richtung)
+        else:
+            nav.anzahlFelderVonHier(1, richtung)
+
         """
         for i in [-2,-1,0]:   # ,1    # hintere Sensoren ignorieren
             if(zonen.ecke()[i+2] == 2):
@@ -701,8 +1135,35 @@ class map:
         #for x in self.map:
         #    print(str(self.map[x]))
 
+
+
 counter:int = 0
+robot.step(timeStep)
+letztesX = bewegen.kästchen_x_Richtung()
+letztesY = bewegen.kästchen_z_Richtung()              
+image = colorSensor.getImage()     
+r = colorSensor.imageGetRed(image, 1, 0, 0)
+g = colorSensor.imageGetGreen(image, 1, 0, 0)
+b = colorSensor.imageGetBlue(image, 1, 0, 0)
+img_l = cam_l.getImage()
+img_c = cam_c.getImage()
+img_r = cam_r.getImage()
+cam_img_l = np.frombuffer( img_l , np.uint8).reshape(cam_l.getHeight(), cam_l.getWidth(), 4)
+cam_img_c = np.frombuffer( img_c , np.uint8).reshape(cam_c.getHeight(), cam_c.getWidth(), 4)
+cam_img_r = np.frombuffer( img_r , np.uint8).reshape(cam_r.getHeight(), cam_r.getWidth(), 4)
+rangeImage = lidar.getRangeImage();  
+cam = erkennen()
+nav:navigation = navigation(bewegen.kästchen_x_Richtung(), bewegen.kästchen_z_Richtung())
+com = comunication()
 karte:map = map()
+
+if erkennen.ecke()[0] != 9 and erkennen.ecke()[1] == 9:
+    anzahlStartFelder = round(rangeImage[1024], 3) / lidarFeldlaenge
+elif erkennen.ecke()[1] != 9 and erkennen.ecke()[0] == 9:
+    anzahlStartFelder = round(rangeImage[1280], 3) / lidarFeldlaenge
+elif erkennen.ecke()[0] == 9 and erkennen.ecke()[1] == 9:
+    anzahlStartFelder = (round(rangeImage[1024], 3) / lidarFeldlaenge) + (round(rangeImage[1280], 3) / lidarFeldlaenge)
+print("AnzahlStartfelder: " + str(anzahlStartFelder))
 
 while robot.step(timeStep) != -1:
 
@@ -710,6 +1171,13 @@ while robot.step(timeStep) != -1:
     r = colorSensor.imageGetRed(image, 1, 0, 0)
     g = colorSensor.imageGetGreen(image, 1, 0, 0)
     b = colorSensor.imageGetBlue(image, 1, 0, 0)
+    img_l = cam_l.getImage()
+    img_c = cam_c.getImage()
+    img_r = cam_r.getImage()
+    cam_img_l = np.frombuffer( img_l , np.uint8).reshape(cam_l.getHeight(), cam_l.getWidth(), 4)
+    cam_img_c = np.frombuffer( img_c , np.uint8).reshape(cam_c.getHeight(), cam_c.getWidth(), 4)
+    cam_img_r = np.frombuffer( img_r , np.uint8).reshape(cam_r.getHeight(), cam_r.getWidth(), 4)
+
     #print (str(r)+ str(g)+ str(b))
     rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
     #print(" LIDAR: " + str(len(rangeImage)) + " ", end='')
@@ -719,5 +1187,24 @@ while robot.step(timeStep) != -1:
     aktuellesX = bewegen.kästchen_x_Richtung()
     aktuellesZ = bewegen.kästchen_z_Richtung()
 
-    bewegen.fahr_max()
+    #bewegen.fahr_max()
+    
+    karte.ueberpruefeFeld(aktuellesX, aktuellesZ)   
+
+    print(erkennen.floor(r, g, b))
+    #if zonen.lochVorUns:
+    #    nav.lochUmfahren()
+    #    print("Hier koennte Ihre Werbung stehen")
+    if erkennen.floor(r, g, b ) != 0 and erkennen.floor(r,g, b) != 1 and erkennen.floor (r, g, b) != 2:
+        if round(nav.gesehenenAnteilRaum(aktuellesX, aktuellesZ, karte.tiles), 2) < 0.8:
+            allowEnter = False
+            bewegen.stoppen()
+            print("Stoppppppp")
+            nav.ungeseheneFelderInRaumBesuchen(karte.tiles)
+            # mit der Map arbeiten und zu ungesehenen Feldern fahren
+        else:
+            allowEnter = True
+            raum = erkennen.floor(r, g, b)
+            nav.neuerRaumBetreten(raum)
+
 
