@@ -541,7 +541,7 @@ class navigation:
                 print("neu dazu gekommene Felder: " + str(int((round(rangeImage[1024], 3) / lidarFeldlaenge))))
                 if richtung == 10 or richtung == -10: 
                     c = int((round(rangeImage[1024], 3) / lidarFeldlaenge))
-                    for i in c:
+                    for i in range(c):
                         if i != 0:
                             teil = teil(jetztX - i, jetztZ)
                             self.geseheneTiles.append(teil)
@@ -549,7 +549,7 @@ class navigation:
                 
                 elif richtung == 20 or richtung == -20:
                     c = int((round(rangeImage[1024], 3) / lidarFeldlaenge))
-                    for i in c:
+                    for i in range(c):
                         if i != 0:
                             teil = teil(jetztX, jetztZ + i)
                             self.geseheneTiles.append(teil)
@@ -558,14 +558,14 @@ class navigation:
                 self.groeßeRaumAktuell = self.groeßeRaumAktuell + int((round(rangeImage[1280], 3) / lidarFeldlaenge))
                 if richtung == 10 or richtung == -10: 
                     c = int((round(rangeImage[1280], 3) / lidarFeldlaenge))
-                    for i in c:
+                    for i in range(c):
                         if i != 0:
                             teil = teil(jetztX + i, jetztZ)
                             self.geseheneTiles.append(teil)
                 
                 elif richtung == 20 or richtung == -20:
                     c = int((round(rangeImage[1280], 3) / lidarFeldlaenge))
-                    for i in c:
+                    for i in range(c):
                         if i != 0:
                             teil = teil(jetztX, jetztZ + i)
                             self.geseheneTiles.append(teil)
@@ -574,12 +574,12 @@ class navigation:
                 self.groeßeRaumAktuell = self.groeßeRaumAktuell + int(((round(rangeImage[1024], 3) / lidarFeldlaenge)) + int((round(rangeImage[1280], 3) / lidarFeldlaenge)))
                 if richtung == 10 or richtung == -10:
                     c = int((round(rangeImage[1024], 3) / lidarFeldlaenge))
-                    for i in c:
+                    for i in range(c):
                         if i != 0:
                             teil = teil(jetztX - i, jetztZ)
                             self.geseheneTiles.append(teil)
                     d = int((round(rangeImage[1280], 3) / lidarFeldlaenge))
-                    for i in d:
+                    for i in range(d):
                         if i != 0:
                             teil = teil(jetztX + i, jetztZ)
                             self.geseheneTiles.append(teil)
@@ -593,7 +593,7 @@ class navigation:
                 if richtung == 10:
                     c = length_hint(self.geseheneTiles)
                     d = int(round(rangeImage[1024], 3) / lidarFeldlaenge)
-                    for i in d:
+                    for i in range(d):
                         hilfsteil = teil((jetztX - i + 1), jetztZ)
                         if hilfsteil not in self.geseheneTiles:
                             self.groeßeRaumAktuell += 1
@@ -602,7 +602,7 @@ class navigation:
                 if richtung == - 10:
                     c = length_hint(self.geseheneTiles)
                     d = int(round(rangeImage[1024], 3) / lidarFeldlaenge)
-                    for i in d:
+                    for i in range(d):
                         hilfsteil = teil((jetztX + i + 1), jetztZ)
                         if hilfsteil not in self.geseheneTiles:
                             self.groeßeRaumAktuell += 1
@@ -611,7 +611,7 @@ class navigation:
                 if richtung == 20:
                     c = length_hint(self.geseheneTiles)
                     d = int(round(rangeImage[1024], 3) / lidarFeldlaenge)
-                    for i in d:
+                    for i in range(d):
                         hilfsteil = teil(jetztX, jetztZ - (i + 1))
                         if hilfsteil not in self.geseheneTiles:
                             self.groeßeRaumAktuell += 1
@@ -619,7 +619,7 @@ class navigation:
                 if richtung == - 20:
                     c = length_hint(self.geseheneTiles)
                     d = int(round(rangeImage[1024], 3) / lidarFeldlaenge)
-                    for i in d:
+                    for i in range(d):
                         hilfsteil = teil(jetztX, jetztZ + (i + 1))
                         if hilfsteil not in self.geseheneTiles:
                             self.groeßeRaumAktuell += 1
@@ -629,7 +629,7 @@ class navigation:
                 if richtung == 10:
                     c = length_hint(self.geseheneTiles)
                     d = int(round(rangeImage[1024], 3) / lidarFeldlaenge)
-                    for i in d:
+                    for i in range(d):
                         hilfsteil = teil((jetztX + i + 1), jetztZ)
                         if hilfsteil not in self.geseheneTiles:
                             self.groeßeRaumAktuell += 1
@@ -638,7 +638,7 @@ class navigation:
                 if richtung == - 10:
                     c = length_hint(self.geseheneTiles)
                     d = int(round(rangeImage[1024], 3) / lidarFeldlaenge)
-                    for i in d:
+                    for i in range(d):
                         hilfsteil = teil((jetztX - i + 1), jetztZ)
                         if hilfsteil not in self.geseheneTiles:
                             self.groeßeRaumAktuell += 1
@@ -647,7 +647,7 @@ class navigation:
                 if richtung == 20:
                     c = length_hint(self.geseheneTiles)
                     d = int(round(rangeImage[1024], 3) / lidarFeldlaenge)
-                    for i in d:
+                    for i in range(d):
                         hilfsteil = teil(jetztX, jetztZ + (i + 1))
                         if hilfsteil not in self.geseheneTiles:
                             self.groeßeRaumAktuell += 1
@@ -655,7 +655,7 @@ class navigation:
                 if richtung == - 20:
                     c = length_hint(self.geseheneTiles)
                     d = int(round(rangeImage[1024], 3) / lidarFeldlaenge)
-                    for i in d:
+                    for i in range(d):
                         hilfsteil = teil(jetztX, jetztZ - (i + 1))
                         if hilfsteil not in self.geseheneTiles:
                             self.groeßeRaumAktuell += 1
@@ -666,12 +666,12 @@ class navigation:
                     c = length_hint(self.geseheneTiles)
                     d = int(round(rangeImage[1024], 3) / lidarFeldlaenge)
                     e = int(round(rangeImage[1280], 3) / lidarFeldlaenge)
-                    for i in d:
+                    for i in range(d):
                         hilfsteil = teil((jetztX - (i + 1)), jetztZ)
                         if hilfsteil not in self.geseheneTiles:
                             self.groeßeRaumAktuell += 1
                             self.geseheneTiles.append(hilfsteil)
-                    for i in e:
+                    for i in range(e):
                         hilfsteil = teil((jetztX + (i + 1)), jetztZ)
                         if hilfsteil not in self.geseheneTiles:
                             self.groeßeRaumAktuell += 1
@@ -681,12 +681,12 @@ class navigation:
                     c = length_hint(self.geseheneTiles)
                     d = int(round(rangeImage[1024], 3) / lidarFeldlaenge)
                     e = int(round(rangeImage[1280], 3) / lidarFeldlaenge)
-                    for i in d:
+                    for i in range(d):
                         hilfsteil = teil((jetztX + (i + 1)), jetztZ)
                         if hilfsteil not in self.geseheneTiles:
                             self.groeßeRaumAktuell += 1
                             self.geseheneTiles.append(hilfsteil)
-                    for i in e:
+                    for i in range(e):
                         hilfsteil = teil((jetztX - (i + 1)), jetztZ)
                         if hilfsteil not in self.geseheneTiles:
                             self.groeßeRaumAktuell += 1
@@ -696,12 +696,12 @@ class navigation:
                     c = length_hint(self.geseheneTiles)
                     d = int(round(rangeImage[1024], 3) / lidarFeldlaenge)
                     e = int(round(rangeImage[1280], 3) / lidarFeldlaenge)
-                    for i in d:
+                    for i in range(d):
                         hilfsteil = teil(jetztX, jetztZ - (i + 1))
                         if hilfsteil not in self.geseheneTiles:
                             self.groeßeRaumAktuell += 1
                             self.geseheneTiles.append(hilfsteil)
-                    for i in e:
+                    for i in range(e):
                         hilfsteil = teil((jetztX + (i + 1)), jetztZ)
                         if hilfsteil not in self.geseheneTiles:
                             self.groeßeRaumAktuell += 1
@@ -710,12 +710,12 @@ class navigation:
                     c = length_hint(self.geseheneTiles)
                     d = int(round(rangeImage[1024], 3) / lidarFeldlaenge)
                     e = int(round(rangeImage[1280], 3) / lidarFeldlaenge)
-                    for i in d:
+                    for i in range(d):
                         hilfsteil = teil(jetztX, jetztZ + (i + 1))
                         if hilfsteil not in self.geseheneTiles:
                             self.groeßeRaumAktuell += 1
                             self.geseheneTiles.append(hilfsteil)
-                    for i in e:
+                    for i in range(e):
                         hilfsteil = teil(jetztX, jetztZ - (i + 1))
                         if hilfsteil not in self.geseheneTiles:
                             self.groeßeRaumAktuell += 1
