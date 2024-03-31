@@ -796,6 +796,7 @@ class map:
     letztesY:int
     
     def __init__(self) -> None:
+        print("Objekt der Klasse map erstellt")
         self.letztesX = bewegen.kästchen_x_Richtung()  
         self.letztesY = bewegen.kästchen_z_Richtung()
         self.kleinstesX = bewegen.kästchen_x_Richtung()    
@@ -1085,14 +1086,14 @@ class map:
         #for x in self.map:
         #    print(str(self.map[x]))
 
-    
+print("Programm startet")
+rangeImage = lidar.getRangeImage();   
+print("rangeImage geholt")
 letztesX = int (bewegen.kästchen_x_Richtung())
 letztesY = int (bewegen.kästchen_z_Richtung())
 nav:navigation = navigation(bewegen.kästchen_x_Richtung(), bewegen.kästchen_z_Richtung())
 counter:int = 0
 karte:map = map()
-
-rangeImage = lidar.getRangeImage();
 
 if erkennen.ecke()[0] != 9 and erkennen.ecke()[1] == 9:
     anzahlStartFelder = round(rangeImage[1024], 3) / lidarFeldlaenge
