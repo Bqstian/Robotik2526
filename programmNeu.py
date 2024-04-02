@@ -385,7 +385,8 @@ class identify:
             if (teil_a == None): # or teil_b == None):
                 print("Koordinate unbekannt!!!")
         else:
-            if teil_a.victims == "" and teil_a.besuche <= 3: # and teil_b.victims == "":    
+            if teil_a.victims == "" and teil_a.besuche <= 3: # and teil_b.victims == "":
+                print("kamera check")   
                 img_side = cam.check()
                 if img_side != "":  # and debug:
                     teil_a.besuche += 1
@@ -1287,12 +1288,12 @@ while robot.step(timeStep) != -1:
     aktuellesX = bewegen.kästchen_x_Richtung()
     aktuellesZ = bewegen.kästchen_z_Richtung()
     teil_a:(teil | None) = karte.getTeil(int(bewegen.kästchen_x_Richtung()), int(bewegen.kästchen_z_Richtung()))
-    
+    '''
     if (timeNew - timeLeft >= 10) and robot.step(timeStep) != 1 and ((teil_a != None and teil_a.anzahl < 3) or teil_a == None):
         if teil_a != None:
             teil_a.anzahl += 1
             print("anzahl ueberschritten")
-    
+    '''
     #com.receive()
     #com.sendGameInfo()
     identify.Bild()
