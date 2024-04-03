@@ -114,7 +114,17 @@ class erkennen():
             bewegen.korrigiere("rechts")
             start = 2
 
+    
+    def loch_groesste_Richtung() -> int:
+        rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
+        if (round(rangeImage[1024],3) + round(rangeImage[1280],3)) < 0.2:
+            return 3
 
+        elif (round(rangeImage[1024],3) > round(rangeImage[1280],3)):
+            return 4
+
+        else:
+            return 2
     
 
     def floor(r, g, b) -> int:
@@ -347,13 +357,21 @@ class bewegen():
 
 class umfahren: 
     def loch(): 
-        if usVorne.getValue() > 0.538 and usVorne.getValue() < 0.8: #  
+        if usVorne.getValue() > 0.5348 and usVorne.getValue() < 0.8: #  
             print("Loch")
             while usVorne.getValue() > 0.5315 and erkennen.floorloch() != 1 and robot.step(timeStep) != -1:
                 bewegen.fahre_vorwaerts()
                 print("Loch.delay")
             bewegen.stoppen()
-            if (round(rangeImage[1024],3) > round(rangeImage[1280],3)):
+
+            if erkennen.loch_groesste_Richtung() == 3:
+                print("Loch-SACKGASSE: Umdrehen (doppelrechts)")
+                bewegen.neunzigGradDrehung_rechts()
+                bewegen.correctrechts()
+                bewegen.neunzigGradDrehung_rechts()
+                bewegen.correctrechts()
+
+            elif erkennen.loch_groesste_Richtung() == 4:
                 print("Loch nach links umfahren")
                 bewegen.neunzigGradDrehung_links()
                 bewegen.correctlinks()
