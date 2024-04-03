@@ -143,6 +143,15 @@ class erkennen():
             return 7
         elif (r >= 45 and r <= 90) and (g >= 70 and g <= 90) and (b >= 80 and b <= 110):
             return 8
+        
+    def floorloch() -> int:
+        image = colorSensor.getImage()            
+        r = colorSensor.imageGetRed(image, 1, 0, 0)
+        g = colorSensor.imageGetGreen(image, 1, 0, 0)
+        b = colorSensor.imageGetBlue(image, 1, 0, 0) 
+
+        if ((r < 50) and (g < 50) and (b < 50)):    
+            return 1
 
 class bewegen(): 
 
@@ -338,19 +347,21 @@ class bewegen():
 
 class umfahren: 
     def loch(): 
-        if usVorne.getValue() > 0.539 and usVorne.getValue() < 0.8: #  
+        if usVorne.getValue() > 0.538 and usVorne.getValue() < 0.8: #  
             print("Loch")
-            while usVorne.getValue() > 0.5315 and robot.step(timeStep) != -1:
+            while usVorne.getValue() > 0.5315 and erkennen.floorloch() != 1 and robot.step(timeStep) != -1:
                 bewegen.fahre_vorwaerts()
                 print("Loch.delay")
             bewegen.stoppen()
             if (round(rangeImage[1024],3) > round(rangeImage[1280],3)):
                 print("Loch nach links umfahren")
                 bewegen.neunzigGradDrehung_links()
+                bewegen.correctlinks()
 
             else:
                 print("Loch nach rechts umfahren")
                 bewegen.neunzigGradDrehung_rechts()
+                bewegen.correctrechts()
             return True
 
 
