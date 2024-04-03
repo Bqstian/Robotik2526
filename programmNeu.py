@@ -310,6 +310,8 @@ class bewegen():
     def fahr_max() -> int : 
         print(" bin in fahre max")
         print(usVorne.getValue())
+        if abfrage.allgemein()  == 1: 
+                print("Loch wurde umfahren")
         while robot.step(timeStep) != -1 and  erkennen.groeßte_richtung() == 1:
             bewegen.fahre_vorwaerts()
             if abfrage.allgemein()  == 1: 
