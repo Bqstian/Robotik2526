@@ -82,7 +82,7 @@ class erkennen():
 
     # print(str(len(rangeImage)) + " ", end='')
     
-    def groeßte_richtung(xjetzt: int, zjetzt: int, felder:list) -> int: 
+    def groeßte_richtung() -> int: 
         print("LIDAR: links:" + str(round(rangeImage[1024],3)) + " vornelinks:" + str(round(rangeImage[1088] , 3)) + " vorne:" + str(round(rangeImage[1152],3)) + " vornerechts:" + str(round(rangeImage[1216] ,3)) + " rechts:" + str(round(rangeImage[1280],3)) + "hintenrechts:" + str(round(rangeImage[1344],3)) + " hinten: " + str(round(rangeImage[1408],3)) + "hintenlinks" + str(round(rangeImage[1472],3)))
         print("Lidar: lv" + str(round(rangeImage[1184] ,3)) + " rv " + str(round(rangeImage[1120] ,3)))
         groeßterabstand = 0
@@ -98,7 +98,7 @@ class erkennen():
         else:
             print("vorne groeßte Richtung")
             groeßterabstand = 1 
-        nav.richtungMeisteUnbekannteFelder(xjetzt, zjetzt, felder, groeßterabstand)
+        # nav.richtungMeisteUnbekannteFelder(xjetzt, zjetzt, felder, groeßterabstand)
         return groeßterabstand
         # mithilfe des Lidars am Hindernis  / Halbwand vorbei fahren und Kurs halten, Nutzung von vorne lidar Werten (d.h.: zusätzliche werte für lidar)
     
@@ -355,18 +355,21 @@ class bewegen():
     
     def fahr_max(xK:int, zK:int, feldrinMap:list): 
         print(" bin in fahre max")
-        while robot.step(timeStep) != -1:
+        while robot.step(timeStep) != -1: #and erkennen.groeßte_richtung() == 1:
+            print("in der while schleife, Wand vorne: " + str(erkennen.ecke()[2]))
+            if abfrage.allgemein():
+                break 
             bewegen.felderInXRichtung()
-            abfrage.allgemein()
-            break 
-        groeßterAbstand = erkennen.groeßte_richtung() 
-        if  navigation.richtungMeisteUnbekannteFelder(nav, xK, zK, feldrinMap, groeßterAbstand) == 2: 
+            
+        # groeßterAbstand = erkennen.groeßte_richtung() 
+        if  navigation.richtungMeisteUnbekannteFelder(nav, xK, zK, feldrinMap) == 2: 
             bewegen.neunzigGradDrehung_links()
             bewegen.correctrechts()
-        elif navigation.richtungMeisteUnbekannteFelder(xK, zK, feldrinMap, groeßterAbstand) == 1: 
+        elif navigation.richtungMeisteUnbekannteFelder(nav, xK, zK, feldrinMap) == 1: 
             bewegen.neunzigGradDrehung_rechts()
             bewegen.correctlinks()
-        elif navigation.richtungMeisteUnbekannteFelder
+        else:
+            print("Vorne groeßte Richtung vorne")
     
     def correctrechts(): 
         if abs((round(rangeImage[1216],3)) - (round(rangeImage[1344],3)))  > 0.1:
@@ -388,15 +391,16 @@ class bewegen():
                 else:
                     bewegen.drehe_links()
                     print("correct links links ")
-            
-    def wand(): 
+
+    """        
+    def wand()  -> bool: 
         if (round(rangeImage[1280] ,3)) < 0.045: 
             print("rechts wand und correct")
             bewegen.klein_links()
         if (round(rangeImage[1024] ,3)) < 0.045: 
             print ("links wand und correct")
             bewegen.klein_rechts()
-
+    """
     def felderInXRichtung():
         startwertX = gps.getValues()[0]
         print("StartwertX: " + str(startwertX))
@@ -551,16 +555,19 @@ class comunication:
 
 
 class umfahren: 
-    def loch(): 
+    def loch()  -> bool: 
         if usVorne.getValue() > 0.5 and usVorne.getValue() < 0.6:   
             print("Loch")
-            bewegen.stoppen()  
+            bewegen.stoppen() 
+            return True 
 
 class abfrage: 
-    def allgemein():
-        umfahren.loch()
-        bewegen.wand()  
+    def allgemein() -> bool:
+        if umfahren.loch() or erkennen.ecke()[2] != 9:
+            return True
             # kamera überprüfen
+        else:
+            return False
 
         
 class map:
@@ -1193,7 +1200,7 @@ class navigation:
         self.groeßeRaumAktuell = []
         letzterRaum = connectiontile
 
-    def richtungMeisteUnbekannteFelder(self, xj:int, zj:int, tilesMap:list, groeßterAbstand:int)    -> int:
+    def richtungMeisteUnbekannteFelder(self, xj:int, zj:int, tilesMap:list)    -> int:
         
         c = length_hint(tilesMap)
         ungeseheneTeileRechts = 0
@@ -1202,94 +1209,78 @@ class navigation:
 
         richtung = map.richtung(karte, xj, zj)
         
-        if groeßterAbstand == 2:        #rechts
-            d = int(round(rangeImage[1280], 3) / lidarFeldlaenge)
-            if richtung == 10:    # nach oben gefahren, also rechts ist rechts auf Karte
-                for i in range(d):
-                    hilfsteil = teil((xj+ i + 1), zj)
-                    if hilfsteil not in self.geseheneTiles:
-                        ungeseheneTeileRechts += 1
-                        print("Dieses Feld wurde zu ungesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
-            if richtung == -10:    # nach unten gefahren, also rechts ist links auf Karte
-                for i in range(d):
-                    hilfsteil = teil((xj-( i + 1)), zj)
-                    if hilfsteil not in self.geseheneTiles:
-                        ungeseheneTeileRechts += 1
-                        print("Dieses Feld wurde zu ungesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
-            if richtung == 20:    # nach links gefahren, also rechts ist oben aus Karte
-                for i in range(d):
-                    hilfsteil = teil((xj, zj + (i + 1)))
-                    if hilfsteil not in self.geseheneTiles:
-                        ungeseheneTeileRechts += 1
-                        print("Dieses Feld wurde zu ungesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
-            if richtung == -20:    # nach rechts gefahren, also rechts ist unten aus Karte
-                for i in range(d):
-                    hilfsteil = teil((xj, zj - (i + 1)))
-                    if hilfsteil not in self.geseheneTiles:
-                        ungeseheneTeileRechts += 1
-                        print("Dieses Feld wurde zu ungesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
-    
-    
-        elif groeßterAbstand == 4:      #links
-            d = int(round(rangeImage[1024], 3) / lidarFeldlaenge)
-            if richtung == 10:    # nach oben gefahren, also links ist links auf Karte
-                for i in range(d):
-                    hilfsteil = teil((xj - (i + 1)), zj)
+        d = int(round(rangeImage[1280], 3) / lidarFeldlaenge)
+        e = int(round(rangeImage[1024], 3) / lidarFeldlaenge)
+        f = int(round(rangeImage[1152], 3) / lidarFeldlaenge)
+        if richtung == 10:  # nach oben gefahren
+            for i in range(d):
+                hilfsteil = teil((xj+ i + 1), zj)
+                if hilfsteil not in self.geseheneTiles:
+                    ungeseheneTeileRechts += 1
+        
+            for i in range(e):
+                    hilfsteil = teil(((xj - (i + 1))), zj)
                     if hilfsteil not in self.geseheneTiles:
                         ungeseheneTeileLinks += 1
-                        print("Dieses Feld wurde zu ungesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
-            if richtung == -10:    # nach unten gefahren, also links ist rechts auf Karte
-                for i in range(d):
+                        
+            for i in range(f):
+                    hilfsteil = teil(xj, (zj + (i + 1)))
+                    if hilfsteil not in self.geseheneTiles:
+                        ungeseheneTeileVorne += 1
+                        
+            
+        elif richtung == -10:    # nach unten gefahren
+            for i in range(d):
+                hilfsteil = teil((xj-( i + 1)), zj)
+                if hilfsteil not in self.geseheneTiles:
+                    ungeseheneTeileRechts += 1
+                    
+                for i in range(e):
                     hilfsteil = teil((xj + ( i + 1)), zj)
                     if hilfsteil not in self.geseheneTiles:
                         ungeseheneTeileLinks += 1
-                        print("Dieses Feld wurde zu ungesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
-            if richtung == 20:    # nach links gefahren, also links ist unten aus Karte
+                for i in range(f):
+                    hilfsteil = teil(xj, (zj - (i + 1)))
+                    if hilfsteil not in self.geseheneTiles:
+                        ungeseheneTeileVorne += 1
+        elif richtung == 20:    # nach links gefahren, also rechts ist oben aus Karte
                 for i in range(d):
-                    hilfsteil = teil((xj, zj - (i + 1)))
+                    hilfsteil = teil(xj, (zj + (i + 1)))
+                    if hilfsteil not in self.geseheneTiles:
+                        ungeseheneTeileRechts += 1
+                        
+                for i in range(e):
+                    hilfsteil = teil(xj, (zj - (i + 1)))
                     if hilfsteil not in self.geseheneTiles:
                         ungeseheneTeileLinks += 1
-                        print("Dieses Feld wurde zu ungesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
-            if richtung == -20:    # nach rechts gefahren, also rechts ist oben aus Karte
+                        
+                for i in range(f):
+                    hilfsteil = teil((xj - (i + 1)), zj)
+                    if hilfsteil not in self.geseheneTiles:
+                        ungeseheneTeileVorne += 1
+        elif richtung == -20:    # nach rechts gefahren, also rechts ist unten aus Karte
                 for i in range(d):
-                    hilfsteil = teil((xj, zj + (i + 1)))
+                    hilfsteil = teil(xj, (zj - (i + 1)))
+                    if hilfsteil not in self.geseheneTiles:
+                        ungeseheneTeileRechts += 1
+                        
+                for i in range(e):
+                    hilfsteil = teil(xj, (zj + (i + 1)))
                     if hilfsteil not in self.geseheneTiles:
                         ungeseheneTeileLinks += 1
-                        print("Dieses Feld wurde zu ungesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
-    
-    
-        else:                           # vorne
-            d = int(round(rangeImage[1152], 3) / lidarFeldlaenge)
-            if richtung == 10:    # nach oben gefahren, also vorne ist vorne auf Karte
-                for i in range(d):
-                    hilfsteil = teil((xj, zj + i + 1))
+                for i in range(f):
+                    hilfsteil = teil((xj + (i +1)), zj)
                     if hilfsteil not in self.geseheneTiles:
                         ungeseheneTeileVorne += 1
-                        print("Dieses Feld wurde zu ungesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
-            if richtung == -10:    # nach unten gefahren, also vorne ist unten auf Karte
-                for i in range(d):
-                    hilfsteil = teil((xj, zj - (i + 1)))
-                    if hilfsteil not in self.geseheneTiles:
-                        ungeseheneTeileVorne += 1
-                        print("Dieses Feld wurde zu ungesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
-            if richtung == 20:    # nach links gefahren, also links ist links aus Karte
-                for i in range(d):
-                    hilfsteil = teil((xj - (i + 1), zj))
-                    if hilfsteil not in self.geseheneTiles:
-                        ungeseheneTeileVorne += 1
-                        print("Dieses Feld wurde zu ungesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
-            if richtung == -20:    # nach rechts gefahren, also rechts ist rechts aus Karte
-                for i in range(d):
-                    hilfsteil = teil((xj + (i +1), zj))
-                    if hilfsteil not in self.geseheneTiles:
-                        ungeseheneTeileVorne += 1
-                        print("Dieses Feld wurde zu ungesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
     
         if ungeseheneTeileLinks > ungeseheneTeileRechts and ungeseheneTeileLinks > ungeseheneTeileVorne:
+            print("groeßte Richtung links")
             return 2
         elif ungeseheneTeileRechts > ungeseheneTeileLinks and ungeseheneTeileRechts > ungeseheneTeileVorne:
+            print("groeßte Richtung rechts")
             return 1
-        elif ungeseheneTeileVorne > ungeseheneTeileLinks and ungeseheneTeileVorne > ungeseheneTeileVorne:
+        else:
+            print("groeßte Richtung vorne")
             return 3
         
 
