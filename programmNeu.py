@@ -138,42 +138,42 @@ class erkennen():
     def ecke() -> 'list[int]':
         vorne, hinten, rechts, links = (0,) *4
         #Ausgabe von Werten rechts
-        if ((round(rangeImage[1280] ,3)) >= 0.154):
-            rechts = 9 
+        if ((round(rangeImage[1280] ,3)) <= 0.098):
+            rechts = 2
         elif ((round(rangeImage[1280] ,3)) >= 0.0981  and  (round(rangeImage[1280] ,3)) <= 0.153):
             rechts = 1 
-        elif ((round(rangeImage[1280] ,3)) <= 0.098):
-            rechts = 2
+        elif ((round(rangeImage[1280] ,3)) >= 0.154):
+            rechts = 9 
         else: 
             rechts = 5 
         
         #Ausgabe von Werten links
-        if ((round(rangeImage[1024] ,3)) >=  0.154):
-            links = 9 
+        if ((round(rangeImage[1024] ,3)) <= 0.098):
+            links = 2
         elif ((round(rangeImage[1024] ,3)) >= 0.0981 and  (round(rangeImage[1024] ,3)) <= 0.153):
             links = 1 
-        elif ((round(rangeImage[1024] ,3)) <= 0.098):
-            links = 2
+        elif ((round(rangeImage[1024] ,3)) >=  0.154):
+            links = 9 
         else: 
             links = 5 
         
         #Ausgabe von Werten vorne 
-        if ((round(rangeImage[1152] ,3)) >= 0.154):
-            vorne = 9 
+        if ((round(rangeImage[1152] ,3)) <= 0.098):
+            vorne = 2
         elif ((round(rangeImage[1152] ,3)) >= 0.0981 and  (round(rangeImage[1152] ,3)) <= 0.153):
             vorne = 1 
-        elif ((round(rangeImage[1152] ,3)) <= 0.098):
-            vorne = 2
+        elif ((round(rangeImage[1152] ,3)) >= 0.154):
+            vorne = 9 
         else: 
             vorne = 5 
         
         #Ausgabe von Werten hinten
-        if ((round(rangeImage[1408] ,3)) >=  0.154):
-            hinten = 9 
+        if ((round(rangeImage[1408] ,3)) <= 0.098):
+            hinten = 2
         elif ((round(rangeImage[1408] ,3)) >= 0.0981 and  (round(rangeImage[1408] ,3)) <= 0.153):
             hinten = 1 
-        elif ((round(rangeImage[1408] ,3)) <= 0.098):
-            hinten = 2
+        elif ((round(rangeImage[1408] ,3)) >=  0.154):
+            hinten = 9 
         else: 
             hinten = 5 
         return [rechts, links, vorne, hinten] 
@@ -1275,7 +1275,10 @@ while robot.step(timeStep) != -1:
     aktuellesX = bewegen.kästchen_x_Richtung()
     aktuellesZ = bewegen.kästchen_z_Richtung()
 
-    bewegen.fahr_max(aktuellesX, aktuellesZ, karte.tiles)
+    # sbewegen.fahr_max(aktuellesX, aktuellesZ, karte.tiles)
+
+    print("werte Lidar vorne: " + str(round(rangeImage[1152] ,3)))
+    print("Wand vorne: " + str(erkennen.ecke()[2]))
     """
     karte.ueberpruefeFeld(aktuellesX, aktuellesZ)   
 
