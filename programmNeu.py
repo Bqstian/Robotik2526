@@ -20,7 +20,7 @@ endGameTime: bool = True
 timeStep:int = 32       # Zeit für einen Simulationsschritt 
 max_velocity:float = 3  #6.27 # Maximale Geschwindigkeit des Roboters. s.Dokumentation (eig. 6,28...) 
 image, r, g, b, gpsX, gpsY, gpsZ, img_l, img_c, img_r, cam_img_l, cam_img_c, cam_img_r = (None,)*13
-imagePath:str = "/home/webots/Image"
+imagePath:str = "/home/webots/Image.png"
 
 # Objekte:
 robot:Robot = Robot()
@@ -80,22 +80,22 @@ wheel2.setPosition(float("inf"))
 class erkennen():
     rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
 
-    print(str(len(rangeImage)) + " ", end='')
+    #print(str(len(rangeImage)) + " ", end='')
     
     def groeßte_richtung() -> int: 
-        print("LIDAR: links:" + str(round(rangeImage[1024],3)) + " vornelinks:" + str(round(rangeImage[1088] , 3)) + " vorne:" + str(round(rangeImage[1152],3)) + " vornerechts:" + str(round(rangeImage[1216] ,3)) + " rechts:" + str(round(rangeImage[1280],3)) + "hintenrechts:" + str(round(rangeImage[1344],3)) + " hinten: " + str(round(rangeImage[1408],3)) + "hintenlinks" + str(round(rangeImage[1472],3)))
-        print("Lidar: lv" + str(round(rangeImage[1184] ,3)) + " rv " + str(round(rangeImage[1120] ,3)))
+      #  print("LIDAR: links:" + str(round(rangeImage[1024],3)) + " vornelinks:" + str(round(rangeImage[1088] , 3)) + " vorne:" + str(round(rangeImage[1152],3)) + " vornerechts:" + str(round(rangeImage[1216] ,3)) + " rechts:" + str(round(rangeImage[1280],3)) + "hintenrechts:" + str(round(rangeImage[1344],3)) + " hinten: " + str(round(rangeImage[1408],3)) + "hintenlinks" + str(round(rangeImage[1472],3)))
+       # print("Lidar: lv" + str(round(rangeImage[1184] ,3)) + " rv " + str(round(rangeImage[1120] ,3)))
         if (round(rangeImage[1152], 3)) > 0.065 : # Wert vorher: 0.06 für vorne 
-            print("vorne groeßte Richtung, if")
+        #    print("vorne groeßte Richtung, if")
             return 1
         elif  (round(rangeImage[1024],3) > round(rangeImage[1280],3) and round(rangeImage[1024],3) > round(rangeImage[1152],3)):
-            print("links groeßte Richtung")
+         #   print("links groeßte Richtung")
             return 4
         elif(round(rangeImage[1280],3) > round(rangeImage[1152],3)):
-            print("Rechts groeßte Richtung")
+          #  print("Rechts groeßte Richtung")
             return 2
         else:
-            print("vorne groeßte Richtung")
+           # print("vorne groeßte Richtung")
             return 1 
         # mithilfe des Lidars am Hindernis  / Halbwand vorbei fahren und Kurs halten, Nutzung von vorne lidar Werten (d.h.: zusätzliche werte für lidar)
     
@@ -321,8 +321,9 @@ class bewegen():
 
     
     def fahr_max() -> int : 
-        print(" bin in fahre max")
+        #print(" bin in fahre max")
         while robot.step(timeStep) != -1 and  erkennen.groeßte_richtung() == 1:
+            abfrage.allgemein()
             bewegen.fahre_vorwaerts()
             abfrage.allgemein()
             break 
@@ -381,18 +382,7 @@ class abfrage:
 class identify: 
     
     def Bild(): 
-        if collectImages:
-            if (teil_a == None): # or teil_b == None):
-                print("Koordinate unbekannt!!!")
-        else:
-            if teil_a.victims == "" and teil_a.besuche <= 3: # and teil_b.victims == "":
-                print("kamera check")   
-                img_side = cam.check()
-                if img_side != "":  # and debug:
-                    teil_a.besuche += 1
-                    print("Bild gefunden auf Seite: " +str(img_side))
-                    timeNew = com.timeLeft
-            elif debug: print("Bereits Bild an dieser Stelle gefunden: " + str(teil_a.victims) + ":" + str(teil_a.besuche)) # Doch mit Punkten arbeiten?
+        cam.check()
 
         
                 
@@ -431,11 +421,11 @@ class identify:
     
     def scanSide(self, img:np.ndarray, side:str) -> bool:
         if side == "r":
-            img_new:np.ndarray = identify.crop_right(img, 1, 1)
+            img_new:np.ndarray = identify.crop_center(img)
         elif side == "c":
             img_new:np.ndarray = identify.crop_center(img)
         elif side == "l":
-            img_new:np.ndarray = identify.crop_left(img, 1, 1)
+            img_new:np.ndarray = identify.crop_center(img)
         else:
             print("Missing or wrong parameter for scanWhite(); side:str")
         return self.scanWhite(img_new)
@@ -504,7 +494,9 @@ class identify:
         bildL:list[int] = []
         bildC:list[int] = []        
         bildR:list[int] = []
-        
+
+        print( "Links:" + str(erkennen.ecke()[1]))
+        print("Rechts:" + str(erkennen.ecke()[0]))
         # zonen.ecke kleiner halb Feld (2) oder kleiner ein Feld (1,2)
         if erkennen.ecke()[2] == 2:             #usVorneRechts_0.getValue() < 0.2: # or True:
             if debug: print("Überprüfe Vorne")
@@ -714,77 +706,99 @@ class identify:
 
     def scanImageOld(self, img_side:str):
         print("Bild auf Seite: " + str(img_side))
-        '''
-        bewegen_ge.fahre_vorwaerts(100)
-        bewegen.delay(1300)
         bewegen.stoppen()
-
-        if(img_side == "r"):
-            bewegen.neunzigGradDrehung_rechts_norm()
-        elif (img_side == "l"):
-            bewegen.neunzigGradDrehung_links_norm()
+        bewegen.delay(30)
         
-        #print(usVorneRechts_0.getValue())
-        #print(usVorneLinks_7.getValue())
-
-        zurueck:int = 0
-
-        while(usVorneRechts_0.getValue() < 0.05):
-            zurueck += 1
-            bewegen.fahre_zurueck()
-            bewegen.delay(100)
-
-        while(usVorneLinks_7.getValue() < 0.05):
-            zurueck += 1
-            bewegen.fahre_zurueck()
-            bewegen.delay(100)
-        bewegen.stoppen()
-        robot.step(timeStep)
-        
-        colours:list = self.countColour(self.getImage(cam_c))
-        if colours == [0,0,0,0]: 
-            colours = self.countColour(self.getImage(cam_l))
-            print("Links: " + str(colours))
-            if colours != [0,0,0,0]: # and zonen.ecke()[1] != 9: 
-                img_c = self.getImage(cam_l)
-                print("Bild doch links von Roboter")
-                print("Farben auf Kamera 'L': " + str(colours))
-            else:
-                colours = self.countColour(self.getImage(cam_r))
-                print("Rechts: " + str(colours))
-                if colours != [0,0,0,0]: # and zonen.ecke()[2] != 9: 
-                    img_c = self.getImage(cam_r)
-                    print("Bild doch rechts von Roboter")
-                    print("Farben auf Kamera 'R': " + str(colours))
-                else: img_c = self.getImage(cam_c)
-        else:
+        if img_side == "c": 
+            colours:list = self.countColour(self.getImage(cam_c))
             img_c = self.getImage(cam_c)
             print("Farben auf Kamera 'C': " + str(colours))
-
-        robot.step(timeStep)
-        bewegen.delay(1000)
-        if(not self.scanSide(img_c, "c")):         # Wenn nicht 1px weiß in der Mitte
-            if self.scanWhite(self.crop_pos(img_c, 6, 20)):      # Weiß links mitte
-                bewegen_ge.drehe_links(10)
-                j = 0
-                while robot.step(timeStep) == 0 and not self.scanSide(img_c, "c") and j < 41:
-                    img_c = self.getImage(cam_c)
-                    j += 1
-            elif self.scanWhite(self.crop_pos(img_c, 60, 20)):    # Weiß rechts mitte
-                bewegen_ge.drehe_rechts(10)
-                j = 0
-                while robot.step(timeStep) == 0 and not self.scanSide(img_c, "c") and j < 41:
-                    img_c = self.getImage(cam_c)
-                    j += 1
-
-        bewegen.stoppen()
-        robot.step(timeStep)
-        bewegen.delay(2000)
         
-        sign:str = self.getsign(colours)
-        if (sign != ""):
-            com.send(sign)
+            robot.step(timeStep)
+            bewegen.delay(1000)
+            if(not self.scanSide(img_c, "c")):         # Wenn nicht 1px weiß in der Mitte
+                #das Bewegen raus und schauen,dass das mithilfe der Lidarwerten vergleichen
+                if self.scanWhite(self.crop_pos(img_c, 6, 20)):      # Weiß links mitte
+                    bewegen.drehe_links()
+                    j = 0
+                    while robot.step(timeStep) == 0 and not self.scanSide(img_c, "c") and j < 41:
+                        img_c = self.getImage(cam_c)
+                        j += 1
+                elif self.scanWhite(self.crop_pos(img_c, 60, 20)):    # Weiß rechts mitte
+                    bewegen.drehe_rechts()
+                    j = 0
+                    while robot.step(timeStep) == 0 and not self.scanSide(img_c, "c") and j < 41:
+                        img_c = self.getImage(cam_c)
+                        j += 1
 
+            bewegen.stoppen()
+            robot.step(timeStep)
+            bewegen.delay(2000)
+        
+            sign:str = self.getsign(colours)
+            if (sign != ""):
+              com.send(sign)
+
+        if img_side == "r": 
+            colours:list = self.countColour(self.getImage(cam_r))
+            img_r = self.getImage(cam_r)
+            print("Farben auf Kamera 'R': " + str(colours))
+        
+            robot.step(timeStep)
+            bewegen.delay(1000)
+            if(not self.scanSide(img_r, "r")):         # Wenn nicht 1px weiß in der Mitte
+                # das Bewegen raus und schauen, dass das mithilfe der Lidarwerte vergleicht
+                if self.scanWhite(self.crop_pos(img_r, 6, 20)):      # Weiß links mitte
+                    bewegen.drehe_links()
+                    j = 0
+                    while robot.step(timeStep) == 0 and not self.scanSide(img_r, "r") and j < 41:
+                        img_c = self.getImage(cam_r)
+                        j += 1
+                elif self.scanWhite(self.crop_pos(img_r, 60, 20)):    # Weiß rechts mitte
+                    bewegen.drehe_rechts()
+                    j = 0
+                    while robot.step(timeStep) == 0 and not self.scanSide(img_r, "r") and j < 41:
+                        img_r = self.getImage(cam_r)
+                        j += 1
+
+            bewegen.stoppen()
+            robot.step(timeStep)
+            bewegen.delay(2000)
+        
+            sign:str = self.getsign(colours)
+            if (sign != ""):
+              com.send(sign)
+
+        if img_side == "l": 
+            colours:list = self.countColour(self.getImage(cam_l))
+            img_l = self.getImage(cam_l)
+            print("Farben auf Kamera 'C': " + str(colours))
+        
+            robot.step(timeStep)
+            bewegen.delay(1000)
+            if(not self.scanSide(img_l, "l")):         # Wenn nicht 1px weiß in der Mitte
+                # das Bewegen raus und schauen, dass das mithilfe der Lidarwerte vergleicht
+                if self.scanWhite(self.crop_pos(img_l, 6, 20)):      # Weiß links mitte
+                    bewegen.drehe_links()
+                    j = 0
+                    while robot.step(timeStep) == 0 and not self.scanSide(img_l, "l") and j < 41:
+                        img_c = self.getImage(cam_l)
+                        j += 1
+                elif self.scanWhite(self.crop_pos(img_l, 60, 20)):    # Weiß rechts mitte
+                    bewegen.drehe_rechts()
+                    j = 0
+                    while robot.step(timeStep) == 0 and not self.scanSide(img_l, "l") and j < 41:
+                        img_l = self.getImage(cam_l)
+                        j += 1
+
+            bewegen.stoppen()
+            robot.step(timeStep)
+            bewegen.delay(2000)
+        
+            sign:str = self.getsign(colours)
+            if (sign != ""):
+              com.send(sign)
+        '''
         if debug: bewegen.delay(4000)   # 4s warten
 
         # Züruck auf Anfangsposition (ca.) fahren
@@ -807,7 +821,7 @@ class identify:
         bewegen_ge.fahre_zurueck(100)
         bewegen.delay(800)
         bewegen.stoppen()
-    '''
+        '''
 
 
 class teil: 
@@ -1267,7 +1281,12 @@ cam_img_l = np.frombuffer( img_l , np.uint8).reshape(cam_l.getHeight(), cam_l.ge
 cam_img_c = np.frombuffer( img_c , np.uint8).reshape(cam_c.getHeight(), cam_c.getWidth(), 4)
 cam_img_r = np.frombuffer( img_r , np.uint8).reshape(cam_r.getHeight(), cam_r.getWidth(), 4)
 cam = identify()
-com = comunication
+com = comunication()
+letztesX = bewegen.kästchen_x_Richtung()
+letztesY = bewegen.kästchen_z_Richtung()
+
+timeNew = com.timeLeft
+counter:int = 0
 
 
 while robot.step(timeStep) != -1:
@@ -1279,23 +1298,79 @@ while robot.step(timeStep) != -1:
     cam_img_l = np.frombuffer( img_l , np.uint8).reshape(cam_l.getHeight(), cam_l.getWidth(), 4)
     cam_img_c = np.frombuffer( img_c , np.uint8).reshape(cam_c.getHeight(), cam_c.getWidth(), 4)
     cam_img_r = np.frombuffer( img_r , np.uint8).reshape(cam_r.getHeight(), cam_r.getWidth(), 4)
-    print (str(r)+ str(g)+ str(b))
+    #print (str(r)+ str(g)+ str(b))
     rangeImage = lidar.getRangeImage()  # Step 4: Retrieve the range image
     #print(" LIDAR: " + str(len(rangeImage)) + " ", end='')
     # print("LIDAR: links:" + str(round(rangeImage[1024],3)) + "vorne " + str(round(rangeImage[1152],3)) + " rechts:" + str(round(rangeImage[1280],3)) + "hinten" + str(round(rangeImage[1408],3)) )
-    print("start:" +str(start))
-    print("Distance:" + str(usVorne.getValue()))
+   # print("start:" +str(start))
+    #print("Distance:" + str(usVorne.getValue()))
     aktuellesX = bewegen.kästchen_x_Richtung()
     aktuellesZ = bewegen.kästchen_z_Richtung()
     teil_a:(teil | None) = karte.getTeil(int(bewegen.kästchen_x_Richtung()), int(bewegen.kästchen_z_Richtung()))
+    timeLeft = com.timeLeft
+    print( "Links:" + str(erkennen.ecke()[1]))
+    print("Rechts:" + str(erkennen.ecke()[0]))
     '''
     if (timeNew - timeLeft >= 10) and robot.step(timeStep) != 1 and ((teil_a != None and teil_a.anzahl < 3) or teil_a == None):
         if teil_a != None:
             teil_a.anzahl += 1
             print("anzahl ueberschritten")
-    '''
-    #com.receive()
-    #com.sendGameInfo()
+    
+    if (int(bewegen.kästchen_x_Richtung()) != int(letztesX) or int(bewegen.kästchen_z_Richtung()) != int((letztesY))):
+        # print ("neue Zeit")
+        timeNew = com.timeLeft
+
+    if(int(bewegen.kästchen_x_Richtung()) != int(letztesX) or int(bewegen.kästchen_z_Richtung()) != int(letztesY)):
+        if teil_a != None:
+            teil_a.besuche += 1
+            #print("Feld: " + str(teil_a.besuche))
+
+    if teil_a != None:
+        if teil_a.besuche > 6 and erkennen.ecke()[0] == 2 and erkennen.ecke()[1] == 2:
+            bewegen.neunzigGradDrehung_rechts_norm()
+            #bewegen.neunzigGradDrehung_rechts_norm()
+            bewegen.stoppen()
+            teil_a.besuche = 3
+        elif teil_a.besuche > 7 and erkennen.ecke()[0] == 2 and erkennen.ecke()[1] == 2:
+            bewegen.neunzigGradDrehung_links_norm()
+            bewegen.stoppen()
+            i:int = 0
+            #while(usVorneLinks_7 > 0.08 and i < 20):
+             #   bewegen.fahre_vorwaerts()
+              #  bewegen.delay(100)
+               # i += 1
+            teil_a.besuche = 3
+
+    letztesX = bewegen.kästchen_x_Richtung()
+    letztesY = bewegen.kästchen_z_Richtung()
+   # erkennen.printUmgebung(erkennen.ecke())
+    karte.ueberpruefeFeld(letztesX, letztesY)   # Weder runden noch verschieben an dieser Stelle
+    
+    com.receive()
+    com.sendGameInfo()
+    #if debug:
+     #   if erkennen.floor(r,g,b) == None:   
+      #      print(str(r) + str(g) + str(b))
+        #print("Position X: " + str(int(bewegen.kästchen_x_Richtung())) + "; Position Z: " + str(int(bewegen.kästchen_z_Richtung())))
+        #print("Umgebung: " + str(zonen.ecke()))
+        #print("letztesY: " + str(letztesY) + "letztesX: " + str(letztesX) + str(gpsX) + str(gpsY))
+        #print(round(usVorneRechts_0.getValue(), 2),round(usHalbVorneRechts_1.getValue(), 2),round(usRechts_2.getValue(), 2),round(usHintenRechts_3.getValue(), 2), round(usHintenLinks_4.getValue(), 2),  round(usLinks_5.getValue(), 2),round(usHalbVorneLinks_6.getValue(), 2),round(usVorneLinks_7.getValue(), 2))
+    
+    if collectImages:   
+        if (teil_a == None): # or teil_b == None):
+            print("Koordinate unbekannt!!!")
+        else:
+            if teil_a.victims == "" and teil_a.besuche <= 3: # and teil_b.victims == "":    
+                img_side = cam.check()
+                if img_side != "":  # and debug:
+                    teil_a.besuche += 1
+                    print("Bild gefunden auf Seite: " +str(img_side))
+                    timeNew = com.timeLeft
+            elif debug: print("Bereits Bild an dieser Stelle gefunden: " + str(teil_a.victims) + ":" + str(teil_a.besuche)) # Doch mit Punkten arbeiten?
+    '''   
+    
+    com.receive()
+    com.sendGameInfo
     identify.Bild()
-    bewegen.fahr_max()
+    bewegen.fahre_vorwaerts()
 
