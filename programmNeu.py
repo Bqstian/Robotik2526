@@ -381,13 +381,14 @@ class abfrage:
 
 class identify: 
     
+    def __init__(self):
+        pass
+
     def Bild(): 
         cam.check()
 
         
                 
-    def __init__(self):
-        pass
 
     def getImage(self, cam) -> np.ndarray:
         return np.frombuffer( cam.getImage() , np.uint8).reshape(cam.getHeight(), cam.getWidth(), 4)
@@ -523,7 +524,7 @@ class identify:
             self.scanImageOld(bild[0])  # ,bild
             return True
         return ""
-
+    '''
     def checkImg(self, img:np.ndarray) -> list:
         "@return Liste mit den Werten [x, y, w, h, area, ratio] des gefundenen Zeichens"
         or_img:np.ndarray = img.copy()      # Originalbild sichern
@@ -568,7 +569,7 @@ class identify:
                     print("Nichts2")
         timeNew = com.timeLeft
         return []
-        
+        '''
     def countColour(self, img) -> list:
         '''
         Counts pixels of specific power
@@ -1282,8 +1283,10 @@ cam_img_c = np.frombuffer( img_c , np.uint8).reshape(cam_c.getHeight(), cam_c.ge
 cam_img_r = np.frombuffer( img_r , np.uint8).reshape(cam_r.getHeight(), cam_r.getWidth(), 4)
 cam = identify()
 com = comunication()
-letztesX = bewegen.kästchen_x_Richtung()
-letztesY = bewegen.kästchen_z_Richtung()
+
+
+timeNew = com.timeLeft
+counter:int = 0
 
 timeNew = com.timeLeft
 counter:int = 0
@@ -1316,30 +1319,10 @@ while robot.step(timeStep) != -1:
             teil_a.anzahl += 1
             print("anzahl ueberschritten")
     
-    if (int(bewegen.kästchen_x_Richtung()) != int(letztesX) or int(bewegen.kästchen_z_Richtung()) != int((letztesY))):
-        # print ("neue Zeit")
-        timeNew = com.timeLeft
-
-    if(int(bewegen.kästchen_x_Richtung()) != int(letztesX) or int(bewegen.kästchen_z_Richtung()) != int(letztesY)):
-        if teil_a != None:
-            teil_a.besuche += 1
-            #print("Feld: " + str(teil_a.besuche))
-
-    if teil_a != None:
-        if teil_a.besuche > 6 and erkennen.ecke()[0] == 2 and erkennen.ecke()[1] == 2:
-            bewegen.neunzigGradDrehung_rechts_norm()
-            #bewegen.neunzigGradDrehung_rechts_norm()
-            bewegen.stoppen()
-            teil_a.besuche = 3
-        elif teil_a.besuche > 7 and erkennen.ecke()[0] == 2 and erkennen.ecke()[1] == 2:
-            bewegen.neunzigGradDrehung_links_norm()
-            bewegen.stoppen()
-            i:int = 0
-            #while(usVorneLinks_7 > 0.08 and i < 20):
-             #   bewegen.fahre_vorwaerts()
-              #  bewegen.delay(100)
-               # i += 1
-            teil_a.besuche = 3
+    
+    
+    #com.receive()
+    #com.sendGameInfo()
 
     letztesX = bewegen.kästchen_x_Richtung()
     letztesY = bewegen.kästchen_z_Richtung()
