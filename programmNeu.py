@@ -1264,7 +1264,7 @@ class navigation:
                 hilfsteil = teil((xj - (i + 1)), zj)
                 if hilfsteil not in self.geseheneTiles:
                     ungeseheneTeileVorne += 1
-            print("nach oben, ungeseheneTeile rechts: " + str(ungeseheneTeileRechts) + " links: " + str(ungeseheneTeileLinks) + " vorne: " + str(ungeseheneTeileVorne))
+            print("nach links, ungeseheneTeile rechts: " + str(ungeseheneTeileRechts) + " links: " + str(ungeseheneTeileLinks) + " vorne: " + str(ungeseheneTeileVorne))
             
         elif richtung == -20:    # nach rechts gefahren, also rechts ist unten aus Karte
             for i in range(d):
@@ -1280,6 +1280,8 @@ class navigation:
                 hilfsteil = teil((xj + (i +1)), zj)
                 if hilfsteil not in self.geseheneTiles:
                     ungeseheneTeileVorne += 1
+            print("nach rechts, ungeseheneTeile rechts: " + str(ungeseheneTeileRechts) + " links: " + str(ungeseheneTeileLinks) + " vorne: " + str(ungeseheneTeileVorne))
+            
     
         if ungeseheneTeileLinks > ungeseheneTeileRechts and ungeseheneTeileLinks > ungeseheneTeileVorne:
             print("groeßte Richtung links")
