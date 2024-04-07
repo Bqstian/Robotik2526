@@ -668,7 +668,7 @@ class map:
             print("In Listes")
             return None
         self.tiles.append(tile)
-        if ((richtung == 10 or richtung == -10) and self.letztesX == nav.anfangsX) or ((richtung == 20 or richtung == -20) and self.letztesZ == nav.anfangsZ):
+        if ((richtung == 10 or richtung == -10) and self.letztesX == nav.anfangsX) or ((richtung == 20 or richtung == -20) and self.letztesY == nav.anfangsZ):
             nav.anzahlFelderVonHier(0, richtung)
         else:
             nav.anzahlFelderVonHier(1, richtung)
@@ -1203,9 +1203,9 @@ class navigation:
         self.groeßeRaumAktuell = []
         letzterRaum = connectiontile
 
-    def richtungMeisteUnbekannteFelder(self, xj:int, zj:int, tilesMap:list)    -> int:
+    def richtungMeisteUnbekannteFelder(self, xj:int, zj:int)    -> int:
         
-        c = length_hint(tilesMap)
+        # c = length_hint(tilesMap)
         ungeseheneTeileRechts = 0
         ungeseheneTeileLinks = 0
         ungeseheneTeileVorne = 0
@@ -1230,6 +1230,7 @@ class navigation:
                     hilfsteil = teil(xj, (zj + (i + 1)))
                     if hilfsteil not in self.geseheneTiles:
                         ungeseheneTeileVorne += 1
+            print("nach oben, ungeseheneTeile rechts: " + str(ungeseheneTeileRechts) + " links: " + str(ungeseheneTeileLinks) + " vorne: " + str(ungeseheneTeileVorne))
                         
             
         elif richtung == -10:    # nach unten gefahren
@@ -1238,43 +1239,47 @@ class navigation:
                 if hilfsteil not in self.geseheneTiles:
                     ungeseheneTeileRechts += 1
                     
-                for i in range(e):
-                    hilfsteil = teil((xj + ( i + 1)), zj)
-                    if hilfsteil not in self.geseheneTiles:
-                        ungeseheneTeileLinks += 1
-                for i in range(f):
-                    hilfsteil = teil(xj, (zj - (i + 1)))
-                    if hilfsteil not in self.geseheneTiles:
-                        ungeseheneTeileVorne += 1
+            for i in range(e):
+                hilfsteil = teil((xj + ( i + 1)), zj)
+                if hilfsteil not in self.geseheneTiles:
+                    ungeseheneTeileLinks += 1
+            for i in range(f):
+                hilfsteil = teil(xj, (zj - (i + 1)))
+                if hilfsteil not in self.geseheneTiles:
+                    ungeseheneTeileVorne += 1
+            print("nach unten, ungeseheneTeile rechts: " + str(ungeseheneTeileRechts) + " links: " + str(ungeseheneTeileLinks) + " vorne: " + str(ungeseheneTeileVorne))
+            
         elif richtung == 20:    # nach links gefahren, also rechts ist oben aus Karte
-                for i in range(d):
-                    hilfsteil = teil(xj, (zj + (i + 1)))
-                    if hilfsteil not in self.geseheneTiles:
-                        ungeseheneTeileRechts += 1
+            for i in range(d):
+                hilfsteil = teil(xj, (zj + (i + 1)))
+                if hilfsteil not in self.geseheneTiles:
+                    ungeseheneTeileRechts += 1
                         
-                for i in range(e):
-                    hilfsteil = teil(xj, (zj - (i + 1)))
-                    if hilfsteil not in self.geseheneTiles:
-                        ungeseheneTeileLinks += 1
+            for i in range(e):
+                hilfsteil = teil(xj, (zj - (i + 1)))
+                if hilfsteil not in self.geseheneTiles:
+                    ungeseheneTeileLinks += 1
                         
-                for i in range(f):
-                    hilfsteil = teil((xj - (i + 1)), zj)
-                    if hilfsteil not in self.geseheneTiles:
-                        ungeseheneTeileVorne += 1
+            for i in range(f):
+                hilfsteil = teil((xj - (i + 1)), zj)
+                if hilfsteil not in self.geseheneTiles:
+                    ungeseheneTeileVorne += 1
+            print("nach oben, ungeseheneTeile rechts: " + str(ungeseheneTeileRechts) + " links: " + str(ungeseheneTeileLinks) + " vorne: " + str(ungeseheneTeileVorne))
+            
         elif richtung == -20:    # nach rechts gefahren, also rechts ist unten aus Karte
-                for i in range(d):
-                    hilfsteil = teil(xj, (zj - (i + 1)))
-                    if hilfsteil not in self.geseheneTiles:
-                        ungeseheneTeileRechts += 1
+            for i in range(d):
+                hilfsteil = teil(xj, (zj - (i + 1)))
+                if hilfsteil not in self.geseheneTiles:
+                    ungeseheneTeileRechts += 1
                         
-                for i in range(e):
-                    hilfsteil = teil(xj, (zj + (i + 1)))
-                    if hilfsteil not in self.geseheneTiles:
-                        ungeseheneTeileLinks += 1
-                for i in range(f):
-                    hilfsteil = teil((xj + (i +1)), zj)
-                    if hilfsteil not in self.geseheneTiles:
-                        ungeseheneTeileVorne += 1
+            for i in range(e):
+                hilfsteil = teil(xj, (zj + (i + 1)))
+                if hilfsteil not in self.geseheneTiles:
+                    ungeseheneTeileLinks += 1
+            for i in range(f):
+                hilfsteil = teil((xj + (i +1)), zj)
+                if hilfsteil not in self.geseheneTiles:
+                    ungeseheneTeileVorne += 1
     
         if ungeseheneTeileLinks > ungeseheneTeileRechts and ungeseheneTeileLinks > ungeseheneTeileVorne:
             print("groeßte Richtung links")
@@ -1343,10 +1348,11 @@ while robot.step(timeStep) != -1:
     aktuellesZ = bewegen.kästchen_z_Richtung()
     print("ecke vorne: " + str(erkennen.ecke()[2]))
 
-    bewegen.fahr_max(aktuellesX, aktuellesZ, karte.tiles)
-    """
+    # bewegen.fahr_max(aktuellesX, aktuellesZ, karte.tiles)
+    
     karte.ueberpruefeFeld(aktuellesX, aktuellesZ)   
-
+    nav.richtungMeisteUnbekannteFelder(aktuellesX, aktuellesZ)
+"""
 
     print(erkennen.floor(r, g, b))
     #if zonen.lochVorUns:
