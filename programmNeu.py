@@ -138,7 +138,6 @@ class erkennen():
     def ecke() -> 'list[int]':
         vorne, hinten, rechts, links = (0,) *4
         #Ausgabe von Werten rechts
-        
         if ((round(rangeImage[1280] ,3)) <= 0.098):
             rechts = 2
         elif ((round(rangeImage[1280] ,3)) >= 0.0981  and  (round(rangeImage[1280] ,3)) <= 0.153):
@@ -178,7 +177,6 @@ class erkennen():
         else: 
             hinten = 5 
         return [rechts, links, vorne, hinten] 
-
 class teil: 
     x:int = 0
     z:int = 0
@@ -356,19 +354,21 @@ class bewegen():
     
     def fahr_max(xK:int, zK:int, feldrinMap:list): 
         print(" bin in fahre max")
-        while robot.step(timeStep) != -1: #and erkennen.groeßte_richtung() == 1:
+        """
+        print(str(erkennen.ecke()[2]))
+        while (robot.step(timeStep) != -1) and (umfahren.loch() == False) and (erkennen.ecke()[2] == 9): 
             print("in der while schleife, Wand vorne: " + str(erkennen.ecke()[2]))
-            if abfrage.allgemein():
-                break 
             bewegen.felderInXRichtung()
-            
+        print("Loch? " + str(umfahren.loch()))
+        print("While-Schleife abgebrochen, Wand vorne: " + str(erkennen.ecke()[2]))
+"""
         # groeßterAbstand = erkennen.groeßte_richtung() 
         if  navigation.richtungMeisteUnbekannteFelder(nav, xK, zK, feldrinMap) == 2: 
             bewegen.neunzigGradDrehung_links()
-            bewegen.correctrechts()
+            #bewegen.correctrechts()
         elif navigation.richtungMeisteUnbekannteFelder(nav, xK, zK, feldrinMap) == 1: 
             bewegen.neunzigGradDrehung_rechts()
-            bewegen.correctlinks()
+            #bewegen.correctlinks()
         else:
             print("Vorne groeßte Richtung vorne")
     
@@ -561,6 +561,8 @@ class umfahren:
             print("Loch")
             bewegen.stoppen() 
             return True 
+        else:
+            return False
 
 class abfrage: 
     def allgemein() -> bool:
@@ -1339,6 +1341,7 @@ while robot.step(timeStep) != -1:
     #print("Distance:" + str(usVorne.getValue()))
     aktuellesX = bewegen.kästchen_x_Richtung()
     aktuellesZ = bewegen.kästchen_z_Richtung()
+    print("ecke vorne: " + str(erkennen.ecke()[2]))
 
     bewegen.fahr_max(aktuellesX, aktuellesZ, karte.tiles)
     """
