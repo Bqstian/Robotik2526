@@ -64,6 +64,8 @@ hinten = str("")
 
 counter:int = 0
 
+maxAbstandLidar = lidar.getMaxRange()
+
 #Definiere die Rotationssensoren
 rotationsSensorLinks = wheel1.getPositionSensor()    # Encoder initialization
 rotationsSensorRechts = wheel2.getPositionSensor()
@@ -635,6 +637,8 @@ class map:
         print("Checking Position: " + str(x) + " - " + str(y))
         # startDrehung = rotationsSensorRechts.getValue()
         if(x == self.letztesX and y == self.letztesY):
+            #richtung:int = self.richtung(bewegen.kästchen_x_Richtung(),  bewegen.kästchen_z_Richtung())
+            #nav.anzahlFelderVonHier(1, richtung)
             return
 
         if(teil(x, y) in self.tiles):
@@ -910,7 +914,11 @@ class navigation:
         if case == 0:
             if erkennen.ecke()[0] != 9 and erkennen.ecke()[1] == 9:
                 print("Rechts Wand, links nicht")
-                self.groeßeRaumAktuell = self.groeßeRaumAktuell + int((round(rangeImage[1024], 3) / lidarFeldlaenge))
+                if rangeImage[1024] != float('inf'):
+                    self.groeßeRaumAktuell = self.groeßeRaumAktuell + int((round(rangeImage[1024], 3) / lidarFeldlaenge))
+                else: 
+                    print("Unendlich viel Abstand zur naechsten Wand")
+                    self.groeßeRaumAktuell = self.groeßeRaumAktuell + int(round(maxAbstandLidar), 3 / lidarFeldlaenge)
                 print("neu dazu gekommene Felder: " + str(int((round(rangeImage[1024], 3) / lidarFeldlaenge))))
                 if richtung == 10 or richtung == -10: 
                     c = int((round(rangeImage[1024], 3) / lidarFeldlaenge))
@@ -1215,6 +1223,16 @@ class navigation:
         d = int(round(rangeImage[1280], 3) / lidarFeldlaenge)
         e = int(round(rangeImage[1024], 3) / lidarFeldlaenge)
         f = int(round(rangeImage[1152], 3) / lidarFeldlaenge)
+
+        if rangeImage[1024] != float('inf'):
+            #e = int(round(lidar.getMaxRange(), 3) / lidarFeldlaenge)
+            e = 7
+        if rangeImage[1280] != float('inf'):
+            #d = int(round(lidar.getMaxRange(), 3) / lidarFeldlaenge)
+            d = 7
+        if rangeImage[1152] != float('inf'):
+            #f = int(round(lidar.getMaxRange(), 3) / lidarFeldlaenge)
+            f = 7
         if richtung == 10:  # nach oben gefahren
             for i in range(d):
                 hilfsteil = teil((xj+ i + 1), zj)
