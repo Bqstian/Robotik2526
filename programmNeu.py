@@ -80,11 +80,12 @@ wheel2.setPosition(float("inf"))
 
 
 class erkennen():
-    rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
+    # rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
 
     # print(str(len(rangeImage)) + " ", end='')
     
     def groeßte_richtung() -> int: 
+        rangeImage = lidar.getRangeImage();
         print("LIDAR: links:" + str(round(rangeImage[1024],3)) + " vornelinks:" + str(round(rangeImage[1088] , 3)) + " vorne:" + str(round(rangeImage[1152],3)) + " vornerechts:" + str(round(rangeImage[1216] ,3)) + " rechts:" + str(round(rangeImage[1280],3)) + "hintenrechts:" + str(round(rangeImage[1344],3)) + " hinten: " + str(round(rangeImage[1408],3)) + "hintenlinks" + str(round(rangeImage[1472],3)))
         print("Lidar: lv" + str(round(rangeImage[1184] ,3)) + " rv " + str(round(rangeImage[1120] ,3)))
         groeßterabstand = 0
@@ -1453,11 +1454,15 @@ while robot.step(timeStep) != -1:
     nav.richtungMeisteUnbekannteFelder(aktuellesX, aktuellesZ)
 
     print(str(erkennen.ecke()[2]))
+    rangeImage = lidar.getRangeImage(); 
     while (robot.step(timeStep) != -1) and (umfahren.loch() == False) and (erkennen.ecke()[2] == 9): 
         print("in der while schleife, Wand vorne: " + str(erkennen.ecke()[2]))
+        rangeImage = lidar.getRangeImage(); 
+        print("LidarVorne: " + str(round(rangeImage[1152], 3)))
         bewegen.felderInXRichtung()
     print("Loch? " + str(umfahren.loch()))
     print("While-Schleife abgebrochen, Wand vorne: " + str(erkennen.ecke()[2]))
+    
 
 """
 
