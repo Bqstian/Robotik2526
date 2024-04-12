@@ -1289,18 +1289,19 @@ class navigation:
 
         richtung = map.richtung(karte, xj, zj)
 
-        if rangeImage[1280] != float('inf'):
+        if rangeImage[1280] == float('inf'):
             #d = int(round(lidar.getMaxRange(), 3) / lidarFeldlaenge)
             d = 7
         else:
             d = int(round(rangeImage[1280], 3) / lidarFeldlaenge)
 
-        if rangeImage[1024] != float('inf'):
+        if rangeImage[1024] == float('inf'):
             #e = int(round(lidar.getMaxRange(), 3) / lidarFeldlaenge)
             e = 7
         else:
             e = int(round(rangeImage[1024], 3) / lidarFeldlaenge)
-        if rangeImage[1152] != float('inf'):
+        print(str(float(rangeImage[1152])))
+        if str(float(rangeImage[1152])) == str(float('inf')) and str(float(rangeImage[1153] ))== str(float('inf')):
             #f = int(round(lidar.getMaxRange(), 3) / lidarFeldlaenge)
             f = 7
         else:
@@ -1443,11 +1444,21 @@ while robot.step(timeStep) != -1:
     aktuellesX = bewegen.kästchen_x_Richtung()
     aktuellesZ = bewegen.kästchen_z_Richtung()
     print("ecke vorne: " + str(erkennen.ecke()[2]))
+    # print("int inf: " + int(rangeImage[1152]))
+    print("float inf: "+ str(float(rangeImage[1152])))
 
     # bewegen.fahr_max(aktuellesX, aktuellesZ, karte.tiles)
     
     karte.ueberpruefeFeld(aktuellesX, aktuellesZ)   
     nav.richtungMeisteUnbekannteFelder(aktuellesX, aktuellesZ)
+
+    print(str(erkennen.ecke()[2]))
+    while (robot.step(timeStep) != -1) and (umfahren.loch() == False) and (erkennen.ecke()[2] == 9): 
+        print("in der while schleife, Wand vorne: " + str(erkennen.ecke()[2]))
+        bewegen.felderInXRichtung()
+    print("Loch? " + str(umfahren.loch()))
+    print("While-Schleife abgebrochen, Wand vorne: " + str(erkennen.ecke()[2]))
+
 """
 
     print(erkennen.floor(r, g, b))
