@@ -405,7 +405,7 @@ class identify:
     def crop_center(img:np.ndarray) -> np.ndarray:
         return identify().crop_pos(img, 32, 20)
     
-    def crop_right(img:np.ndarray, cropx:int, cropy:int):
+    def crop_right(img:np.ndarray, cropx:int, cropy:int): 
         y,x = img.shape[0], img.shape[1]
         startx = (x-x//4)-(cropx//2)
         starty = y//2-(cropy//2)    
@@ -451,7 +451,7 @@ class identify:
             return "s"
         return ""
     
-    def abstand(self, img_c):
+    def abstand_c(self, img_c): 
         place, dirpx, direction = 0, 0, "r"      #place == px von mitte zum Rand des Bildes (y=20 == Mitte)
         while robot.step(timeStep) == 0 and place<32 and self.scanWhite(self.crop_pos(img_c, 32+place, 20)) and self.scanWhite(self.crop_pos(img_c, 32-place, 20)):
             place += 1                      # dirpx == px with only one side with white (difference); direction = side
@@ -464,7 +464,33 @@ class identify:
             direction = ""
         return [place, dirpx, direction]
     
-    def getImgType(self, img_c, abst) -> bool:  # True == H/S/U bzw. Rechteck   
+    def abstand_l(self, img_l): 
+        place, dirpx, direction = 0, 0, "r"      #place == px von mitte zum Rand des Bildes (y=20 == Mitte)
+        while robot.step(timeStep) == 0 and place<32 and self.scanWhite(self.crop_pos(img_l, 32+place, 20)) and self.scanWhite(self.crop_pos(img_l, 32-place, 20)):
+            place += 1                      # dirpx == px with only one side with white (difference); direction = side
+        while robot.step(timeStep) == 0 and place<32 and (self.scanWhite(self.crop_pos(img_l, 32+place+dirpx, 20)) or self.scanWhite(self.crop_pos(img_l, 32-place-dirpx, 20))):
+            dirpx += 1
+        if dirpx != 0:
+            if self.scanWhite(self.crop_pos(img_l, 32-place, 20)):
+                direction = "l"
+        else:
+            direction = ""
+        return [place, dirpx, direction]
+    
+    def abstand_r(self, img_r): 
+        place, dirpx, direction = 0, 0, "r"      #place == px von mitte zum Rand des Bildes (y=20 == Mitte)
+        while robot.step(timeStep) == 0 and place<32 and self.scanWhite(self.crop_pos(img_r, 32+place, 20)) and self.scanWhite(self.crop_pos(img_r, 32-place, 20)):
+            place += 1                      # dirpx == px with only one side with white (difference); direction = side
+        while robot.step(timeStep) == 0 and place<32 and (self.scanWhite(self.crop_pos(img_r, 32+place+dirpx, 20)) or self.scanWhite(self.crop_pos(img_r, 32-place-dirpx, 20))):
+            dirpx += 1
+        if dirpx != 0:
+            if self.scanWhite(self.crop_pos(img_r, 32-place, 20)):
+                direction = "l"
+        else:
+            direction = ""
+        return [place, dirpx, direction]
+    
+    def getImgType_c(self, img_c, abst) -> bool:  # True == H/S/U bzw. Rechteck ; darf nicht nur camera c sein  
         # besser am Grayscale berechnen
         randl, randr, count, hoehe = 0, 0, 0, 5
         place, dirpx, direction = abst
@@ -486,6 +512,50 @@ class identify:
             return True
         return False
     
+    def getImgType_l(self, img_l, abst) -> bool:  # True == H/S/U bzw. Rechteck ; darf nicht nur camera c sein  
+        # besser am Grayscale berechnen
+        randl, randr, count, hoehe = 0, 0, 0, 5
+        place, dirpx, direction = abst
+        if direction == "l":
+            randl = 32 - place - dirpx
+            randr = 32 + place
+        elif direction == "r":
+            randl = 32 - place
+            randr = 32 + place + dirpx     
+        if self.scanWhite(self.crop_pos(img_l, randl+5, 20+hoehe)):
+            count += 1
+        if self.scanWhite(self.crop_pos(img_l, randl+5, 20-hoehe)):
+            count += 1
+        if self.scanWhite(self.crop_pos(img_l, randr-5, 20+hoehe)):
+            count += 1
+        if self.scanWhite(self.crop_pos(img_l, randr-5, 20-hoehe)):
+            count += 1
+        if count >= 2:
+            return True
+        return False
+    
+    def getImgType_r(self, img_r, abst) -> bool:  # True == H/S/U bzw. Rechteck ; darf nicht nur camera c sein  
+        # besser am Grayscale berechnen
+        randl, randr, count, hoehe = 0, 0, 0, 5
+        place, dirpx, direction = abst
+        if direction == "l":
+            randl = 32 - place - dirpx
+            randr = 32 + place
+        elif direction == "r":
+            randl = 32 - place
+            randr = 32 + place + dirpx     
+        if self.scanWhite(self.crop_pos(img_r, randl+5, 20+hoehe)):
+            count += 1
+        if self.scanWhite(self.crop_pos(img_r, randl+5, 20-hoehe)):
+            count += 1
+        if self.scanWhite(self.crop_pos(img_r, randr-5, 20+hoehe)):
+            count += 1
+        if self.scanWhite(self.crop_pos(img_r, randr-5, 20-hoehe)):
+            count += 1
+        if count >= 2:
+            return True
+        return False
+    
     def check(self) -> str:
         bild:list = []
         img_l:np.ndarray = np.frombuffer(cam_l.getImage(), np.uint8).reshape((cam_l.getHeight(), cam_l.getWidth(), 4))
@@ -501,7 +571,7 @@ class identify:
         # zonen.ecke kleiner halb Feld (2) oder kleiner ein Feld (1,2)
         if erkennen.ecke()[2] == 2:             #usVorneRechts_0.getValue() < 0.2: # or True:
             if debug: print("Überprüfe Vorne")
-            bildC:list[int] = self.checkImg(img_c)
+            bildR:list[int] == self.checkImg(img_c)
         if erkennen.ecke()[1] == 2:             #usHalbVorneLinks_6.getValue() < 0.7:
             if debug: print("Überprüfe Links")
             bildL:list[int] = self.checkImg(img_l)
@@ -524,7 +594,7 @@ class identify:
             self.scanImageOld(bild[0])  # ,bild
             return True
         return ""
-    '''
+    
     def checkImg(self, img:np.ndarray) -> list:
         "@return Liste mit den Werten [x, y, w, h, area, ratio] des gefundenen Zeichens"
         or_img:np.ndarray = img.copy()      # Originalbild sichern
@@ -535,7 +605,7 @@ class identify:
         img, thresh = cv2.threshold(img, 120, 255, cv2.THRESH_BINARY_INV) # Inverse threshold image (0-80 -> white; 80-255 -> black)
         contours, hierarchy = cv2.findContours(thresh, cv2.RETR_TREE, cv2.CHAIN_APPROX_SIMPLE) # Find all shapes within thresholded image
         if debug:                     #120 -255                      #cv2.CHAIN_APPROX_NONE  #SIMPLE
-            print(len(contours))
+            print(len(contours)) #gibt wieder wie oft wir auf ein Bild prüfen  
         if saveImages:
             cam_r.saveImage(imagePath + ".png", 100)
             cv2.drawContours(or_img, contours, -1, (0, 255, 0), 3)  # Erst einzeichnen und dann als Bild speichern (Vergleichsbild zu Image.png)
@@ -548,7 +618,7 @@ class identify:
             
             # Wenn Kamera auf Bild zeigt: contArea > 400 and contArea < 900 and ratio > 0.5 and ratio < 1.5
             #if contArea > 200 and contArea < 900 and ratio > 0.5 and ratio < 1.5 and (x != 0 and y != 0 and x+w != 64 and y+h != 40):
-            if ((contArea > 100 and contArea < 900 and ratio > 0.5 and ratio < 1.5) or ( contArea > 35 and ratio > 0.95 and ratio < 1.05)) and (x != 0 and y != 0 and x+w != 64 and y+h != 40):
+            if ((contArea > 90 and contArea < 900 and ratio > 0.5 and ratio < 1.5) or ( contArea > 35 and ratio > 0.95 and ratio < 1.05)) : #sand (x != 0 and y != 0 and x+w != 64):  # y+h != 40)
                 if debug:
                     print("Bild x;y: " + str(x) + ";" + str(y) + "  w;h: " + str(w) + ";" + str(h))
                     print("Flaeche: " + str(contArea))
@@ -569,7 +639,7 @@ class identify:
                     print("Nichts2")
         timeNew = com.timeLeft
         return []
-        '''
+    
     def countColour(self, img) -> list:
         '''
         Counts pixels of specific power
@@ -599,14 +669,23 @@ class identify:
         return[count_red, count_orange, count_black, count_white]
     
     def getsign(self, colours:list) -> str:
+        '''
         teil_a:(teil | None) = karte.getTeil(int(bewegen.kästchen_x_Richtung()), int(bewegen.kästchen_z_Richtung()))
         if (teil_a == None): 
             print("Koordinate unbekannt!!!")
         else:
             if teil_a.victims != "":     
                 return ""
-        img_c = self.getImage(cam_c)
-        abst = self.abstand(img_c) 
+        '''
+        if cam_c: 
+            img_c = self.getImage(cam_c)
+            abst = self.abstand_c(img_c) 
+        if cam_l: 
+            img_l = self.getImage(cam_l)
+            abst = self.abstand_l(img_l)
+        if cam_r:
+            img_r = self.getImage(cam_r)
+            abst = self.abstand_r(img_r)
 
         if debug: print(abst)
         
@@ -632,51 +711,89 @@ class identify:
             ## TODO TODO TODO
             ##      Hier noch die anderen Kameras auf Farbe testen
             ## TODO TODO TODO
-
-        if self.getImgType(img_c, abst):
-            print("U")
-            if debug: print("H, S, U")
-            text:str = "U" #self.getsign(img_c) #self.text(img_c)
-            
-            #com.sendPos("S")
-            
-            if text.__contains__("U"):
-                com.sendPos("U")
-            elif text.__contains__("H"):
-                com.sendPos("H")
-            elif text.__contains__("S"):
-                com.sendPos("S")
-            else:
-                print("Wrong Text: " + str(text))
-        else:       # Wenn nicht Rechteck an Farbe erkennen
-            if debug: print("F, P, C, O")
-            if saveImages: cam_c.saveImage(imagePath + "_red.png", 1)
         
+        # Wenn nicht Rechteck an Farbe erkennen
+        if debug: print("F, P, C, O")
+        if saveImages: cam_c.saveImage(imagePath + "_red.png", 1)
+    
+        
+        if (int(count_orange) > 5):
+            com.sendPos("O")
+        elif (int(count_red) > 5):
+            com.sendPos("F")
+        elif (int(count_white) >= 6 * int(count_black) and int(count_black) > 5):
+            com.sendPos("U")
+        elif (int(count_black) >= int(count_white)) and count_white > 10 and count_black > 20:
+            com.sendPos("C")
+            '''
+        elif (int(count_white) >= 1.4 * int(count_black)) and ((count_white > 30 and count_black > 5 and count_black < 30)):
+            com.sendPos("P")    #Eigentlich P
+            print("Eigentlich P?")
+        elif count_black == 0 and count_white > 60:
+            bewegen.fahre_vorwaerts()
+            bewegen.delay(30)
+            if self.countColour(self.getImage(cam_c))[3] != 0:
+                com.sendPos("P")
+                '''
+        elif (int(count_black) < 100) and (int(count_white < 350)) :
+            com.sendPos("P") 
+        elif (int(count_orange == 0)) and (int(count_red == 0)) and (int(count_black < 100)) and (int(count_white < 400)) : 
+            com.sendPos("P")
+        else: 
+            print("Nicht erkennbar")
+
+        if count_white > 0 and count_black > 0:
+            print("Verhältnis: " + str(int(count_white) / int(count_black) ))
+        
+        if cam_c:
+            if self.getImgType_c(img_c, abst):
+                print("U")
+                if debug: print("H, S, U")
+                text:str = "U" #self.getsign(img_c) #self.text(img_c)
             
-            if (int(count_orange) > 5):
-                com.sendPos("O")
-            elif (int(count_red) > 5):
-                com.sendPos("F")
-            elif (int(count_white) >= 6 * int(count_black) and int(count_black) > 5):
-                com.sendPos("U")
-            elif (int(count_black) >= int(count_white)) and count_white > 10 and count_black > 20:
-                com.sendPos("C")
-            elif (int(count_white) >= 1.4 * int(count_black)) and ((count_white > 30 and count_black > 5 and count_black < 30)):
-                com.sendPos("P")    #Eigentlich P
-                print("Eigentlich P?")
-            elif count_black == 0 and count_white > 60:
-                bewegen.fahre_vorwaerts()
-                bewegen.delay(30)
-                if self.countColour(self.getImage(cam_c))[3] != 0:
-                    com.sendPos("P")
-            else: 
-                print("Nicht erkennbar")
-
-            if count_white > 0 and count_black > 0:
-                print("Verhältnis: " + str(int(count_white) / int(count_black) ))
-
-
-
+                #com.sendPos("S")
+            
+                if text.__contains__("U"):
+                    com.sendPos("U")
+                elif text.__contains__("H"):
+                    com.sendPos("H")
+                elif text.__contains__("S"):
+                    com.sendPos("S")
+                else:
+                    print("Wrong Text: " + str(text))
+        if cam_l:
+            if self.getImgType_l(img_l, abst):
+                print("U")
+                if debug: print("H, S, U")
+                text:str = "U" #self.getsign(img_c) #self.text(img_c)
+            
+                #com.sendPos("S")
+            
+                if text.__contains__("U"):
+                    com.sendPos("U")
+                elif text.__contains__("H"):
+                    com.sendPos("H")
+                elif text.__contains__("S"):
+                    com.sendPos("S")
+                else:
+                    print("Wrong Text: " + str(text))
+        if cam_r:
+            if self.getImgType_r(img_r, abst):
+                print("U")
+                if debug: print("H, S, U")
+                text:str = "U" #self.getsign(img_c) #self.text(img_c)
+            
+                #com.sendPos("S")
+            
+                if text.__contains__("U"):
+                    com.sendPos("U")
+                elif text.__contains__("H"):
+                    com.sendPos("H")
+                elif text.__contains__("S"):
+                    com.sendPos("S")
+                else:
+                    print("Wrong Text: " + str(text))
+            
         try:
             img_c:np.ndarray = np.frombuffer(cam_c.getImage(), np.uint8).reshape((cam_c.getHeight(), cam_c.getWidth(), 4))
             data:list = self.checkImg(img_c)
@@ -720,13 +837,13 @@ class identify:
             if(not self.scanSide(img_c, "c")):         # Wenn nicht 1px weiß in der Mitte
                 #das Bewegen raus und schauen,dass das mithilfe der Lidarwerten vergleichen
                 if self.scanWhite(self.crop_pos(img_c, 6, 20)):      # Weiß links mitte
-                    bewegen.drehe_links()
+                    #bewegen.drehe_links()
                     j = 0
                     while robot.step(timeStep) == 0 and not self.scanSide(img_c, "c") and j < 41:
                         img_c = self.getImage(cam_c)
                         j += 1
                 elif self.scanWhite(self.crop_pos(img_c, 60, 20)):    # Weiß rechts mitte
-                    bewegen.drehe_rechts()
+                    #bewegen.drehe_rechts()
                     j = 0
                     while robot.step(timeStep) == 0 and not self.scanSide(img_c, "c") and j < 41:
                         img_c = self.getImage(cam_c)
@@ -750,13 +867,13 @@ class identify:
             if(not self.scanSide(img_r, "r")):         # Wenn nicht 1px weiß in der Mitte
                 # das Bewegen raus und schauen, dass das mithilfe der Lidarwerte vergleicht
                 if self.scanWhite(self.crop_pos(img_r, 6, 20)):      # Weiß links mitte
-                    bewegen.drehe_links()
+                    #bewegen.drehe_links()
                     j = 0
                     while robot.step(timeStep) == 0 and not self.scanSide(img_r, "r") and j < 41:
                         img_c = self.getImage(cam_r)
                         j += 1
                 elif self.scanWhite(self.crop_pos(img_r, 60, 20)):    # Weiß rechts mitte
-                    bewegen.drehe_rechts()
+                    #bewegen.drehe_rechts()
                     j = 0
                     while robot.step(timeStep) == 0 and not self.scanSide(img_r, "r") and j < 41:
                         img_r = self.getImage(cam_r)
@@ -780,13 +897,13 @@ class identify:
             if(not self.scanSide(img_l, "l")):         # Wenn nicht 1px weiß in der Mitte
                 # das Bewegen raus und schauen, dass das mithilfe der Lidarwerte vergleicht
                 if self.scanWhite(self.crop_pos(img_l, 6, 20)):      # Weiß links mitte
-                    bewegen.drehe_links()
+                    #bewegen.drehe_links()
                     j = 0
                     while robot.step(timeStep) == 0 and not self.scanSide(img_l, "l") and j < 41:
                         img_c = self.getImage(cam_l)
                         j += 1
                 elif self.scanWhite(self.crop_pos(img_l, 60, 20)):    # Weiß rechts mitte
-                    bewegen.drehe_rechts()
+                    #bewegen.drehe_rechts()
                     j = 0
                     while robot.step(timeStep) == 0 and not self.scanSide(img_l, "l") and j < 41:
                         img_l = self.getImage(cam_l)
