@@ -98,22 +98,50 @@ class erkennen():
             #if max == "links" and richtung == 4:
     
     
-    def kleinste_richtung():
-        global start
-        print("keine kleinste_abfrage")
-        print("kleinste_abfrage")
-        if (((round(rangeImage[1088],3)) < 0.1) and ((round(rangeImage[1472],3)) < 0.1)):
-            if (((round(rangeImage[1088],3))+ round(rangeImage[1472],3 ))/2 < ((round(rangeImage[1216],3))+ round(rangeImage[1344],3))/2) :
-                print("links kleinste Richtung")
-                bewegen.korrigiere("links")
-                start = 2
-                
+    def ecke() -> 'list[int]':
+        rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
+        vorne, hinten, rechts, links = (0,) *4
+        #Ausgabe von Werten rechts
+        if ((round(rangeImage[1280] ,3)) <= 0.098):
+            rechts = 2
+        elif ((round(rangeImage[1280] ,3)) >= 0.0981  and  (round(rangeImage[1280] ,3)) <= 0.153):
+            rechts = 1 
+        elif ((round(rangeImage[1280] ,3)) >= 0.154):
+            rechts = 9 
+        else: 
+            rechts = 5 
+        
+        #Ausgabe von Werten links
+        if ((round(rangeImage[1024] ,3)) <= 0.098):
+            links = 2
+        elif ((round(rangeImage[1024] ,3)) >= 0.0981 and  (round(rangeImage[1024] ,3)) <= 0.153):
+            links = 1 
+        elif ((round(rangeImage[1024] ,3)) >=  0.154):
+            links = 9 
+        else: 
+            links = 5 
+        
+        #Ausgabe von Werten vorne 
+        if ((round(rangeImage[1152] ,3)) <= 0.098):
+            vorne = 2
+        elif ((round(rangeImage[1152] ,3)) >= 0.0981 and  (round(rangeImage[1152] ,3)) <= 0.153):
+            vorne = 1 
+        elif ((round(rangeImage[1152] ,3)) >= 0.154):
+            vorne = 9 
+        else: 
+            vorne = 5
+        
 
-        elif (((round(rangeImage[1216],3)) < 0.1) and ((round(rangeImage[1344],3)) < 0.1)):
-            print("Rechts kleinste Richtung")
-            print("rechts k richtung")
-            bewegen.korrigiere("rechts")
-            start = 2
+        #Ausgabe von Werten hinten
+        if ((round(rangeImage[1408] ,3)) <= 0.098):
+            hinten = 2
+        elif ((round(rangeImage[1408] ,3)) >= 0.0981 and  (round(rangeImage[1408] ,3)) <= 0.153):
+            hinten = 1 
+        elif ((round(rangeImage[1408] ,3)) >=  0.154):
+            hinten = 9 
+        else: 
+            hinten = 5 
+        return [rechts, links, vorne, hinten] 
 
     
     def aussen_groesste_Richtung() -> int:
@@ -326,7 +354,7 @@ class bewegen():
         print(" bin in fahre max")
         print(usVorne.getValue())
         abfrage.allgemein()
-        while robot.step(timeStep) != -1 and  erkennen.groeßte_richtung() == 1:
+        while robot.step(timeStep) != -1 and  erkennen.groeßte_richtung() == 1 and erkennen.ecke()[2] == 9 or erkennen.ecke()[2] == 5:
             bewegen.fahre_vorwaerts()
             abfrage.allgemein()
             break 
@@ -372,7 +400,8 @@ class bewegen():
 
 class umfahren: 
     def loch(): 
-        if usVorne.getValue() > 0.5348 and usVorne.getValue() < 0.8: #  
+        image = colorSensor.getImage()
+        if usVorne.getValue() > 0.5348 and usVorne.getValue() < 0.8 :
             print("Loch")
             while usVorne.getValue() > 0.5315 and erkennen.floorloch() != 1 and robot.step(timeStep) != -1:
                 bewegen.fahre_vorwaerts()
@@ -422,8 +451,8 @@ class abfrage:
     def allgemein()-> bool:
         if umfahren.loch() == True: 
             print("Loch wurde umfahren")
-        if umfahren.halbwand() == True:
-            print("Halbwand wurde umfahren")
+        #if umfahren.halbwand() == True:
+            #print("Halbwand wurde umfahren")
         bewegen.wand()
             # kamera überprüfen
             # evtl. auf korrigieren überprüfen 
