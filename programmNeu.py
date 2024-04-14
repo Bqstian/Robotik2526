@@ -386,10 +386,7 @@ class identify:
 
     def Bild(): 
         cam.check()
-
         
-                
-
     def getImage(self, cam) -> np.ndarray:
         return np.frombuffer( cam.getImage() , np.uint8).reshape(cam.getHeight(), cam.getWidth(), 4)
     
@@ -721,20 +718,14 @@ class identify:
             com.sendPos("O")
         elif (int(count_red) > 5):
             com.sendPos("F")
-        elif (int(count_white) >= 6 * int(count_black) and int(count_black) > 5):
-            com.sendPos("U")
+        elif (800 < int(count_white) < 980) and (300 < int(count_black) < 450):
+            com.sendPos("H")
+        elif ( 900 < int(count_white) < 1000) and (450 < int(count_black) < 550):
+            com.sendPos("U") 
+        elif (900 < int(count_white)) and (370 < int(count_black) < 480):
+            com.sendPos("S")
         elif (int(count_black) >= int(count_white)) and count_white > 10 and count_black > 20:
             com.sendPos("C")
-            '''
-        elif (int(count_white) >= 1.4 * int(count_black)) and ((count_white > 30 and count_black > 5 and count_black < 30)):
-            com.sendPos("P")    #Eigentlich P
-            print("Eigentlich P?")
-        elif count_black == 0 and count_white > 60:
-            bewegen.fahre_vorwaerts()
-            bewegen.delay(30)
-            if self.countColour(self.getImage(cam_c))[3] != 0:
-                com.sendPos("P")
-                '''
         elif (int(count_black) < 100) and (int(count_white < 350)) :
             com.sendPos("P") 
         elif (int(count_orange == 0)) and (int(count_red == 0)) and (int(count_black < 100)) and (int(count_white < 400)) : 
@@ -745,55 +736,6 @@ class identify:
         if count_white > 0 and count_black > 0:
             print("Verhältnis: " + str(int(count_white) / int(count_black) ))
         
-        if cam_c:
-            if self.getImgType_c(img_c, abst):
-                print("U")
-                if debug: print("H, S, U")
-                text:str = "U" #self.getsign(img_c) #self.text(img_c)
-            
-                #com.sendPos("S")
-            
-                if text.__contains__("U"):
-                    com.sendPos("U")
-                elif text.__contains__("H"):
-                    com.sendPos("H")
-                elif text.__contains__("S"):
-                    com.sendPos("S")
-                else:
-                    print("Wrong Text: " + str(text))
-        if cam_l:
-            if self.getImgType_l(img_l, abst):
-                print("U")
-                if debug: print("H, S, U")
-                text:str = "U" #self.getsign(img_c) #self.text(img_c)
-            
-                #com.sendPos("S")
-            
-                if text.__contains__("U"):
-                    com.sendPos("U")
-                elif text.__contains__("H"):
-                    com.sendPos("H")
-                elif text.__contains__("S"):
-                    com.sendPos("S")
-                else:
-                    print("Wrong Text: " + str(text))
-        if cam_r:
-            if self.getImgType_r(img_r, abst):
-                print("U")
-                if debug: print("H, S, U")
-                text:str = "U" #self.getsign(img_c) #self.text(img_c)
-            
-                #com.sendPos("S")
-            
-                if text.__contains__("U"):
-                    com.sendPos("U")
-                elif text.__contains__("H"):
-                    com.sendPos("H")
-                elif text.__contains__("S"):
-                    com.sendPos("S")
-                else:
-                    print("Wrong Text: " + str(text))
-            
         try:
             img_c:np.ndarray = np.frombuffer(cam_c.getImage(), np.uint8).reshape((cam_c.getHeight(), cam_c.getWidth(), 4))
             data:list = self.checkImg(img_c)
@@ -821,7 +763,7 @@ class identify:
             return ""
 
         return "U"
-
+        
     def scanImageOld(self, img_side:str):
         print("Bild auf Seite: " + str(img_side))
         bewegen.stoppen()
@@ -916,30 +858,7 @@ class identify:
             sign:str = self.getsign(colours)
             if (sign != ""):
               com.send(sign)
-        '''
-        if debug: bewegen.delay(4000)   # 4s warten
-
-        # Züruck auf Anfangsposition (ca.) fahren
-        while zurueck > 0:
-            zurueck -= 1
-            bewegen.fahre_vorwaerts()
-            bewegen.delay(100)
         
-        bewegen.stoppen()
-
-        if(img_side == "l"):
-            bewegen.neunzigGradDrehung_rechts_norm()
-            bewegen.drehe_links()
-        elif (img_side == "r"):
-            bewegen.neunzigGradDrehung_links_norm()
-            bewegen.drehe_rechts()
-        bewegen.delay(10)
-        bewegen.stoppen()
-
-        bewegen_ge.fahre_zurueck(100)
-        bewegen.delay(800)
-        bewegen.stoppen()
-        '''
 
 
 class teil: 
