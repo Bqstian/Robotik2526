@@ -18,7 +18,7 @@ image, r, g, b, gpsX, gpsY, gpsZ, img_l, img_c, img_r, cam_img_l, cam_img_c, cam
 imagePath:str = "/home/webots/Image"
 
 allowEnter = False
-lidarFeldlaenge = 0.153
+lidarFeldlaenge = 0.12
 anzahlStartFelder = 1   # weil das Startfeld ja auch ein Feld ist un der Raum nie nll sein kann
 
 
@@ -363,6 +363,7 @@ class bewegen():
             print("in der while schleife, Wand vorne: " + str(erkennen.ecke()[2]))
             rangeImage = lidar.getRangeImage(); 
             print("LidarVorne: " + str(round(rangeImage[1152], 3)))
+            karte.ueberpruefeFeld(xK, zK)
             bewegen.felderInXRichtung()
         print("Loch? " + str(umfahren.loch()))
         print("While-Schleife abgebrochen, Wand vorne: " + str(erkennen.ecke()[2]))
@@ -1414,7 +1415,7 @@ nav:navigation = navigation(bewegen.kästchen_x_Richtung(), bewegen.kästchen_z_
 print("Navigatoins-Objekt erstellt")
 
 com = comunication()
-"""
+
 print("jetzt werden die startfelder gemessen: ")
 if erkennen.ecke()[0] != 9 and erkennen.ecke()[1] == 9:
     anzahlStartFelder = int(round(rangeImage[1024], 3) / lidarFeldlaenge)
@@ -1423,7 +1424,7 @@ elif erkennen.ecke()[1] != 9 and erkennen.ecke()[0] == 9:
 elif erkennen.ecke()[0] == 9 and erkennen.ecke()[1] == 9:
     anzahlStartFelder = int((round(rangeImage[1024], 3) / lidarFeldlaenge)) + int((round(rangeImage[1280], 3) / lidarFeldlaenge))
 print("AnzahlStartfelder: " + str(anzahlStartFelder))
-"""
+
 karte:map = map()
 
 while robot.step(timeStep) != -1:
