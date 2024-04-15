@@ -356,15 +356,8 @@ class bewegen():
         bewegen.stoppen()
 
     
-    def fahr_max(xK:int, zK:int):
+    def fahr_max(xK:int, zK:int, richtung:int)    -> int:
         print(" bin in fahre max")
-        rangeImage = lidar.getRangeImage(); 
-        while (robot.step(timeStep) != -1) and (umfahren.loch() == False) and (erkennen.ecke()[2] != 2): 
-            print("in der while schleife, Wand vorne: " + str(erkennen.ecke()[2]))
-            rangeImage = lidar.getRangeImage(); 
-            print("LidarVorne: " + str(round(rangeImage[1152], 3)))
-            karte.ueberpruefeFeld(xK, zK)
-            bewegen.felderInXRichtung()
         print("Loch? " + str(umfahren.loch()))
         print("While-Schleife abgebrochen, Wand vorne: " + str(erkennen.ecke()[2]))
         bewegen.stoppen()
@@ -372,12 +365,21 @@ class bewegen():
         # groeßterAbstand = erkennen.groeßte_richtung() 
         if  navigation.richtungMeisteUnbekannteFelder(nav, xK, zK) == 2: 
             bewegen.neunzigGradDrehung_links()
+            wohin = 1
+            bewegen.felderInXRichtung(xK, zK, richtung, wohin)
+            return 1
             #bewegen.correctrechts()
         elif navigation.richtungMeisteUnbekannteFelder(nav, xK, zK) == 1: 
             bewegen.neunzigGradDrehung_rechts()
+            wohin = 2
+            bewegen.felderInXRichtung(xK, zK, richtung, wohin)
+            return 2
             #bewegen.correctlinks()
         else:
             print("Vorne groeßte Richtung vorne")
+            wohin = 0
+            bewegen.felderInXRichtung(xK, zK, richtung, wohin)
+            return 0
     
     def correctrechts(): 
         if abs((round(rangeImage[1216],3)) - (round(rangeImage[1344],3)))  > 0.1:
@@ -409,23 +411,142 @@ class bewegen():
             print ("links wand und correct")
             bewegen.klein_rechts()
     """
-    def felderInXRichtung():
+    def felderInXRichtung(xK:int, zK:int, dahin: int, anzahl :int):
         startwertX = gps.getValues()[0]
+        startwertZ = gps.getValues()[1]
         print("StartwertX: " + str(startwertX))
+        print("StartwertZ: " + str(startwertZ))
         
-        if gps.getValues()[0] == startwertX:
-            bewegen.fahre_vorwaerts()
-            print("XWert passt, fahre vorwaerts")
-        else:
+        # 40: wir muessen nach links fahren
+        # 50: wir muesse nach unten fahren
+        # 60: wir muessen nach oben fahren 
+        # 70: wir muesssen nach rechts fahren
+
+        #dahin = navigation.inWelcheRichtungFahren(richtung, wohin)[0]  so soll es funktionieren, 425 und 426 nur zum testen!!!
+        anzahlFelder = anzahl
+        print("Dahin: " + str(dahin) + " und wie viele Felder?: " + str(anzahlFelder))
+        #anzahlFelder = navigation.inWelcheRichtungFahren(richtung, wohin)[1]
+
+        if dahin == 40:
+            while (gps.getValues()[0] > startwertX - anzahlFelder) and robot.step(timeStep) != -1:
+                if gps.getValues()[1] == startwertZ:
+                    bewegen.fahre_vorwaerts()
+                    karte.ueberpruefeFeld(xK, zK)
+                    print("Sie haben Ihr Ziel bald erreicht. Folgen Sie dem Straßenverlauf.")
+                elif round(gps.getValues()[1], 3) > round(startwertZ, 3):
+                        bewegen.fahre_links()
+                        print("Btte faren Sie links")
+                elif round(gps.getValues()[1], 3) < round(startwertZ, 3):
+                        bewegen.fahre_rechts()
+                        print("Bitte fahren Sie rechts")
+        elif dahin == 70:
+            while gps.getValues()[0] < startwertX + anzahlFelder and robot.step(timeStep) != -1:
+                if gps.getValues()[1] == startwertZ:
+                    karte.ueberpruefeFeld(xK, zK)
+                    bewegen.fahre_vorwaerts()
+                elif gps.getValues()[1] > startwertZ:
+                        bewegen.fahre_rechts()
+                        print("ZWert zu groß, wir korrigieren nach rechts")
+                elif gps.getValues()[1] < startwertZ:
+                        bewegen.fahre_links()
+                        print("ZWert zu klein, wir korrigieren nach links")
+        elif dahin == 60:
+            while gps.getValues()[1] < startwertZ + anzahlFelder and robot.step(timeStep) != -1:    
+                if gps.getValues()[0] == startwertX:
+                    karte.ueberpruefeFeld(xK, zK)
+                    bewegen.fahre_vorwaerts()
+                elif gps.getValues()[0] > startwertX:
+                    bewegen.fahre_links()
+                    print("ZWert zu groß, wir korrigieren nach links")
+                elif gps.getValues()[0] < startwertX:
+                    bewegen.fahre_rechts()
+                    print("ZWert zu klein, wir korrigieren nach rechts")
+        elif dahin == 50:
+            while gps.getValues()[1] > startwertZ - anzahlFelder and robot.step(timeStep) != -1:  
+                if gps.getValues()[0] == startwertX:
+                    karte.ueberpruefeFeld(xK, zK)
+                    bewegen.fahre_vorwaerts()
+                    print("XWert passt, fahre vorwaerts")
+                elif gps.getValues()[0] > startwertX:
+                        bewegen.fahre_rechts()
+                        print("ZWert zu groß, wir korrigieren nach links")
+                elif gps.getValues()[0] < startwertX:
+                        bewegen.fahre_links()
+                        print("ZWert zu klein, wir korrigieren nach rechts")        
+        """
+        if dahin == 40:
+            if gps.getValues()[1] == startwertZ:
+                rangeImage = lidar.getRangeImage(); 
+                while (robot.step(timeStep) != -1) and (umfahren.loch() == False) and (erkennen.ecke()[2] != 2): 
+                    #print("in der while schleife, Wand vorne: " + str(erkennen.ecke()[2]))
+                    rangeImage = lidar.getRangeImage(); 
+                    print("startwertz : " + str(startwertX) + " aktuellesz: " + str(gps.getValues()[1]))
+                    karte.ueberpruefeFeld(xK, zK)
+                    bewegen.fahre_vorwaerts()
+                    print("ZWert gerundet passt, fahre vorwaerts")
+            elif round(gps.getValues()[1], 3) > round(startwertZ, 3):
+                while gps.getValues()[0] != startwertX:
+                    bewegen.fahre_links()
+                    print("ZWert zu groß, wir korrigieren nach links")
+            elif round(gps.getValues()[1], 3) < round(startwertZ, 3):
+                while gps.getValues()[1] != startwertZ:
+                    bewegen.fahre_rechts()
+                    print("ZWert zu klein, wir korrigieren nach rechts")
+        elif dahin == 70:
+            if gps.getValues()[1] == startwertZ:
+                rangeImage = lidar.getRangeImage(); 
+                while (robot.step(timeStep) != -1) and (umfahren.loch() == False) and (erkennen.ecke()[2] != 2) and gps.getValues()[1] == startwertZ: 
+                    #print("in der while schleife, Wand vorne: " + str(erkennen.ecke()[2]))
+                    rangeImage = lidar.getRangeImage(); 
+                    print("startwertZ : " + str(startwertZ) + " aktuellesZ: " + str(gps.getValues()[1]))
+                    karte.ueberpruefeFeld(xK, zK)
+                    bewegen.fahre_vorwaerts()
+                    print("ZWert passt, fahre vorwaerts")
+            elif gps.getValues()[1] > startwertZ:
+                while gps.getValues()[1] != startwertZ:
+                    bewegen.fahre_rechts()
+                    print("ZWert zu groß, wir korrigieren nach links")
+            elif gps.getValues()[1] < startwertZ:
+                while gps.getValues()[1] != startwertZ:
+                    bewegen.fahre_links()
+                    print("ZWert zu klein, wir korrigieren nach rechts")
+        elif dahin ==60:
+            if gps.getValues()[0] == startwertX:
+                rangeImage = lidar.getRangeImage(); 
+                while (robot.step(timeStep) != -1) and (umfahren.loch() == False) and (erkennen.ecke()[2] != 2) and round(gps.getValues()[0], 3) == round(startwertX, 3): 
+                    #print("in der while schleife, Wand vorne: " + str(erkennen.ecke()[2]))
+                    rangeImage = lidar.getRangeImage(); 
+                    print("startwertX : " + str(startwertZ) + " aktuellesX: " + str(gps.getValues()[1]))
+                    karte.ueberpruefeFeld(xK, zK)
+                    bewegen.fahre_vorwaerts()
+                    print("XWert passt, fahre vorwaerts")
             if gps.getValues()[0] > startwertX:
                 while gps.getValues()[0] != startwertX:
                     bewegen.fahre_links()
-                    print("XWert zu groß, wir korrigieren nach links")
+                    print("ZWert zu groß, wir korrigieren nach links")
             elif gps.getValues()[0] < startwertX:
                 while gps.getValues()[0] != startwertX:
                     bewegen.fahre_rechts()
-                    print("XWert zu klein, wir korrigieren nach rechts")
-
+                    print("ZWert zu klein, wir korrigieren nach rechts")
+        elif dahin == 50:
+            if gps.getValues()[0] == startwertX:
+                rangeImage = lidar.getRangeImage(); 
+                while (robot.step(timeStep) != -1) and (umfahren.loch() == False) and (erkennen.ecke()[2] != 2) and gps.getValues()[0] == startwertX: 
+                    #print("in der while schleife, Wand vorne: " + str(erkennen.ecke()[2]))
+                    rangeImage = lidar.getRangeImage(); 
+                    print("startwertZ : " + str(startwertZ) + " aktuellesZ: " + str(gps.getValues()[1]))
+                    karte.ueberpruefeFeld(xK, zK)
+                    bewegen.fahre_vorwaerts()
+                    print("XWert passt, fahre vorwaerts")
+            elif gps.getValues()[0] > startwertX:
+                while gps.getValues()[1] != startwertZ:
+                    bewegen.fahre_rechts()
+                    print("ZWert zu groß, wir korrigieren nach links")
+            elif gps.getValues()[0] < startwertX:
+                while gps.getValues()[1] != startwertX:
+                    bewegen.fahre_links()
+                    print("ZWert zu klein, wir korrigieren nach rechts")
+    """
     
     def fahreZuFeld(xKoordinate:int, zKoordinate:int):
         startwertX = bewegen.kästchen_x_Richtung()
@@ -1285,7 +1406,43 @@ class navigation:
         self.groeßeRaumAktuell = []
         letzterRaum = connectiontile
 
-    def richtungMeisteUnbekannteFelder(self, xj:int, zj:int)    -> int:
+
+    def inWelcheRichtungFahren(richtung:int, wohin:int) -> list:
+
+        # 40: wir muessen nach links fahren
+        # 50: wir muesse nach unten fahren
+        # 60: wir muessen nach oben fahren 
+        # 70: wir muesssen nach rechts fahren
+
+        print("Roboter ist nach " + str(richtung) + "gefahren. Er soll nach: " + str(wohin))
+        if richtung == 10 and wohin == 1:
+            return 40   
+        elif richtung == 20 and wohin == 1:
+            return 50
+        elif richtung == -20 and wohin == 1:
+            return 60
+        elif richtung == - 10 and wohin == 1:
+            return 70   
+        if richtung == 10 and wohin == 2:
+            return 70
+        elif richtung == -10 and wohin == 2:
+            return 40
+        elif richtung == 20 and wohin == 2:
+            return 60
+        elif richtung == -20 and wohin == 2:
+            return 50
+        if richtung == 10 and wohin == 0:
+            return 60
+        elif richtung == -10 and wohin == 0:
+            return 50  
+        elif richtung == 20 and wohin == 0:
+            return 40    
+        if richtung == -20 and wohin == 0:
+            return 70      
+        else:
+            return 0      
+
+    def richtungMeisteUnbekannteFelder(self, xj:int, zj:int)    -> list:
         
         # c = length_hint(tilesMap)
         ungeseheneTeileRechts = 0
@@ -1385,13 +1542,13 @@ class navigation:
     
         if ungeseheneTeileLinks > ungeseheneTeileRechts and ungeseheneTeileLinks > ungeseheneTeileVorne:
             print("groeßte Richtung links")
-            return 2
+            return [2, ungeseheneTeileLinks]
         elif ungeseheneTeileRechts > ungeseheneTeileLinks and ungeseheneTeileRechts > ungeseheneTeileVorne:
             print("groeßte Richtung rechts")
-            return 1
+            return [1, ungeseheneTeileRechts]
         else:
             print("groeßte Richtung vorne")
-            return 3
+            return [3, ungeseheneTeileVorne]
         
 
 
@@ -1418,11 +1575,18 @@ com = comunication()
 
 print("jetzt werden die startfelder gemessen: ")
 if erkennen.ecke()[0] != 9 and erkennen.ecke()[1] == 9:
-    anzahlStartFelder = int(round(rangeImage[1024], 3) / lidarFeldlaenge)
+    if rangeImage[1024] != float('inf') and rangeImage[1025] != float('inf'):
+        anzahlStartFelder = int(round(rangeImage[1024], 3) / lidarFeldlaenge)
+    else:
+        anzahlStartFelder = 7
 elif erkennen.ecke()[1] != 9 and erkennen.ecke()[0] == 9:
-    anzahlStartFelder = int(round(rangeImage[1280], 3) / lidarFeldlaenge)
+    if rangeImage[1280] != float('inf') and rangeImage[1281] != float('inf'):
+        anzahlStartFelder = int(round(rangeImage[1280], 3) / lidarFeldlaenge)
+    else:
+        anzahlStartFelder = 7
 elif erkennen.ecke()[0] == 9 and erkennen.ecke()[1] == 9:
-    anzahlStartFelder = int((round(rangeImage[1024], 3) / lidarFeldlaenge)) + int((round(rangeImage[1280], 3) / lidarFeldlaenge))
+    if rangeImage[1024] != float('inf') and rangeImage[1025] != float('inf') and rangeImage[1280] != float('inf') and rangeImage[1281] != float('inf'):
+        anzahlStartFelder = int((round(rangeImage[1024], 3) / lidarFeldlaenge)) + int((round(rangeImage[1280], 3) / lidarFeldlaenge))
 print("AnzahlStartfelder: " + str(anzahlStartFelder))
 
 karte:map = map()
@@ -1453,11 +1617,23 @@ while robot.step(timeStep) != -1:
     print("float inf: "+ str(float(rangeImage[1152])))
 
     rangeImage = lidar.getRangeImage();     
+
+    bewegen.fahre_vorwaerts()
+    bewegen.delay(50)
+    bewegen.neunzigGradDrehung_links()
+    #print("richtung gefahren: " + str(karte.richtung(aktuellesX, aktuellesZ)))
+    #print(" jetzt nach neuer Funktion fahren")
+    print("der Spaß beginnt")
+   
+    bewegen.felderInXRichtung(aktuellesX, aktuellesZ, 40, 2)
+
+    print("fertisch")
+    """
     bewegen.fahr_max(aktuellesX, aktuellesZ)
     
     karte.ueberpruefeFeld(aktuellesX, aktuellesZ)   
     nav.richtungMeisteUnbekannteFelder(aktuellesX, aktuellesZ)
-
+    """
     
 
 """
