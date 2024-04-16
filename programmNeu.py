@@ -356,7 +356,7 @@ class bewegen():
         bewegen.stoppen()
 
     
-    def fahr_max(xK:int, zK:int, richtung:int)    -> int:
+    def fahr_max(xK:int, zK:int, richtung:int, wohin:list):    #-> int:
         print(" bin in fahre max")
         print("Loch? " + str(umfahren.loch()))
         print("While-Schleife abgebrochen, Wand vorne: " + str(erkennen.ecke()[2]))
@@ -367,19 +367,19 @@ class bewegen():
             bewegen.neunzigGradDrehung_links()
             wohin = 1
             bewegen.felderInXRichtung(xK, zK, richtung, wohin)
-            return 1
+            #return 1
             #bewegen.correctrechts()
         elif navigation.richtungMeisteUnbekannteFelder(nav, xK, zK) == 1: 
             bewegen.neunzigGradDrehung_rechts()
             wohin = 2
             bewegen.felderInXRichtung(xK, zK, richtung, wohin)
-            return 2
+            #return 2
             #bewegen.correctlinks()
         else:
             print("Vorne groeßte Richtung vorne")
             wohin = 0
             bewegen.felderInXRichtung(xK, zK, richtung, wohin)
-            return 0
+            #return 0
     
     def correctrechts(): 
         if abs((round(rangeImage[1216],3)) - (round(rangeImage[1344],3)))  > 0.1:
@@ -411,7 +411,7 @@ class bewegen():
             print ("links wand und correct")
             bewegen.klein_rechts()
     """
-    def felderInXRichtung(xK:int, zK:int, dahin: int, anzahl :int):
+    def felderInXRichtung(xK:int, zK:int, richtung:int, wohin:list):
         startwertX = gps.getValues()[0]
         startwertZ = gps.getValues()[1]
         print("StartwertX: " + str(startwertX))
@@ -422,11 +422,11 @@ class bewegen():
         # 60: wir muessen nach oben fahren 
         # 70: wir muesssen nach rechts fahren
 
-        #dahin = navigation.inWelcheRichtungFahren(richtung, wohin)[0]  so soll es funktionieren, 425 und 426 nur zum testen!!!
-        anzahlFelder = anzahl
-        print("Dahin: " + str(dahin) + " und wie viele Felder?: " + str(anzahlFelder))
-        #anzahlFelder = navigation.inWelcheRichtungFahren(richtung, wohin)[1]
+        dahin = navigation.inWelcheRichtungFahren(richtung, wohin[0])
+        anzahlFelder = navigation.inWelcheRichtungFahren(richtung, wohin[1])
 
+        print("Dahin: " + str(dahin) + " und wie viele Felder?: " + str(anzahlFelder))
+        
         if dahin == 40:
             while (gps.getValues()[0] > startwertX - anzahlFelder) and robot.step(timeStep) != -1:
                 if gps.getValues()[1] == startwertZ:
@@ -1618,22 +1618,15 @@ while robot.step(timeStep) != -1:
 
     rangeImage = lidar.getRangeImage();     
 
-    bewegen.fahre_vorwaerts()
-    bewegen.delay(50)
-    bewegen.neunzigGradDrehung_links()
     #print("richtung gefahren: " + str(karte.richtung(aktuellesX, aktuellesZ)))
     #print(" jetzt nach neuer Funktion fahren")
     print("der Spaß beginnt")
-   
-    bewegen.felderInXRichtung(aktuellesX, aktuellesZ, 40, 2)
+    
+    karte.ueberpruefeFeld(aktuellesX, aktuellesX)
+
+    bewegen.fahr_max(aktuellesX, aktuellesZ, karte.richtung(aktuellesX, aktuellesZ), nav.richtungMeisteUnbekannteFelder(aktuellesX, aktuellesZ))
 
     print("fertisch")
-    """
-    bewegen.fahr_max(aktuellesX, aktuellesZ)
-    
-    karte.ueberpruefeFeld(aktuellesX, aktuellesZ)   
-    nav.richtungMeisteUnbekannteFelder(aktuellesX, aktuellesZ)
-    """
     
 
 """
