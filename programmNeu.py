@@ -359,15 +359,13 @@ class bewegen():
     def fahr_max(xK:int, zK:int, richtung:int, wohin:list):    #-> int:
         print(" bin in fahre max")
         print("Loch? " + str(umfahren.loch()))
-        print("While-Schleife abgebrochen, Wand vorne: " + str(erkennen.ecke()[2]))
-        bewegen.stoppen()
     
         # groeßterAbstand = erkennen.groeßte_richtung() 
-        if  navigation.richtungMeisteUnbekannteFelder(nav, xK, zK) == 2: 
+        if  navigation.richtungMeisteUnbekannteFelder(nav, xK, zK) == 2:    # wenn links die meisten unbekannte Felder sind
             bewegen.neunzigGradDrehung_links()
             wohin = 1
-            bewegen.felderInXRichtung(xK, zK, richtung, wohin)
-            #return 1
+            bewegen.felderInXRichtung(xK, zK, richtung, wohin)  # es wird die Richtung verwendet, in die wir gerade gefahren sind, z.B. sind wirgerade nach rechts gefahren und er sieht, dass er links die meisten Felder hat, die er noch nicht kennt dann faehrt er eine bestimte anzahl an Feldern nach oben. 
+            #return 1                                               keine Ahnung, ob wir diereturn Statements noch brauchen. Ich glaube, die hatten wir da vorher drin, weil wir vorher noch in fahr max die großete Richtung ermittelt haben, aber das ist ja jetzt ausgelagert. 
             #bewegen.correctrechts()
         elif navigation.richtungMeisteUnbekannteFelder(nav, xK, zK) == 1: 
             bewegen.neunzigGradDrehung_rechts()
@@ -412,6 +410,8 @@ class bewegen():
             bewegen.klein_rechts()
     """
     def felderInXRichtung(xK:int, zK:int, richtung:int, wohin:list):
+        
+        # hier findet das tatsaechloche fahren statt, nach Anzahl von Feldern, die mit dem lidar gemessen werden. 
         startwertX = gps.getValues()[0]
         startwertZ = gps.getValues()[1]
         print("StartwertX: " + str(startwertX))
@@ -428,7 +428,7 @@ class bewegen():
         print("Dahin: " + str(dahin) + " und wie viele Felder?: " + str(anzahlFelder))
         
         if dahin == 40:
-            while (gps.getValues()[0] > startwertX - anzahlFelder) and robot.step(timeStep) != -1:
+            while (gps.getValues()[0] > startwertX - anzahlFelder) and robot.step(timeStep) != -1 and umfahren.loch() ==False:  # un keine Bilder gesehen werden. an braucht hier nicht mehr auf Waende vorne ueberprufen, weil man ja vorher mt den Lidar die Entfernung bis zur naechsten Wand misst und nur so lange faehrt. 
                 if gps.getValues()[1] == startwertZ:
                     bewegen.fahre_vorwaerts()
                     karte.ueberpruefeFeld(xK, zK)
@@ -440,7 +440,7 @@ class bewegen():
                         bewegen.fahre_rechts()
                         print("Bitte fahren Sie rechts")
         elif dahin == 70:
-            while gps.getValues()[0] < startwertX + anzahlFelder and robot.step(timeStep) != -1:
+            while gps.getValues()[0] < startwertX + anzahlFelder and robot.step(timeStep) != -1 and umfahren.loch() ==False:
                 if gps.getValues()[1] == startwertZ:
                     karte.ueberpruefeFeld(xK, zK)
                     bewegen.fahre_vorwaerts()
@@ -451,7 +451,7 @@ class bewegen():
                         bewegen.fahre_links()
                         print("ZWert zu klein, wir korrigieren nach links")
         elif dahin == 60:
-            while gps.getValues()[1] < startwertZ + anzahlFelder and robot.step(timeStep) != -1:    
+            while gps.getValues()[1] < startwertZ + anzahlFelder and robot.step(timeStep) != -1 and umfahren.loch() ==False:    
                 if gps.getValues()[0] == startwertX:
                     karte.ueberpruefeFeld(xK, zK)
                     bewegen.fahre_vorwaerts()
@@ -462,7 +462,7 @@ class bewegen():
                     bewegen.fahre_rechts()
                     print("ZWert zu klein, wir korrigieren nach rechts")
         elif dahin == 50:
-            while gps.getValues()[1] > startwertZ - anzahlFelder and robot.step(timeStep) != -1:  
+            while gps.getValues()[1] > startwertZ - anzahlFelder and robot.step(timeStep) != -1 and umfahren.loch() ==False:  
                 if gps.getValues()[0] == startwertX:
                     karte.ueberpruefeFeld(xK, zK)
                     bewegen.fahre_vorwaerts()
@@ -1624,7 +1624,7 @@ while robot.step(timeStep) != -1:
     
     karte.ueberpruefeFeld(aktuellesX, aktuellesX)
 
-    bewegen.fahr_max(aktuellesX, aktuellesZ, karte.richtung(aktuellesX, aktuellesZ), nav.richtungMeisteUnbekannteFelder(aktuellesX, aktuellesZ))
+    bewegen.fahr_max(aktuellesX, aktuellesZ, karte.richtung(aktuellesX, aktuellesZ), nav.richtungMeisteUnbekannteFelder(aktuellesX, aktuellesZ))    # in fahr max soll die Richtung der meisten unbekannten Feldern und die Richtung, in die wir gefahren sind, verwendet erden. Dazu werden diese beiden Funktionen als Parameter uebergeben. 
 
     print("fertisch")
     
