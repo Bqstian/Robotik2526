@@ -26,8 +26,8 @@ imagePath:str = "/home/webots/Image"
 # Objekte:
 robot:Robot = Robot()
 #cam = erkennen (s. unten)
-wheel1 = robot.getDevice("wheel1 motor")   # Motor  linkes Rad
-wheel2 = robot.getDevice("wheel2 motor")   # Motor rechtes Rad
+wheel1 = robot.getDevice("wheel2 motor")   # Motor  linkes Rad
+wheel2 = robot.getDevice("wheel1 motor")   # Motor rechtes Rad
 rotationsSensorLinks:PositionSensor = wheel1.getPositionSensor()    # Rotationssensoren
 rotationsSensorRechts:PositionSensor = wheel2.getPositionSensor()
 usVorneRechts_0:DistanceSensor = robot.getDevice("distance sensor1")        # US-Sensoren (0-8)
@@ -1988,7 +1988,7 @@ while robot.step(timeStep) != -1:
         if teil_a != None:
             teil_a.besuche += 1
             #print("Feld: " + str(teil_a.besuche))
-    '''
+    
     if teil_a != None:
         if teil_a.besuche > 6 and zonen.ecke()[0] == 2 and zonen.ecke()[1] == 2:
             bewegen.neunzigGradDrehung_rechts_norm()
@@ -2004,7 +2004,7 @@ while robot.step(timeStep) != -1:
                 bewegen.delay(100)
                 i += 1
             teil_a.besuche = 3
-    '''
+    
     letztesX = bewegen.kästchen_x_Richtung()
     letztesY = bewegen.kästchen_z_Richtung()
     zonen.printUmgebung(zonen.ecke())
@@ -2021,7 +2021,7 @@ while robot.step(timeStep) != -1:
         #print("Umgebung: " + str(zonen.ecke()))
         #print("letztesY: " + str(letztesY) + "letztesX: " + str(letztesX) + str(gpsX) + str(gpsY))
         print(round(usVorneRechts_0.getValue(), 2),round(usHalbVorneRechts_1.getValue(), 2),round(usRechts_2.getValue(), 2),round(usHintenRechts_3.getValue(), 2), round(usHintenLinks_4.getValue(), 2),  round(usLinks_5.getValue(), 2),round(usHalbVorneLinks_6.getValue(), 2),round(usVorneLinks_7.getValue(), 2))
-    '''
+
     if collectImages:   
         if (teil_a == None): # or teil_b == None):
             print("Koordinate unbekannt!!!")
@@ -2033,7 +2033,7 @@ while robot.step(timeStep) != -1:
                     print("Bild gefunden auf Seite: " +str(img_side))
                     timeNew = com.timeLeft
             elif debug: print("Bereits Bild an dieser Stelle gefunden: " + str(teil_a.victims) + ":" + str(teil_a.besuche)) # Doch mit Punkten arbeiten?
-    '''
+
     if collectImages:
         img_side = cam.check()
     
