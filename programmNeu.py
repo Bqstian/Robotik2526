@@ -1068,6 +1068,9 @@ class identify:
             if (sign != ""):
               com.send(sign)
 
+            bewegen.fahre_vorwaerts()
+            bewegen.delay(500)
+
         if img_side == "r": 
             colours:list = self.countColour(self.getImage(cam_r))
             img_r = self.getImage(cam_r)
@@ -1097,6 +1100,9 @@ class identify:
             sign:str = self.getsign(colours)
             if (sign != ""):
               com.send(sign)
+            
+            bewegen.fahre_vorwaerts()
+            bewegen.delay(500)
 
         if img_side == "l": 
             colours:list = self.countColour(self.getImage(cam_l))
@@ -1127,6 +1133,9 @@ class identify:
             sign:str = self.getsign(colours)
             if (sign != ""):
               com.send(sign)
+            
+            bewegen.fahre_vorwaerts()
+            bewegen.delay(500)
         
 
 
@@ -2487,7 +2496,7 @@ while robot.step(timeStep) != -1:
     #print("Distance:" + str(usVorne.getValue()))
     aktuellesX = bewegen.kästchen_x_Richtung()
     aktuellesZ = bewegen.kästchen_z_Richtung()
-    #teil_a:(teil | None) = karte.getTeil(int(bewegen.kästchen_x_Richtung()), int(bewegen.kästchen_z_Richtung()))
+    teil_a:(teil | None) = karte.getTeil(int(bewegen.kästchen_x_Richtung()), int(bewegen.kästchen_z_Richtung()))
     timeLeft = com.timeLeft
     #karte:map = map()
     print( "Links:" + str(erkennen.ecke()[1]))
@@ -2551,7 +2560,7 @@ while robot.step(timeStep) != -1:
         #print("Umgebung: " + str(zonen.ecke()))
         #print("letztesY: " + str(letztesY) + "letztesX: " + str(letztesX) + str(gpsX) + str(gpsY))
         #print(round(usVorneRechts_0.getValue(), 2),round(usHalbVorneRechts_1.getValue(), 2),round(usRechts_2.getValue(), 2),round(usHintenRechts_3.getValue(), 2), round(usHintenLinks_4.getValue(), 2),  round(usLinks_5.getValue(), 2),round(usHalbVorneLinks_6.getValue(), 2),round(usVorneLinks_7.getValue(), 2))
-    
+    '''
     if collectImages:   
         if (teil_a == None): # or teil_b == None):
             print("Koordinate unbekannt!!!")
@@ -2563,7 +2572,7 @@ while robot.step(timeStep) != -1:
                     print("Bild gefunden auf Seite: " +str(img_side))
                     timeNew = com.timeLeft
             elif debug: print("Bereits Bild an dieser Stelle gefunden: " + str(teil_a.victims) + ":" + str(teil_a.besuche)) # Doch mit Punkten arbeiten?
-    '''   
+
     
     com.receive()
     com.sendGameInfo
