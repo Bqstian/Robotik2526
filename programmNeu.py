@@ -423,7 +423,7 @@ class zonen:
     def erkennen(r, g, b) -> int:
         if (r >= 240 and r <= 255) and (g >= 240 and g <= 255) and (b >= 240 and b <= 255):
             return 0
-        elif ((r >= 50 and r <= 80) and (g >= 50 and g <= 80) and (b >= 50 and b <= 80)):    # or ((r >= 90 and r <= 115) and (g >= 90 and g<= 115) and (b >= 90 and b <= 115))
+        elif ((r < 50) and (g < 50) and (b < 50)):    # or ((r >= 90 and r <= 115) and (g >= 90 and g<= 115) and (b >= 90 and b <= 115))
             return 1
         elif (r >= 240 and r <= 248) and (g >= 220 and g <= 230) and (b >= 135 and b <= 145):
             return 2
@@ -1365,6 +1365,9 @@ class erkennen:
             if (sign != ""):
               com.send(sign)
 
+            bewegen.fahre_vorwaerts()
+            bewegen.delay(500)
+
         if img_side == "r": 
             colours:list = self.countColour(self.getImage(cam_r))
             img_r = self.getImage(cam_r)
@@ -1395,6 +1398,9 @@ class erkennen:
             if (sign != ""):
               com.send(sign)
 
+            bewegen.fahre_vorwaerts()
+            bewegen.delay(500)
+
         if img_side == "l": 
             colours:list = self.countColour(self.getImage(cam_l))
             img_l = self.getImage(cam_l)
@@ -1424,6 +1430,9 @@ class erkennen:
             sign:str = self.getsign(colours)
             if (sign != ""):
               com.send(sign)
+            
+            bewegen.fahre_vorwaerts()
+            bewegen.delay(500)
         
 
         timeNew = com.timeLeft
@@ -1920,6 +1929,9 @@ while robot.step(timeStep) != -1:
     print("timeLeft: " + str(timeLeft) + " timeNew: " + str(timeNew))
     print("Ergebnis: " + str(timeNew- timeLeft))
     print("Kaestchen X: " + str(int(bewegen.kästchen_x_Richtung())) + " Kaestchen Y: " + str(int(bewegen.kästchen_z_Richtung())))
+    print(round(usVorneRechts_0.getValue(), 2),round(usHalbVorneRechts_1.getValue(), 2),round(usRechts_2.getValue(), 2),round(usHintenRechts_3.getValue(), 2), round(usHintenLinks_4.getValue(), 2),  round(usLinks_5.getValue(), 2),round(usHalbVorneLinks_6.getValue(), 2),round(usVorneLinks_7.getValue(), 2))
+
+   # print("vr:" + (usVorneRechts_0) + " hvr:" + (usHalbVorneRechts_1) + " r:" + str(usRechts_2) + " hr:" + (usHintenRechts_3) + "hl"+ (usHintenLinks_4) + "l" + str(usLinks_5) + "hvl" + str(usHalbVorneLinks_6) + "vl" + str(usVorneLinks_7)  )
 
     com.receive()
     com.sendGameInfo()
@@ -1976,7 +1988,7 @@ while robot.step(timeStep) != -1:
         if teil_a != None:
             teil_a.besuche += 1
             #print("Feld: " + str(teil_a.besuche))
-
+    '''
     if teil_a != None:
         if teil_a.besuche > 6 and zonen.ecke()[0] == 2 and zonen.ecke()[1] == 2:
             bewegen.neunzigGradDrehung_rechts_norm()
@@ -1992,7 +2004,7 @@ while robot.step(timeStep) != -1:
                 bewegen.delay(100)
                 i += 1
             teil_a.besuche = 3
-
+    '''
     letztesX = bewegen.kästchen_x_Richtung()
     letztesY = bewegen.kästchen_z_Richtung()
     zonen.printUmgebung(zonen.ecke())
@@ -2055,7 +2067,7 @@ while robot.step(timeStep) != -1:
           #  zonen.umfahren(r, g, b)
         elif usRechts_2.getValue() > 0.1: 
             bewegen.drehe_rechts()          # TODO: Not more dann 2 rotations
-        elif usRechts_2.getValue() < 0.07 and usVorneLinks_7.getValue() > 0.1 :
+        elif usRechts_2.getValue() < 0.08 and usVorneLinks_7.getValue() > 0.9 :
             bewegen.fahre_links()
         elif usVorneLinks_7.getValue() < 0.1 and usVorneRechts_0.getValue() < 0.1: 
             bewegen.drehe_rechts()
@@ -2075,4 +2087,3 @@ while robot.step(timeStep) != -1:
             #print("letzte Werte " + str(letztesX) + str(letztesY))
     else:       # Testing:
         bewegen.stoppen()
-
