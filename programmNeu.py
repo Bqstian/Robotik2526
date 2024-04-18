@@ -90,6 +90,9 @@ class erkennen():
     #print(str(len(rangeImage)) + " ", end='')
     
     def groeßte_richtung() -> int: 
+        rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
+
+
       #  print("LIDAR: links:" + str(round(rangeImage[1024],3)) + " vornelinks:" + str(round(rangeImage[1088] , 3)) + " vorne:" + str(round(rangeImage[1152],3)) + " vornerechts:" + str(round(rangeImage[1216] ,3)) + " rechts:" + str(round(rangeImage[1280],3)) + "hintenrechts:" + str(round(rangeImage[1344],3)) + " hinten: " + str(round(rangeImage[1408],3)) + "hintenlinks" + str(round(rangeImage[1472],3)))
        # print("Lidar: lv" + str(round(rangeImage[1184] ,3)) + " rv " + str(round(rangeImage[1120] ,3)))
         if (round(rangeImage[1152], 3)) > 0.065 : # Wert vorher: 0.06 für vorne 
@@ -200,10 +203,10 @@ class erkennen():
         #0.109
         rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
         print(str(round(rangeImage[1119],3)) + str(round(rangeImage[1185],3)))
-        if round(rangeImage[1119],3) < 0.058:
+        if round(rangeImage[1119],3) < 0.05:
             print("halbwand links vorne")
             return 1
-        elif round(rangeImage[1185],3) < 0.058:
+        elif round(rangeImage[1185],3) < 0.05:
             print("halbwand rechts vorne")
             return 1
         
@@ -597,7 +600,7 @@ class bewegen():
 class umfahren: 
     def loch(): 
         image = colorSensor.getImage()
-        if usVorne.getValue() > 0.5348 and usVorne.getValue() < 0.8 :
+        if (usVorne.getValue() > 0.5348 and usVorne.getValue() < 0.8)  or erkennen.floorloch()==1:
             print("Loch")
             while usVorne.getValue() > 0.5315 and robot.step(timeStep) != -1 and erkennen.floorloch() != 1:
                     bewegen.fahre_vorwaerts()
@@ -622,22 +625,22 @@ class umfahren:
     def halbwand():
         print("hw_abfrage")
         if erkennen.halbwand_erk() == 1:
-            if erkennen.aussen_groesste_Richtung() == 3:
+            """if erkennen.aussen_groesste_Richtung() == 3:
                 print("halbwand-SACKGASSE: Umdrehen (doppelrechts)")
                 bewegen.neunzigGradDrehung_rechts()
-                bewegen.correctrechts()
+                #bewegen.correctrechts()
                 bewegen.neunzigGradDrehung_rechts()
-                bewegen.correctrechts()
-
-            elif erkennen.aussen_groesste_Richtung() == 4:
+                #bewegen.correctrechts()
+            """
+            if erkennen.aussen_groesste_Richtung() == 4:
                 print("halbwnad nach links umfahren")
                 bewegen.neunzigGradDrehung_links()
-                bewegen.correctlinks()
+                #bewegen.correctlinks()
 
             else:
                 print("halbwand nach rechts umfahren")
                 bewegen.neunzigGradDrehung_rechts()
-                bewegen.correctrechts()
+                #bewegen.correctrechts()
             return True
 
 class abfrage: 
@@ -2495,8 +2498,8 @@ while robot.step(timeStep) != -1:
     # print("LIDAR: links:" + str(round(rangeImage[1024],3)) + "vorne " + str(round(rangeImage[1152],3)) + " rechts:" + str(round(rangeImage[1280],3)) + "hinten" + str(round(rangeImage[1408],3)) )
    # print("start:" +str(start))
     #print("Distance:" + str(usVorne.getValue()))
-    aktuellesX = bewegen.kästchen_x_Richtung()
-    aktuellesZ = bewegen.kästchen_z_Richtung()
+    #aktuellesX = bewegen.kästchen_x_Richtung()
+    #aktuellesZ = bewegen.kästchen_z_Richtung()
     teil_a:(teil | None) = karte.getTeil(int(bewegen.kästchen_x_Richtung()), int(bewegen.kästchen_z_Richtung()))
     timeLeft = com.timeLeft
     #karte:map = map()
