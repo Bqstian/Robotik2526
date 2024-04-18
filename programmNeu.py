@@ -185,7 +185,7 @@ class erkennen():
     
     def aussen_groesste_Richtung() -> int:
         rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
-        if (round(rangeImage[1024],3) + round(rangeImage[1280],3)) < 0.2:
+        if (round(rangeImage[1024],3) + round(rangeImage[1280],3)) < 0.05:
             return 3
 
         elif (round(rangeImage[1024],3) > round(rangeImage[1280],3)):
@@ -198,11 +198,12 @@ class erkennen():
     def halbwand_erk() -> int:
         #Winkel links: 1119, rechts: 1185; 33 Grad
         #0.109
-        rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image    
-        if round(rangeImage[1119],3) < 0.1:
+        rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
+        print(str(round(rangeImage[1119],3)) + str(round(rangeImage[1185],3)))
+        if round(rangeImage[1119],3) < 0.058:
             print("halbwand links vorne")
             return 1
-        elif round(rangeImage[1185],3) < 0.1:
+        elif round(rangeImage[1185],3) < 0.058:
             print("halbwand rechts vorne")
             return 1
         
@@ -213,6 +214,7 @@ class erkennen():
         b = colorSensor.imageGetBlue(image, 1, 0, 0) 
 
         if ((r < 50) and (g < 50) and (b < 50)):    
+            print("loch colour")
             return 1
         
 
@@ -641,6 +643,7 @@ class umfahren:
 class abfrage: 
     def allgemein():
         umfahren.loch()
+        umfahren.halbwand()
         bewegen.wand()
         identify.Bild()
         print("abfrage abgeschlossen")
