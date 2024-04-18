@@ -364,16 +364,16 @@ class bewegen():
         print(" bin in fahre max")
         print(usVorne.getValue())
         abfrage.allgemein()
-        while robot.step(timeStep) != -1 and  erkennen.groeßte_richtung() == 1 and erkennen.ecke()[2] == 9 or erkennen.ecke()[2] == 5:
+        while robot.step(timeStep) != -1 and  erkennen.groeßte_richtung():
             bewegen.fahre_vorwaerts()
             abfrage.allgemein()
             break 
         if  erkennen.groeßte_richtung() == 4: 
             bewegen.neunzigGradDrehung_links()
-            bewegen.correctlinks()
+            #bewegen.correctlinks()
         elif erkennen.groeßte_richtung() == 2: 
             bewegen.neunzigGradDrehung_rechts()
-            bewegen.correctrechts()
+            #bewegen.correctrechts()
             
     
     '''
@@ -597,27 +597,26 @@ class umfahren:
         image = colorSensor.getImage()
         if usVorne.getValue() > 0.5348 and usVorne.getValue() < 0.8 :
             print("Loch")
-            while usVorne.getValue() > 0.5315 and erkennen.floorloch() != 1 and robot.step(timeStep) != -1:
-                bewegen.fahre_vorwaerts()
-                print("Loch.delay")
+            while usVorne.getValue() > 0.5315 and robot.step(timeStep) != -1:
+                if erkennen.floorloch() == 1:
+                    bewegen.fahre_vorwaerts()
+                    print("Loch.delay")
+                print("Loch.sofort_stopp")
             bewegen.stoppen()
 
             if erkennen.aussen_groesste_Richtung() == 3:
                 print("Loch-SACKGASSE: Umdrehen (doppelrechts)")
                 bewegen.neunzigGradDrehung_rechts()
-                bewegen.correctrechts()
                 bewegen.neunzigGradDrehung_rechts()
-                bewegen.correctrechts()
 
             elif erkennen.aussen_groesste_Richtung() == 4:
                 print("Loch nach links umfahren")
                 bewegen.neunzigGradDrehung_links()
-                bewegen.correctlinks()
 
             else:
                 print("Loch nach rechts umfahren")
                 bewegen.neunzigGradDrehung_rechts()
-                bewegen.correctrechts()
+
             return True
         
     def halbwand():
