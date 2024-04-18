@@ -597,11 +597,9 @@ class umfahren:
         image = colorSensor.getImage()
         if usVorne.getValue() > 0.5348 and usVorne.getValue() < 0.8 :
             print("Loch")
-            while usVorne.getValue() > 0.5315 and robot.step(timeStep) != -1:
-                if erkennen.floorloch() == 1:
+            while usVorne.getValue() > 0.5315 and robot.step(timeStep) != -1 and erkennen.floorloch() != 1:
                     bewegen.fahre_vorwaerts()
                     print("Loch.delay")
-                print("Loch.sofort_stopp")
             bewegen.stoppen()
 
             if erkennen.aussen_groesste_Richtung() == 3:
@@ -645,6 +643,7 @@ class abfrage:
         umfahren.loch()
         bewegen.wand()
         identify.Bild()
+        print("abfrage abgeschlossen")
 
 
 class identify: 
