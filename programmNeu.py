@@ -955,13 +955,14 @@ class identify:
             if teil_a.victims != "":     
                 return ""
         '''
-        if cam_c: 
+        rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
+        if cam_c and round(rangeImage[1152] ,3) < 0.5: 
             img_c = self.getImage(cam_c)
             abst = self.abstand_c(img_c) 
-        if cam_l: 
+        if cam_l and round(rangeImage[1024] ,3) < 0.5: 
             img_l = self.getImage(cam_l)
             abst = self.abstand_l(img_l)
-        if cam_r:
+        if cam_r and round(rangeImage[1280] ,3) < 0.5:
             img_r = self.getImage(cam_r)
             abst = self.abstand_r(img_r)
 
@@ -2510,7 +2511,7 @@ while robot.step(timeStep) != -1:
     #print (str(r)+ str(g)+ str(b))
     rangeImage = lidar.getRangeImage()  # Step 4: Retrieve the range image
     ##print(" LIDAR: " + str(len(rangeImage)) + " ", end='')
-    # #print("LIDAR: links:" + str(round(rangeImage[1024],3)) + "vorne " + str(round(rangeImage[1152],3)) + " rechts:" + str(round(rangeImage[1280],3)) + "hinten" + str(round(rangeImage[1408],3)) )
+    #print("LIDAR: links:" + str(round(rangeImage[1024],3)) + "vorne " + str(round(rangeImage[1152],3)) + " rechts:" + str(round(rangeImage[1280],3)) + "hinten" + str(round(rangeImage[1408],3)) )
    # #print("start:" +str(start))
     ##print("Distance:" + str(usVorne.getValue()))
     #aktuellesX = bewegen.kästchen_x_Richtung()
