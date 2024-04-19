@@ -87,25 +87,25 @@ wheel2.setPosition(float("inf"))
 class erkennen():
     rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
 
-    #print(str(len(rangeImage)) + " ", end='')
+    ##print(str(len(rangeImage)) + " ", end='')
     
     def groeßte_richtung() -> int: 
         rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
 
 
-      #  print("LIDAR: links:" + str(round(rangeImage[1024],3)) + " vornelinks:" + str(round(rangeImage[1088] , 3)) + " vorne:" + str(round(rangeImage[1152],3)) + " vornerechts:" + str(round(rangeImage[1216] ,3)) + " rechts:" + str(round(rangeImage[1280],3)) + "hintenrechts:" + str(round(rangeImage[1344],3)) + " hinten: " + str(round(rangeImage[1408],3)) + "hintenlinks" + str(round(rangeImage[1472],3)))
-       # print("Lidar: lv" + str(round(rangeImage[1184] ,3)) + " rv " + str(round(rangeImage[1120] ,3)))
+      #  #print("LIDAR: links:" + str(round(rangeImage[1024],3)) + " vornelinks:" + str(round(rangeImage[1088] , 3)) + " vorne:" + str(round(rangeImage[1152],3)) + " vornerechts:" + str(round(rangeImage[1216] ,3)) + " rechts:" + str(round(rangeImage[1280],3)) + "hintenrechts:" + str(round(rangeImage[1344],3)) + " hinten: " + str(round(rangeImage[1408],3)) + "hintenlinks" + str(round(rangeImage[1472],3)))
+       # #print("Lidar: lv" + str(round(rangeImage[1184] ,3)) + " rv " + str(round(rangeImage[1120] ,3)))
         if (round(rangeImage[1152], 3)) > 0.065 : # Wert vorher: 0.06 für vorne 
-        #    print("vorne groeßte Richtung, if")
+        #    #print("vorne groeßte Richtung, if")
             return 1
         elif  (round(rangeImage[1024],3) > round(rangeImage[1280],3) and round(rangeImage[1024],3) > round(rangeImage[1152],3)):
-         #   print("links groeßte Richtung")
+         #   #print("links groeßte Richtung")
             return 4
         elif(round(rangeImage[1280],3) > round(rangeImage[1152],3)):
-          #  print("Rechts groeßte Richtung")
+          #  #print("Rechts groeßte Richtung")
             return 2
         else:
-           # print("vorne groeßte Richtung")
+           # #print("vorne groeßte Richtung")
             return 1 
         # mithilfe des Lidars am Hindernis  / Halbwand vorbei fahren und Kurs halten, Nutzung von vorne lidar Werten (d.h.: zusätzliche werte für lidar)
     
@@ -188,9 +188,9 @@ class erkennen():
     
     def aussen_groesste_Richtung() -> int:
         rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
-        if (round(rangeImage[1024],3) + round(rangeImage[1280],3)) < 0.05:
+        if (round(rangeImage[1024],3) + round(rangeImage[1280],3)) < 0.05 or round(rangeImage[1185],3) + round(rangeImage[1119],3) < 0.05:
             return 3
-
+        
         elif (round(rangeImage[1024],3) > round(rangeImage[1280],3)):
             return 4
 
@@ -202,12 +202,12 @@ class erkennen():
         #Winkel links: 1119, rechts: 1185; 33 Grad
         #0.109
         rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
-        print(str(round(rangeImage[1119],3)) + str(round(rangeImage[1185],3)))
+        #print(str(round(rangeImage[1119],3)) + str(round(rangeImage[1185],3)))
         if round(rangeImage[1119],3) < 0.05:
-            print("halbwand links vorne")
+            #print("halbwand links vorne")
             return 1
         elif round(rangeImage[1185],3) < 0.05:
-            print("halbwand rechts vorne")
+            #print("halbwand rechts vorne")
             return 1
         
     def floorloch() -> int:
@@ -217,7 +217,7 @@ class erkennen():
         b = colorSensor.imageGetBlue(image, 1, 0, 0) 
 
         if ((r < 50) and (g < 50) and (b < 50)):    
-            print("loch colour")
+            #print("loch colour")
             return 1
         
 
@@ -226,15 +226,15 @@ class bewegen():
     anzahlDrehungRechts = 0  
 
     def drehe_rechts():
-        print("RECHTS")
+        #print("RECHTS")
         wheel2.setVelocity(6.0)
         wheel1.setVelocity(-6.0)
-        print("angepasst")
+        #print("angepasst")
     def drehe_links():
-        print("LINKS")
+        #print("LINKS")
         wheel2.setVelocity(-6.0)
         wheel1.setVelocity(6.0)
-        print("angepasst")
+        #print("angepasst")
     def fahre_vorwaerts():
         wheel1.setVelocity(6.0)
         wheel2.setVelocity(6.0)
@@ -263,7 +263,7 @@ class bewegen():
         i:int = 0
         while i < 30 and robot.step(timeStep) == 0 and rotationsSensorRechts.getValue() < (startwert + math.pi/2 + math.pi/6):
             bewegen.drehe_rechts()
-            print("Drehe rechts")
+            #print("Drehe rechts")
             bewegen.delay(20)
             i+= 1
             pass
@@ -276,7 +276,7 @@ class bewegen():
         i:int = 0
         while i < 30 and robot.step(timeStep) == 0 and rotationsSensorLinks.getValue() < (startwert + math.pi/2 + math.pi/6):
             bewegen.drehe_links()
-            print("Drehe links")
+            #print("Drehe links")
             bewegen.delay(20)
             i+= 1
             pass
@@ -290,7 +290,7 @@ class bewegen():
             g = colorSensor.imageGetGreen(image, 1, 0, 0)
             b = colorSensor.imageGetBlue(image, 1, 0, 0)  
             #if zonen.erkennen(r,g,b) == 1:
-            #    print("Loch während der Fahrt gefunden!")
+            #    #print("Loch während der Fahrt gefunden!")
             #     zonen.lochUmfahren()
             #    return True # Wenn Loch dann True, sonst None (False kann noch für andere Situation benutzt werden)
             if (robot.getTime() - initTime) * 1000.0 > time:
@@ -305,7 +305,7 @@ class bewegen():
         kästchen = 0.11 
         robot.step(timeStep)
         hilf = (gps.getValues()[2]) / (kästchen) # vorher: ((gps.getValues()[2]) - (startwertgpsz)) / (kästchen)
-        print(str(hilf))
+        #print(str(hilf))
         return int(hilf)
     def fahreZuFeld(xKoordinate:int, zKoordinate:int):
         startwertX = bewegen.kästchen_x_Richtung()
@@ -317,7 +317,7 @@ class bewegen():
         i:int = 0
         while i < 30 and robot.step(timeStep) == 0 and rotationsSensorRechts.getValue() < (startwert + math.pi/2 + math.pi/6):
             bewegen.drehe_rechts()
-            print("Drehe rechts")
+            #print("Drehe rechts")
             bewegen.delay(20)
             i+= 1
             pass
@@ -326,8 +326,8 @@ class bewegen():
     """
     def neunzigGradDrehung_links():
         startwertrechts = rotationsSensorRechts.getValue() 
-        print("Start: " + str(startwertrechts))
-        print("Stop: " + str(startwertrechts + ((math.pi*71)/4)/(math.pi*(20.5)*2)*2*math.pi))
+        #print("Start: " + str(startwertrechts))
+        #print("Stop: " + str(startwertrechts + ((math.pi*71)/4)/(math.pi*(20.5)*2)*2*math.pi))
         while rotationsSensorRechts.getValue() < (startwertrechts + ((math.pi*71)/4)/(math.pi*(20.5)*2)*2*math.pi) and robot.step(timeStep) != -1:
             robot.step(timeStep)
             print ("rotation:"  + str(rotationsSensorRechts.getValue()) + "\tts:" + str(robot.step(timeStep))) 
@@ -341,12 +341,12 @@ class bewegen():
         while rotationsSensorLinks.getValue() < (startwert + math.pi/2 + math.pi/6) and robot.step(timeStep) != -1:
             #print ("rotation:"  + str(rotationsSensorLinks.getValue()) + "\tts:" + str(robot.step(timeStep))) 
             bewegen.drehe_links()
-            #print("Links drehen" + str(rotationsSensorRechts.getValue()))
+            ##print("Links drehen" + str(rotationsSensorRechts.getValue()))
             anzahl = anzahl + 1
-            #print("Anzahl Links Drehungen: " + str(anzahl))
+            ##print("Anzahl Links Drehungen: " + str(anzahl))
             """
             if anzahl > 12 and letztesX == aX and letztesY == aZ:
-                print(" aufhängen") 
+                #print(" aufhängen") 
                 x = 0
                 while x < 11:
                     x += 1
@@ -354,9 +354,9 @@ class bewegen():
                     rot = colorSensor.imageGetRed(image, 1, 0, 0)
                     gr = colorSensor.imageGetGreen(image, 1, 0, 0)
                     blau = colorSensor.imageGetBlue(image, 1, 0, 0)
-                    print(str(rot) + str(gr) + str(blau))
+                    #print(str(rot) + str(gr) + str(blau))
                     if zonen.erkennen(rot, gr, blau):
-                        print(" we found a hole")
+                        #print(" we found a hole")
                         break
                     bewegen.fahre_vorwaerts()
                     bewegen.delay(50)
@@ -365,9 +365,9 @@ class bewegen():
 
     
     def fahr_max() -> int : 
+        ##print(" bin in fahre max")
         #print(" bin in fahre max")
-        print(" bin in fahre max")
-        print(usVorne.getValue())
+        #print(usVorne.getValue())
         abfrage.allgemein()
         while robot.step(timeStep) != -1 and  erkennen.groeßte_richtung():
             bewegen.fahre_vorwaerts()
@@ -384,8 +384,8 @@ class bewegen():
     '''
 
     def sfahr_max(xK:int, zK:int, richtung:int, wohin:list):    #-> int:
-        print(" bin in fahre max")
-        print("Loch? " + str(umfahren.loch()))
+        #print(" bin in fahre max")
+        #print("Loch? " + str(umfahren.loch()))
     
         # groeßterAbstand = erkennen.groeßte_richtung() 
         if  navigation.richtungMeisteUnbekannteFelder(nav, xK, zK) == 2:    # wenn links die meisten unbekannte Felder sind
@@ -401,7 +401,7 @@ class bewegen():
             #return 2
             #bewegen.correctlinks()
         else:
-            print("Vorne groeßte Richtung vorne")
+            #print("Vorne groeßte Richtung vorne")
             wohin = 0
             bewegen.felderInXRichtung(xK, zK, richtung, wohin)
             #return 0
@@ -409,28 +409,28 @@ class bewegen():
     
     def correctrechts(): 
         if abs((round(rangeImage[1216],3)) - (round(rangeImage[1344],3)))  > 0.1:
-                print("correctrechts: " + str(round(rangeImage[1216] ,3))+ " " + str(round(rangeImage[1344] ,3)))
+                #print("correctrechts: " + str(round(rangeImage[1216] ,3))+ " " + str(round(rangeImage[1344] ,3)))
                 if (round(rangeImage[1216],3)) < (round(rangeImage[1344],3)):
-                    print("correct rechts links")
+                    #print("correct rechts links")
                     bewegen.fahre_links()
                 else:
                     bewegen.fahre_rechts()
-                    print("correct rechts rechts ")
+                    #print("correct rechts rechts ")
 
 
     def correctlinks():
         if abs((round(rangeImage[1088],3)) - (round(rangeImage[1472],3))) > 0.1 :
-                print("correctlinks: " + str(round(rangeImage[1088] ,3)) + " " + str(round(rangeImage[1472] ,3)))
+                #print("correctlinks: " + str(round(rangeImage[1088] ,3)) + " " + str(round(rangeImage[1472] ,3)))
                 if (round(rangeImage[1088],3)) < (round(rangeImage[1472],3)):
-                    print("correct links rechts")
+                    #print("correct links rechts")
                     bewegen.fahre_rechts()
                 else:
                     bewegen.drehe_links()
-                    print("correct links links ")
+                    #print("correct links links ")
             
     def wand(): 
         if (round(rangeImage[1280] ,3)) < 0.045: 
-            print("rechts wand und correct")
+            #print("rechts wand und correct")
             bewegen.klein_links()
         if (round(rangeImage[1024] ,3)) < 0.045: 
             print ("links wand und correct")
@@ -443,8 +443,8 @@ class bewegen():
         # hier findet das tatsaechloche fahren statt, nach Anzahl von Feldern, die mit dem lidar gemessen werden. 
         startwertX = gps.getValues()[0]
         startwertZ = gps.getValues()[1]
-        print("StartwertX: " + str(startwertX))
-        print("StartwertZ: " + str(startwertZ))
+        #print("StartwertX: " + str(startwertX))
+        #print("StartwertZ: " + str(startwertZ))
         
         # 40: wir muessen nach links fahren
         # 50: wir muesse nach unten fahren
@@ -454,20 +454,20 @@ class bewegen():
         dahin = navigation.inWelcheRichtungFahren(richtung, wohin[0])
         anzahlFelder = navigation.inWelcheRichtungFahren(richtung, wohin[1])
 
-        print("Dahin: " + str(dahin) + " und wie viele Felder?: " + str(anzahlFelder))
+        #print("Dahin: " + str(dahin) + " und wie viele Felder?: " + str(anzahlFelder))
         
         if dahin == 40:
             while (gps.getValues()[0] > startwertX - anzahlFelder) and robot.step(timeStep) != -1 and umfahren.loch() ==False:  # un keine Bilder gesehen werden. an braucht hier nicht mehr auf Waende vorne ueberprufen, weil man ja vorher mt den Lidar die Entfernung bis zur naechsten Wand misst und nur so lange faehrt. 
                 if gps.getValues()[1] == startwertZ:
                     bewegen.fahre_vorwaerts()
                     karte.ueberpruefeFeld(xK, zK)
-                    print("Sie haben Ihr Ziel bald erreicht. Folgen Sie dem Straßenverlauf.")
+                    #print("Sie haben Ihr Ziel bald erreicht. Folgen Sie dem Straßenverlauf.")
                 elif round(gps.getValues()[1], 3) > round(startwertZ, 3):
                         bewegen.fahre_links()
-                        print("Btte faren Sie links")
+                        #print("Btte faren Sie links")
                 elif round(gps.getValues()[1], 3) < round(startwertZ, 3):
                         bewegen.fahre_rechts()
-                        print("Bitte fahren Sie rechts")
+                        #print("Bitte fahren Sie rechts")
         elif dahin == 70:
             while gps.getValues()[0] < startwertX + anzahlFelder and robot.step(timeStep) != -1 and umfahren.loch() ==False:
                 if gps.getValues()[1] == startwertZ:
@@ -475,10 +475,10 @@ class bewegen():
                     bewegen.fahre_vorwaerts()
                 elif gps.getValues()[1] > startwertZ:
                         bewegen.fahre_rechts()
-                        print("ZWert zu groß, wir korrigieren nach rechts")
+                        #print("ZWert zu groß, wir korrigieren nach rechts")
                 elif gps.getValues()[1] < startwertZ:
                         bewegen.fahre_links()
-                        print("ZWert zu klein, wir korrigieren nach links")
+                        #print("ZWert zu klein, wir korrigieren nach links")
         elif dahin == 60:
             while gps.getValues()[1] < startwertZ + anzahlFelder and robot.step(timeStep) != -1 and umfahren.loch() ==False:    
                 if gps.getValues()[0] == startwertX:
@@ -486,94 +486,94 @@ class bewegen():
                     bewegen.fahre_vorwaerts()
                 elif gps.getValues()[0] > startwertX:
                     bewegen.fahre_links()
-                    print("ZWert zu groß, wir korrigieren nach links")
+                    #print("ZWert zu groß, wir korrigieren nach links")
                 elif gps.getValues()[0] < startwertX:
                     bewegen.fahre_rechts()
-                    print("ZWert zu klein, wir korrigieren nach rechts")
+                    #print("ZWert zu klein, wir korrigieren nach rechts")
         elif dahin == 50:
             while gps.getValues()[1] > startwertZ - anzahlFelder and robot.step(timeStep) != -1 and umfahren.loch() ==False:  
                 if gps.getValues()[0] == startwertX:
                     karte.ueberpruefeFeld(xK, zK)
                     bewegen.fahre_vorwaerts()
-                    print("XWert passt, fahre vorwaerts")
+                    #print("XWert passt, fahre vorwaerts")
                 elif gps.getValues()[0] > startwertX:
                         bewegen.fahre_rechts()
-                        print("ZWert zu groß, wir korrigieren nach links")
+                        #print("ZWert zu groß, wir korrigieren nach links")
                 elif gps.getValues()[0] < startwertX:
                         bewegen.fahre_links()
-                        print("ZWert zu klein, wir korrigieren nach rechts")   
+                        #print("ZWert zu klein, wir korrigieren nach rechts")   
         if dahin == 40:
             if gps.getValues()[1] == startwertZ:
                 rangeImage = lidar.getRangeImage(); 
                 while (robot.step(timeStep) != -1) and (umfahren.loch() == False) and (erkennen.ecke()[2] != 2): 
-                    #print("in der while schleife, Wand vorne: " + str(erkennen.ecke()[2]))
+                    ##print("in der while schleife, Wand vorne: " + str(erkennen.ecke()[2]))
                     rangeImage = lidar.getRangeImage(); 
-                    print("startwertz : " + str(startwertX) + " aktuellesz: " + str(gps.getValues()[1]))
+                    #print("startwertz : " + str(startwertX) + " aktuellesz: " + str(gps.getValues()[1]))
                     karte.ueberpruefeFeld(xK, zK)
                     bewegen.fahre_vorwaerts()
-                    print("ZWert gerundet passt, fahre vorwaerts")
+                    #print("ZWert gerundet passt, fahre vorwaerts")
             elif round(gps.getValues()[1], 3) > round(startwertZ, 3):
                 while gps.getValues()[0] != startwertX:
                     bewegen.fahre_links()
-                    print("ZWert zu groß, wir korrigieren nach links")
+                    #print("ZWert zu groß, wir korrigieren nach links")
             elif round(gps.getValues()[1], 3) < round(startwertZ, 3):
                 while gps.getValues()[1] != startwertZ:
                     bewegen.fahre_rechts()
-                    print("ZWert zu klein, wir korrigieren nach rechts")
+                    #print("ZWert zu klein, wir korrigieren nach rechts")
         elif dahin == 70:
             if gps.getValues()[1] == startwertZ:
                 rangeImage = lidar.getRangeImage(); 
                 while (robot.step(timeStep) != -1) and (umfahren.loch() == False) and (erkennen.ecke()[2] != 2) and gps.getValues()[1] == startwertZ: 
-                    #print("in der while schleife, Wand vorne: " + str(erkennen.ecke()[2]))
+                    ##print("in der while schleife, Wand vorne: " + str(erkennen.ecke()[2]))
                     rangeImage = lidar.getRangeImage(); 
-                    print("startwertZ : " + str(startwertZ) + " aktuellesZ: " + str(gps.getValues()[1]))
+                    #print("startwertZ : " + str(startwertZ) + " aktuellesZ: " + str(gps.getValues()[1]))
                     karte.ueberpruefeFeld(xK, zK)
                     bewegen.fahre_vorwaerts()
-                    print("ZWert passt, fahre vorwaerts")
+                    #print("ZWert passt, fahre vorwaerts")
             elif gps.getValues()[1] > startwertZ:
                 while gps.getValues()[1] != startwertZ:
                     bewegen.fahre_rechts()
-                    print("ZWert zu groß, wir korrigieren nach links")
+                    #print("ZWert zu groß, wir korrigieren nach links")
             elif gps.getValues()[1] < startwertZ:
                 while gps.getValues()[1] != startwertZ:
                     bewegen.fahre_links()
-                    print("ZWert zu klein, wir korrigieren nach rechts")
+                    #print("ZWert zu klein, wir korrigieren nach rechts")
         elif dahin ==60:
             if gps.getValues()[0] == startwertX:
                 rangeImage = lidar.getRangeImage(); 
                 while (robot.step(timeStep) != -1) and (umfahren.loch() == False) and (erkennen.ecke()[2] != 2) and round(gps.getValues()[0], 3) == round(startwertX, 3): 
-                    #print("in der while schleife, Wand vorne: " + str(erkennen.ecke()[2]))
+                    ##print("in der while schleife, Wand vorne: " + str(erkennen.ecke()[2]))
                     rangeImage = lidar.getRangeImage(); 
-                    print("startwertX : " + str(startwertZ) + " aktuellesX: " + str(gps.getValues()[1]))
+                    #print("startwertX : " + str(startwertZ) + " aktuellesX: " + str(gps.getValues()[1]))
                     karte.ueberpruefeFeld(xK, zK)
                     bewegen.fahre_vorwaerts()
-                    print("XWert passt, fahre vorwaerts")
+                    #print("XWert passt, fahre vorwaerts")
             if gps.getValues()[0] > startwertX:
                 while gps.getValues()[0] != startwertX:
                     bewegen.fahre_links()
-                    print("ZWert zu groß, wir korrigieren nach links")
+                    #print("ZWert zu groß, wir korrigieren nach links")
             elif gps.getValues()[0] < startwertX:
                 while gps.getValues()[0] != startwertX:
                     bewegen.fahre_rechts()
-                    print("ZWert zu klein, wir korrigieren nach rechts")
+                    #print("ZWert zu klein, wir korrigieren nach rechts")
         elif dahin == 50:
             if gps.getValues()[0] == startwertX:
                 rangeImage = lidar.getRangeImage(); 
                 while (robot.step(timeStep) != -1) and (umfahren.loch() == False) and (erkennen.ecke()[2] != 2) and gps.getValues()[0] == startwertX: 
-                    #print("in der while schleife, Wand vorne: " + str(erkennen.ecke()[2]))
+                    ##print("in der while schleife, Wand vorne: " + str(erkennen.ecke()[2]))
                     rangeImage = lidar.getRangeImage(); 
-                    print("startwertZ : " + str(startwertZ) + " aktuellesZ: " + str(gps.getValues()[1]))
+                    #print("startwertZ : " + str(startwertZ) + " aktuellesZ: " + str(gps.getValues()[1]))
                     karte.ueberpruefeFeld(xK, zK)
                     bewegen.fahre_vorwaerts()
-                    print("XWert passt, fahre vorwaerts")
+                    #print("XWert passt, fahre vorwaerts")
             elif gps.getValues()[0] > startwertX:
                 while gps.getValues()[1] != startwertZ:
                     bewegen.fahre_rechts()
-                    print("ZWert zu groß, wir korrigieren nach links")
+                    #print("ZWert zu groß, wir korrigieren nach links")
             elif gps.getValues()[0] < startwertX:
                 while gps.getValues()[1] != startwertX:
                     bewegen.fahre_links()
-                    print("ZWert zu klein, wir korrigieren nach rechts")
+                    #print("ZWert zu klein, wir korrigieren nach rechts")
     """
 '''
     
@@ -601,44 +601,44 @@ class umfahren:
     def loch(): 
         image = colorSensor.getImage()
         if (usVorne.getValue() > 0.5348 and usVorne.getValue() < 0.8)  or erkennen.floorloch()==1:
-            print("Loch")
+            #print("Loch")
             while usVorne.getValue() > 0.5315 and robot.step(timeStep) != -1 and erkennen.floorloch() != 1:
                     bewegen.fahre_vorwaerts()
-                    print("Loch.delay")
+                    #print("Loch.delay")
             bewegen.stoppen()
 
             if erkennen.aussen_groesste_Richtung() == 3:
-                print("Loch-SACKGASSE: Umdrehen (doppelrechts)")
+                #print("Loch-SACKGASSE: Umdrehen (doppelrechts)")
                 bewegen.neunzigGradDrehung_rechts()
                 bewegen.neunzigGradDrehung_rechts()
 
             elif erkennen.aussen_groesste_Richtung() == 4:
-                print("Loch nach links umfahren")
+                #print("Loch nach links umfahren")
                 bewegen.neunzigGradDrehung_links()
 
             else:
-                print("Loch nach rechts umfahren")
+                #print("Loch nach rechts umfahren")
                 bewegen.neunzigGradDrehung_rechts()
 
             return True
         
     def halbwand():
-        print("hw_abfrage")
+        #print("hw_abfrage")
         if erkennen.halbwand_erk() == 1:
             """if erkennen.aussen_groesste_Richtung() == 3:
-                print("halbwand-SACKGASSE: Umdrehen (doppelrechts)")
+                #print("halbwand-SACKGASSE: Umdrehen (doppelrechts)")
                 bewegen.neunzigGradDrehung_rechts()
                 #bewegen.correctrechts()
                 bewegen.neunzigGradDrehung_rechts()
                 #bewegen.correctrechts()
             """
             if erkennen.aussen_groesste_Richtung() == 4:
-                print("halbwnad nach links umfahren")
+                #print("halbwnad nach links umfahren")
                 bewegen.neunzigGradDrehung_links()
                 #bewegen.correctlinks()
 
             else:
-                print("halbwand nach rechts umfahren")
+                #print("halbwand nach rechts umfahren")
                 bewegen.neunzigGradDrehung_rechts()
                 #bewegen.correctrechts()
             return True
@@ -649,7 +649,7 @@ class abfrage:
         umfahren.halbwand()
         bewegen.wand()
         identify.Bild()
-        print("abfrage abgeschlossen")
+        #print("abfrage abgeschlossen")
 
 
 class identify: 
@@ -668,7 +668,7 @@ class identify:
         if posY <= y or posX <= x:
             return img[posY:posY+1,posX:posX+1]
         else:
-            print("Dimensions!!!")
+            #print("Dimensions!!!")
             robot.step(timeStep)
             return None     # Error - Dimensions wrong
     
@@ -698,18 +698,19 @@ class identify:
         elif side == "l":
             img_new:np.ndarray = identify.crop_center(img)
         else:
-            print("Missing or wrong parameter for scanWhite(); side:str")
+            pass
+            #print("Missing or wrong parameter for scanWhite(); side:str")
         return self.scanWhite(img_new)
     
     def scanWhite(self, img_new:np.ndarray) -> bool:
-        #print(img_new [0, 0])         ## Debugging / testing
+        ##print(img_new [0, 0])         ## Debugging / testing
         b, g, r, a = img_new[0, 0]
         if (b > 200) and (g > 200) and (r > 200):
             return True
         return False
     
     def scanColor(self, img_new:np.ndarray) -> str:    #(schwarz) / rot / gelb / white
-        print(img_new [0, 0])         ## Debugging / testing
+        #print(img_new [0, 0])         ## Debugging / testing
         b, g, r, a = img_new[0, 0]
         if (b > 200) and (g > 200) and (r > 200):
             return "w"
@@ -836,17 +837,20 @@ class identify:
         bildC:list[int] = []        
         bildR:list[int] = []
 
-        print( "Links:" + str(erkennen.ecke()[1]))
-        print("Rechts:" + str(erkennen.ecke()[0]))
+        #print( "Links:" + str(erkennen.ecke()[1]))
+        #print("Rechts:" + str(erkennen.ecke()[0]))
         # zonen.ecke kleiner halb Feld (2) oder kleiner ein Feld (1,2)
         if erkennen.ecke()[2] == 2:             #usVorneRechts_0.getValue() < 0.2: # or True:
-            if debug: print("Überprüfe Vorne")
+            if debug: #print("Überprüfe Vorne")
+                pass
             bildR:list[int] == self.checkImg(img_c)
         if erkennen.ecke()[1] == 2:             #usHalbVorneLinks_6.getValue() < 0.7:
-            if debug: print("Überprüfe Links")
+            if debug: #print("Überprüfe Links")
+                pass
             bildL:list[int] = self.checkImg(img_l)
         if erkennen.ecke()[0] == 2:             #usHalbVorneRechts_1.getValue() < 0.7 and usVorneRechts_0.getValue() < 0.2:
-            if debug: print("Überprüfe Rechts")
+            if debug: #print("Überprüfe Rechts")
+                pass
             bildR:list[int] = self.checkImg(img_r)
         
         waende:list = erkennen.ecke()  # [rechts, links, vorne]
@@ -859,7 +863,7 @@ class identify:
             bild = ["r", str(bildR[0]), str(bildR[1]), str(bildR[2]), str(bildR[3]), str(bildR[4]), str(bildR[5])]
         
         if len(bild) > 0:
-            print("Bild auf Kamera " + str(bild[0]) + ": " + str(bild))
+            #print("Bild auf Kamera " + str(bild[0]) + ": " + str(bild))
             
             self.scanImageOld(bild[0])  # ,bild
             return True
@@ -875,7 +879,8 @@ class identify:
         img, thresh = cv2.threshold(img, 120, 255, cv2.THRESH_BINARY_INV) # Inverse threshold image (0-80 -> white; 80-255 -> black)
         contours, hierarchy = cv2.findContours(thresh, cv2.RETR_TREE, cv2.CHAIN_APPROX_SIMPLE) # Find all shapes within thresholded image
         if debug:                     #120 -255                      #cv2.CHAIN_APPROX_NONE  #SIMPLE
-            print(len(contours)) #gibt wieder wie oft wir auf ein Bild prüfen  
+            pass
+            #print(len(contours)) #gibt wieder wie oft wir auf ein Bild prüfen  
         if saveImages:
             cam_r.saveImage(imagePath + ".png", 100)
             cv2.drawContours(or_img, contours, -1, (0, 255, 0), 3)  # Erst einzeichnen und dann als Bild speichern (Vergleichsbild zu Image.png)
@@ -890,23 +895,25 @@ class identify:
             #if contArea > 200 and contArea < 900 and ratio > 0.5 and ratio < 1.5 and (x != 0 and y != 0 and x+w != 64 and y+h != 40):
             if ((contArea > 90 and contArea < 900 and ratio > 0.5 and ratio < 1.5) or ( contArea > 35 and ratio > 0.95 and ratio < 1.05)) : #sand (x != 0 and y != 0 and x+w != 64):  # y+h != 40)
                 if debug:
-                    print("Bild x;y: " + str(x) + ";" + str(y) + "  w;h: " + str(w) + ";" + str(h))
-                    print("Flaeche: " + str(contArea))
-                    print("w/h Verhaeltnis: " + str(ratio))
+                    #print("Bild x;y: " + str(x) + ";" + str(y) + "  w;h: " + str(w) + ";" + str(h))
+                    #print("Flaeche: " + str(contArea))
+                    #print("w/h Verhaeltnis: " + str(ratio))
+                    pass
                     
                 colours:list = self.countColour(o2_img)
-                print("Farben auf Kamera: " + str(colours))
+                #print("Farben auf Kamera: " + str(colours))
                 if colours == [0,0,0,0]: return ""
                 
                 timeNew = com.timeLeft
                 return [x, y, w, h, contArea, ratio]
             else:
                 if debug:
-                    print("Nichts")
-                    print("Bild x;y: " + str(x) + ";" + str(y) + "  w;h: " + str(w) + ";" + str(h))
-                    print("Flaeche: " + str(contArea))
-                    print("w/h Verhaeltnis: " + str(ratio))
-                    print("Nichts2")
+                    pass
+                    #print("Nichts")
+                    #print("Bild x;y: " + str(x) + ";" + str(y) + "  w;h: " + str(w) + ";" + str(h))
+                    #print("Flaeche: " + str(contArea))
+                    #print("w/h Verhaeltnis: " + str(ratio))
+                    #print("Nichts2")
         timeNew = com.timeLeft
         return []
     
@@ -942,7 +949,7 @@ class identify:
         '''
         teil_a:(teil | None) = karte.getTeil(int(bewegen.kästchen_x_Richtung()), int(bewegen.kästchen_z_Richtung()))
         if (teil_a == None): 
-            print("Koordinate unbekannt!!!")
+            #print("Koordinate unbekannt!!!")
         else:
             if teil_a.victims != "":     
                 return ""
@@ -957,7 +964,8 @@ class identify:
             img_r = self.getImage(cam_r)
             abst = self.abstand_r(img_r)
 
-        if debug: print(abst)
+        if debug: #print(abst)
+            pass
         
         if (abst[0] + abst[1]) > 32:
             return ""
@@ -970,10 +978,11 @@ class identify:
         count_white = colours[3]
 
         if debug or True:  # Testweise immer ausgeben
-            print("Red:    " + str(count_red))
-            print("Orange: " + str(count_orange))
-            print("Black:  " + str(count_black))
-            print("White:  " + str(count_white))
+            #print("Red:    " + str(count_red))
+            #print("Orange: " + str(count_orange))
+            #print("Black:  " + str(count_black))
+            #print("White:  " + str(count_white))
+            pass
         
         if (count_black == 0 and count_white == 0 and count_red == 0 and count_orange == 0):
             return ""   # Keine Pixel erkannt. Wahrscheinlich von Wand weggedreht
@@ -983,7 +992,8 @@ class identify:
             ## TODO TODO TODO
         
         # Wenn nicht Rechteck an Farbe erkennen
-        if debug: print("F, P, C, O")
+        if debug: #print("F, P, C, O")
+            pass
         if saveImages: cam_c.saveImage(imagePath + "_red.png", 1)
     
         
@@ -1004,10 +1014,12 @@ class identify:
         elif (int(count_orange == 0)) and (int(count_red == 0)) and (int(count_black < 100)) and (int(count_white < 400)) : 
             com.sendPos("P")
         else: 
-            print("Nicht erkennbar")
+            #print("Nicht erkennbar")
+            pass
 
         if count_white > 0 and count_black > 0:
-            print("Verhältnis: " + str(int(count_white) / int(count_black) ))
+            #print("Verhältnis: " + str(int(count_white) / int(count_black) ))
+            pass
         
         try:
             img_c:np.ndarray = np.frombuffer(cam_c.getImage(), np.uint8).reshape((cam_c.getHeight(), cam_c.getWidth(), 4))
@@ -1038,14 +1050,14 @@ class identify:
         return "U"
         
     def scanImageOld(self, img_side:str):
-        print("Bild auf Seite: " + str(img_side))
+        #print("Bild auf Seite: " + str(img_side))
         bewegen.stoppen()
         bewegen.delay(30)
         
         if img_side == "c": 
             colours:list = self.countColour(self.getImage(cam_c))
             img_c = self.getImage(cam_c)
-            print("Farben auf Kamera 'C': " + str(colours))
+            #print("Farben auf Kamera 'C': " + str(colours))
         
             robot.step(timeStep)
             bewegen.delay(1000)
@@ -1078,7 +1090,7 @@ class identify:
         if img_side == "r": 
             colours:list = self.countColour(self.getImage(cam_r))
             img_r = self.getImage(cam_r)
-            print("Farben auf Kamera 'R': " + str(colours))
+            #print("Farben auf Kamera 'R': " + str(colours))
         
             robot.step(timeStep)
             bewegen.delay(1000)
@@ -1111,7 +1123,7 @@ class identify:
         if img_side == "l": 
             colours:list = self.countColour(self.getImage(cam_l))
             img_l = self.getImage(cam_l)
-            print("Farben auf Kamera 'C': " + str(colours))
+            #print("Farben auf Kamera 'C': " + str(colours))
         
             robot.step(timeStep)
             bewegen.delay(1000)
@@ -1170,7 +1182,7 @@ class teil:
     def __eq__(self, __o: object) -> bool:
         try:
             #__o:teil = __o
-            #print("Vergleiche: " + str(self.x) + ":" + str(self.y) + " - " + str(__o.x) + ":" + str(__o.y))
+            ##print("Vergleiche: " + str(self.x) + ":" + str(self.y) + " - " + str(__o.x) + ":" + str(__o.y))
             return (self.x, self.z) == (__o.x, __o.z)
         except AttributeError:
             return NotImplemented
@@ -1206,41 +1218,41 @@ class map:
         return None
 
     def richtung(self, x: int, y: int) -> int:
-        print(str(x) + " " + str(y) + " " + str(self.letztesX) + " " + str(self.letztesY))
+        #print(str(x) + " " + str(y) + " " + str(self.letztesX) + " " + str(self.letztesY))
 
         if(y < self.letztesY and x == self.letztesX):
 
-            print("wir sind nach oben gefahren")
+            #print("wir sind nach oben gefahren")
             return 10
             # das, was der Roboter vorne sieht, muss nicht verschoben werden
 
         elif(y > self.letztesY and x == self.letztesX):
 
-            print("wir sind nach unten gefahren")
+            #print("wir sind nach unten gefahren")
             return -10
             # das, was der Roboter vorne sieht, muss um zwei nach rechts oder links verschoben werden
     
         elif(x < self.letztesX and y == self.letztesY):  
         
-           print("wir sind nach links gefahren")
+           #print("wir sind nach links gefahren")
            return 20
             # das, was der Roboter jetzt vorne sieht, muss um einen nach links geschoben werden
             
         elif(x > self.letztesX and y == self.letztesY):
 
-            print("wir sind nach rechts gefahren")
+            #print("wir sind nach rechts gefahren")
             return -20
             # das, was der Roboter vorne sieht, muss um einen nach rechts verschoben werden
         return 0
     
     def ueberpruefeFeld(self, x:int, y:int):
-        print("Checking Position: " + str(x) + " - " + str(y))
+        #print("Checking Position: " + str(x) + " - " + str(y))
         # startDrehung = rotationsSensorRechts.getValue()
         if(x == self.letztesX and y == self.letztesY):
             return
 
         if(teil(x, y) in self.tiles):
-            #print("Schon in der Tiles-Liste")
+            ##print("Schon in der Tiles-Liste")
             return 
         self.neuesTeil(False)
 
@@ -1261,31 +1273,31 @@ class map:
         #if bewegen.delay(500):
         #    return
 
-        print(str(bewegen.kästchen_x_Richtung()) + " - " + str(bewegen.kästchen_z_Richtung()) + " wurde erkannt")
+        #print(str(bewegen.kästchen_x_Richtung()) + " - " + str(bewegen.kästchen_z_Richtung()) + " wurde erkannt")
         richtung:int = self.richtung(bewegen.kästchen_x_Richtung(),  bewegen.kästchen_z_Richtung())
         self.letztesX:int = bewegen.kästchen_x_Richtung()    
         self.letztesY:int = bewegen.kästchen_z_Richtung()
         tile = teil(self.letztesX, self.letztesY)
         if tile in self.tiles:  
-            print("In Listes")
+            #print("In Listes")
             return None
         self.tiles.append(tile)
         """
         for i in [-2,-1,0]:   # ,1    # hintere Sensoren ignorieren
             if(zonen.ecke()[i+2] == 2):
-                print("Richtung: " + str(richtung) + " Wert i: " + str(i))
+                #print("Richtung: " + str(richtung) + " Wert i: " + str(i))
                 stelle:int = richtung + i #self.verschiebenBerechnen(richtung, i)
                 if (stelle == 8) or (stelle == -11) or (stelle == 21) or (stelle == -20):
-                    print("Wand Rechts")
+                    #print("Wand Rechts")
                     tile.wandRechts = True
                 elif (stelle == 9) or (stelle == -12) or (stelle == 20) or (stelle == -19):
-                    print("Wand Links")
+                    #print("Wand Links")
                     tile.wandLinks = True
                 elif (stelle == 10) or (stelle == -9) or (stelle == 18) or (stelle == -21):
-                    print("Wand Oben")
+                    #print("Wand Oben")
                     tile.wandOben = True
                 elif (stelle == 11) or (stelle == -10) or (stelle == 19) or (stelle == -22):
-                    print("Wand Unten")
+                    #print("Wand Unten")
                     tile.wandUnten = True
         """            
             # Bilder sind auch richtungsabhängig
@@ -1324,7 +1336,7 @@ class map:
         """
         #bewegen.fahre_zurueck()
         #bewegen.delay(500)
-        print("Verlasse neuesTeil")
+        #print("Verlasse neuesTeil")
         return tile
         pass 
     
@@ -1353,7 +1365,7 @@ class map:
         arrayX:int = self.stelleImArrayBerechnen(self.groeßtesX +1, self.kleinstesX) +1
         arrayY:int = self.stelleImArrayBerechnen(self.groeßtesY +1, self.kleinstesY) +1
         self.map:np.ndarray = np.zeros((arrayY,arrayX), int)     # Besser so?
-        print("X: " + str(arrayX) + " - Y: " + str(arrayY))
+        #print("X: " + str(arrayX) + " - Y: " + str(arrayY))
         #for i in range(self.stelleImArrayBerechnen(self.groeßtesX +1, self.kleinstesX) -1):
         #    y:list = []
         #    for j in range(self.stelleImArrayBerechnen(self.groeßtesY +1, self.kleinstesY) -1):
@@ -1368,13 +1380,13 @@ class map:
         #    self.map[i][len(self.map)-1]
 
 
-        print(self.map[0][0])
+        #print(self.map[0][0])
 
         t:teil
         for t in self.tiles:
             xStelle = self.stelleImArrayBerechnen((t.x), self.kleinstesX)
             yStelle = self.stelleImArrayBerechnen((t.y), self.kleinstesY) 
-            #print(str(t.x) + ":" + str(t.y) + " - " + str(xStelle) + ":" + str(yStelle))
+            ##print(str(t.x) + ":" + str(t.y) + " - " + str(xStelle) + ":" + str(yStelle))
             #robot.step(timeStep)
             if t.start:
                 self.map[yStelle + 1][xStelle + 1] = 5
@@ -1469,10 +1481,10 @@ class map:
                 self.map[yStelle + 3][xStelle + 3] = 9
                 
 
-        print(self.map)
+        #print(self.map)
         #com.sendMap(self.map)
         #for x in self.map:
-        #    print(str(self.map[x]))
+        #    #print(str(self.map[x]))
 class comunication:
     mapSend = False
     rec = None
@@ -1493,13 +1505,14 @@ class comunication:
     def sendPos(self, victimType:str):
         a:(teil | None) = karte.getTeil(int(bewegen.kästchen_x_Richtung()), int(bewegen.kästchen_z_Richtung()))
         if (a == None):
-            print("Koordinate unbekannt!!!")
+            #print("Koordinate unbekannt!!!")
+            pass
         else:
             a.victims = victimType
         if victimType.isspace():
-            print("Fehler: Kein VictimType angegeben, abbrechen")
+            #print("Fehler: Kein VictimType angegeben, abbrechen")
             return
-        print("Position für " + victimType + " wird gesendet")
+        #print("Position für " + victimType + " wird gesendet")
         bewegen.delay(1500)
         self.send(struct.pack("i i c", int(gps.getValues()[0] * 100), int(gps.getValues()[2] * 100), bytes(victimType, "utf-8")))
         bewegen.delay(1500)
@@ -1553,8 +1566,8 @@ class comunication:
                     self.onChangePoints(self.score, tup[1])
                 self.score = float(tup[1])
                 self.timeLeft = int(tup[2])
-                #print(self.timeLeft)
-                #print(self.timeLeft <= endGameTime)
+                ##print(self.timeLeft)
+                ##print(self.timeLeft <= endGameTime)
                 if(self.timeLeft <= endGameTime):
                     self.onGameEnd()
                 if(self.timeLeft <= (self.maxTime / 3) *2 and not allowZone2):
@@ -1562,23 +1575,24 @@ class comunication:
                 if(self.timeLeft <= (self.maxTime / 3) and allowZone2 and not allowZone3):
                     allowZone3 = True
             else:
-                print(tup)
+                pass
+                #print(tup)
             self.rec.nextPacket()
         return 0
     
     def onLOP(self):
-        print("LOP")
+        #print("LOP")
         pass
 
     def onChangePoints(self, vorher:int, nachher:int):
-        print("Von " + str(vorher) + " zu " + str(nachher))
+        #print("Von " + str(vorher) + " zu " + str(nachher))
         pass
 
     def onGameEnd(self):
         if self.mapSend: 
             self.sendEnd()
             return 
-        print("Beende die Runde")
+        #print("Beende die Runde")
         karte.uebersetzung()
         if saveMap: karte.speichern(karte.map)
         self.sendMap(karte.map)
@@ -1618,35 +1632,35 @@ class map:
         return None
 
     def richtung(self, x: int, y: int) -> int:
-        print(str(x) + " " + str(y) + " " + str(self.letztesX) + " " + str(self.letztesY))
+        #print(str(x) + " " + str(y) + " " + str(self.letztesX) + " " + str(self.letztesY))
 
         if(y < self.letztesY and x == self.letztesX):
 
-            print("wir sind nach oben gefahren")
+            #print("wir sind nach oben gefahren")
             return 10
             # das, was der Roboter vorne sieht, muss nicht verschoben werden
 
         elif(y > self.letztesY and x == self.letztesX):
 
-            print("wir sind nach unten gefahren")
+            #print("wir sind nach unten gefahren")
             return -10
             # das, was der Roboter vorne sieht, muss um zwei nach rechts oder links verschoben werden
     
         elif(x < self.letztesX and y == self.letztesY):  
         
-           print("wir sind nach links gefahren")
+           #print("wir sind nach links gefahren")
            return 20
             # das, was der Roboter jetzt vorne sieht, muss um einen nach links geschoben werden
             
         elif(x > self.letztesX and y == self.letztesY):
 
-            print("wir sind nach rechts gefahren")
+            #print("wir sind nach rechts gefahren")
             return -20
             # das, was der Roboter vorne sieht, muss um einen nach rechts verschoben werden
         return 0
     
     def ueberpruefeFeld(self, x:int, y:int):
-        print("Checking Position: " + str(x) + " - " + str(y))
+        #print("Checking Position: " + str(x) + " - " + str(y))
         # startDrehung = rotationsSensorRechts.getValue()
         if(x == self.letztesX and y == self.letztesY):
             #richtung:int = self.richtung(bewegen.kästchen_x_Richtung(),  bewegen.kästchen_z_Richtung())
@@ -1654,7 +1668,7 @@ class map:
             return
 
         if(teil(x, y) in self.tiles):
-            #print("Schon in der Tiles-Liste")
+            ##print("Schon in der Tiles-Liste")
             return 
         self.neuesTeil(False)
 
@@ -1675,13 +1689,13 @@ class map:
         #if bewegen.delay(500):
         #    return
 
-        print(str(bewegen.kästchen_x_Richtung()) + " - " + str(bewegen.kästchen_z_Richtung()) + " wurde erkannt")
+        #print(str(bewegen.kästchen_x_Richtung()) + " - " + str(bewegen.kästchen_z_Richtung()) + " wurde erkannt")
         richtung:int = self.richtung(bewegen.kästchen_x_Richtung(),  bewegen.kästchen_z_Richtung())
         self.letztesX:int = bewegen.kästchen_x_Richtung()    
         self.letztesY:int = bewegen.kästchen_z_Richtung()
         tile = teil(self.letztesX, self.letztesY)
         if tile in self.tiles:  
-            print("In Listes")
+            #print("In Listes")
             return None
         self.tiles.append(tile)
         if ((richtung == 10 or richtung == -10) and self.letztesX == nav.anfangsX) or ((richtung == 20 or richtung == -20) and self.letztesY == nav.anfangsZ):
@@ -1692,19 +1706,19 @@ class map:
         """
         for i in [-2,-1,0]:   # ,1    # hintere Sensoren ignorieren
             if(zonen.ecke()[i+2] == 2):
-                print("Richtung: " + str(richtung) + " Wert i: " + str(i))
+                #print("Richtung: " + str(richtung) + " Wert i: " + str(i))
                 stelle:int = richtung + i #self.verschiebenBerechnen(richtung, i)
                 if (stelle == 8) or (stelle == -11) or (stelle == 21) or (stelle == -20):
-                    print("Wand Rechts")
+                    #print("Wand Rechts")
                     tile.wandRechts = True
                 elif (stelle == 9) or (stelle == -12) or (stelle == 20) or (stelle == -19):
-                    print("Wand Links")
+                    #print("Wand Links")
                     tile.wandLinks = True
                 elif (stelle == 10) or (stelle == -9) or (stelle == 18) or (stelle == -21):
-                    print("Wand Oben")
+                    #print("Wand Oben")
                     tile.wandOben = True
                 elif (stelle == 11) or (stelle == -10) or (stelle == 19) or (stelle == -22):
-                    print("Wand Unten")
+                    #print("Wand Unten")
                     tile.wandUnten = True
         """            
             # Bilder sind auch richtungsabhängig
@@ -1743,7 +1757,7 @@ class map:
         """
         #bewegen.fahre_zurueck()
         #bewegen.delay(500)
-        print("Verlasse neuesTeil")
+        #print("Verlasse neuesTeil")
         return tile
         pass 
     
@@ -1772,7 +1786,7 @@ class map:
         arrayX:int = self.stelleImArrayBerechnen(self.groeßtesX +1, self.kleinstesX) +1
         arrayY:int = self.stelleImArrayBerechnen(self.groeßtesY +1, self.kleinstesY) +1
         self.map:np.ndarray = np.zeros((arrayY,arrayX), int)     # Besser so?
-        print("X: " + str(arrayX) + " - Y: " + str(arrayY))
+        #print("X: " + str(arrayX) + " - Y: " + str(arrayY))
         #for i in range(self.stelleImArrayBerechnen(self.groeßtesX +1, self.kleinstesX) -1):
         #    y:list = []
         #    for j in range(self.stelleImArrayBerechnen(self.groeßtesY +1, self.kleinstesY) -1):
@@ -1787,13 +1801,13 @@ class map:
         #    self.map[i][len(self.map)-1]
 
 
-        print(self.map[0][0])
+        #print(self.map[0][0])
 
         t:teil
         for t in self.tiles:
             xStelle = self.stelleImArrayBerechnen((t.x), self.kleinstesX)
             yStelle = self.stelleImArrayBerechnen((t.y), self.kleinstesY) 
-            #print(str(t.x) + ":" + str(t.y) + " - " + str(xStelle) + ":" + str(yStelle))
+            ##print(str(t.x) + ":" + str(t.y) + " - " + str(xStelle) + ":" + str(yStelle))
             #robot.step(timeStep)
             if t.start:
                 self.map[yStelle + 1][xStelle + 1] = 5
@@ -1888,10 +1902,10 @@ class map:
                 self.map[yStelle + 3][xStelle + 3] = 9
                 
 
-        print(self.map)
+        #print(self.map)
         #com.sendMap(self.map)
         #for x in self.map:
-        #    print(str(self.map[x]))
+        #    #print(str(self.map[x]))
 
     
 class navigation:
@@ -1915,24 +1929,24 @@ class navigation:
         self.anfangsX = x
         self.anfangsZ = z
         
-        print("AnfangsX: " + str(self.anfangsX) + " anfangsZ: " + str(self.anfangsZ))
+        #print("AnfangsX: " + str(self.anfangsX) + " anfangsZ: " + str(self.anfangsZ))
         # self.groeßeRaumAktuell = [self.teilX,self.teilZ]
         # self.flaecheraumAktuell = self.groeßeRaumAktuell[0] * self.groeßeRaumAktuell[1]
     
     def anzahlFelderVonHier(self, case:int, richtung:int):   
         jetztX = bewegen.kästchen_x_Richtung()
         jetztZ = bewegen.kästchen_z_Richtung()
-        print("case: " + str(case) + " richtung: " + str(richtung))
+        #print("case: " + str(case) + " richtung: " + str(richtung))
         if case == 0:
             if erkennen.ecke()[0] != 9 and erkennen.ecke()[1] == 9:
-                print("Rechts Wand, links nicht")
+                #print("Rechts Wand, links nicht")
                 if rangeImage[1024] != float('inf'):
                     self.groeßeRaumAktuell = self.groeßeRaumAktuell + int((round(rangeImage[1024], 3) / lidarFeldlaenge))
                 else: 
-                    print("Unendlich viel Abstand zur naechsten Wand")
+                    #print("Unendlich viel Abstand zur naechsten Wand")
                     #self.groeßeRaumAktuell = self.groeßeRaumAktuell + int(round(maxAbstandLidar), 3 / lidarFeldlaenge)
                     self.groeßeRaumAktuell = self.groeßeRaumAktuell + 7
-                print("neu dazu gekommene Felder: " + str(int((round(rangeImage[1024], 3) / lidarFeldlaenge))))
+                #print("neu dazu gekommene Felder: " + str(int((round(rangeImage[1024], 3) / lidarFeldlaenge))))
                 if richtung == 10 or richtung == -10: 
                     if rangeImage[1024] != float('inf'):
                         c = int((round(rangeImage[1024], 3) / lidarFeldlaenge))
@@ -1942,7 +1956,7 @@ class navigation:
                         if i != 0:
                             t = teil((jetztX - i), jetztZ)
                             self.geseheneTiles.append(t)
-                    print("Moving onn")
+                    #print("Moving onn")
                 
                 elif richtung == 20 or richtung == -20:
                     if rangeImage[1024] != float('inf'):
@@ -1956,7 +1970,7 @@ class navigation:
             
             elif erkennen.ecke()[1] != 9 and erkennen.ecke()[0] == 9:
                 self.groeßeRaumAktuell = self.groeßeRaumAktuell + int((round(rangeImage[1280], 3) / lidarFeldlaenge))
-                print("neu dazu gekommene Felder: " + str(int((round(rangeImage[1280], 3) / lidarFeldlaenge))))
+                #print("neu dazu gekommene Felder: " + str(int((round(rangeImage[1280], 3) / lidarFeldlaenge))))
                 if richtung == 10 or richtung == -10: 
                     if rangeImage[1280] != float ('inf'):
                         c = int((round(rangeImage[1280], 3) / lidarFeldlaenge))
@@ -1979,7 +1993,7 @@ class navigation:
             
             elif erkennen.ecke()[0] == 9 and erkennen.ecke()[1] == 9:
                 self.groeßeRaumAktuell = self.groeßeRaumAktuell + int(((round(rangeImage[1024], 3) / lidarFeldlaenge)) + int((round(rangeImage[1280], 3) / lidarFeldlaenge)))
-                print("neu dazu gekommene Felder: " + str(int((round(rangeImage[1024], 3) / lidarFeldlaenge))))
+                #print("neu dazu gekommene Felder: " + str(int((round(rangeImage[1024], 3) / lidarFeldlaenge))))
                 if richtung == 10 or richtung == -10:
                     if rangeImage[1024] != float('inf'):
                         c = int((round(rangeImage[1024], 3) / lidarFeldlaenge))
@@ -2003,7 +2017,7 @@ class navigation:
             t = teil(jetztX, jetztZ)
             if t not in self.geseheneTiles:
                 self.groeßeRaumAktuell  += 1
-                print("Wir haben dieses Feld noch nicht gesehen")
+                #print("Wir haben dieses Feld noch nicht gesehen")
             if erkennen.ecke()[0] != 9 and erkennen.ecke()[1] == 9:
                 if richtung == 10:
                     c = length_hint(self.geseheneTiles)
@@ -2016,7 +2030,7 @@ class navigation:
                         if hilfsteil not in self.geseheneTiles:
                             self.groeßeRaumAktuell += 1
                             self.geseheneTiles.append(hilfsteil)
-                            print("Dieses Feld wurde zu gesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
+                            #print("Dieses Feld wurde zu gesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
     
                 if richtung == - 10:
                     c = length_hint(self.geseheneTiles)
@@ -2029,7 +2043,7 @@ class navigation:
                         if hilfsteil not in self.geseheneTiles:
                             self.groeßeRaumAktuell += 1
                             self.geseheneTiles.append(hilfsteil)
-                            print("Dieses Feld wurde zu gesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
+                            #print("Dieses Feld wurde zu gesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
     
                
                 if richtung == 20:
@@ -2043,7 +2057,7 @@ class navigation:
                         if hilfsteil not in self.geseheneTiles:
                             self.groeßeRaumAktuell += 1
                             self.geseheneTiles.append(hilfsteil)
-                            print("Dieses Feld wurde zu gesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
+                            #print("Dieses Feld wurde zu gesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
     
                 if richtung == - 20:
                     c = length_hint(self.geseheneTiles)
@@ -2056,7 +2070,7 @@ class navigation:
                         if hilfsteil not in self.geseheneTiles:
                             self.groeßeRaumAktuell += 1
                             self.geseheneTiles.append(hilfsteil)
-                            print("Dieses Feld wurde zu gesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
+                            #print("Dieses Feld wurde zu gesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
     
            
             if erkennen.ecke()[1] != 9 and erkennen.ecke()[0] == 9:
@@ -2071,7 +2085,7 @@ class navigation:
                         if hilfsteil not in self.geseheneTiles:
                             self.groeßeRaumAktuell += 1
                             self.geseheneTiles.append(hilfsteil)
-                            print("Dieses Feld wurde zu gesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
+                            #print("Dieses Feld wurde zu gesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
     
     
                 if richtung == - 10:
@@ -2085,7 +2099,7 @@ class navigation:
                         if hilfsteil not in self.geseheneTiles:
                             self.groeßeRaumAktuell += 1
                             self.geseheneTiles.append(hilfsteil)
-                            print("Dieses Feld wurde zu gesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
+                            #print("Dieses Feld wurde zu gesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
     
                
                 if richtung == 20:
@@ -2099,7 +2113,7 @@ class navigation:
                         if hilfsteil not in self.geseheneTiles:
                             self.groeßeRaumAktuell += 1
                             self.geseheneTiles.append(hilfsteil)
-                            print("Dieses Feld wurde zu gesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
+                            #print("Dieses Feld wurde zu gesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
     
                 if richtung == - 20:
                     c = length_hint(self.geseheneTiles)
@@ -2112,7 +2126,7 @@ class navigation:
                         if hilfsteil not in self.geseheneTiles:
                             self.groeßeRaumAktuell += 1
                             self.geseheneTiles.append(hilfsteil)
-                            print("Dieses Feld wurde zu gesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
+                            #print("Dieses Feld wurde zu gesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
     
             
             if erkennen.ecke()[1] == 9 and erkennen.ecke()[0] == 9:
@@ -2131,14 +2145,14 @@ class navigation:
                         if hilfsteil not in self.geseheneTiles:
                             self.groeßeRaumAktuell += 1
                             self.geseheneTiles.append(hilfsteil)
-                            print("Dieses Feld wurde zu gesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
+                            #print("Dieses Feld wurde zu gesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
     
                     for i in range(e):
                         hilfsteil = teil((jetztX + (i + 1)), jetztZ)
                         if hilfsteil not in self.geseheneTiles:
                             self.groeßeRaumAktuell += 1
                             self.geseheneTiles.append(hilfsteil)
-                            print("Dieses Feld wurde zu gesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
+                            #print("Dieses Feld wurde zu gesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
     
     
                 if richtung == - 10:
@@ -2158,14 +2172,14 @@ class navigation:
                         if hilfsteil not in self.geseheneTiles:
                             self.groeßeRaumAktuell += 1
                             self.geseheneTiles.append(hilfsteil)
-                            print("Dieses Feld wurde zu gesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
+                            #print("Dieses Feld wurde zu gesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
     
                     for i in range(e):
                         hilfsteil = teil((jetztX - (i + 1)), jetztZ)
                         if hilfsteil not in self.geseheneTiles:
                             self.groeßeRaumAktuell += 1
                             self.geseheneTiles.append(hilfsteil)
-                            print("Dieses Feld wurde zu gesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
+                            #print("Dieses Feld wurde zu gesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
     
                
                 if richtung == 20:
@@ -2183,14 +2197,14 @@ class navigation:
                         if hilfsteil not in self.geseheneTiles:
                             self.groeßeRaumAktuell += 1
                             self.geseheneTiles.append(hilfsteil)
-                            print("Dieses Feld wurde zu gesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
+                            #print("Dieses Feld wurde zu gesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
     
                     for i in range(e):
                         hilfsteil = teil((jetztX + (i + 1)), jetztZ)
                         if hilfsteil not in self.geseheneTiles:
                             self.groeßeRaumAktuell += 1
                             self.geseheneTiles.append(hilfsteil)
-                            print("Dieses Feld wurde zu gesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
+                            #print("Dieses Feld wurde zu gesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
     
                 if richtung == - 20:
                     c = length_hint(self.geseheneTiles)
@@ -2207,17 +2221,17 @@ class navigation:
                         if hilfsteil not in self.geseheneTiles:
                             self.groeßeRaumAktuell += 1
                             self.geseheneTiles.append(hilfsteil)
-                            print("Dieses Feld wurde zu gesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
+                            #print("Dieses Feld wurde zu gesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
     
                     for i in range(e):
                         hilfsteil = teil(jetztX, jetztZ - (i + 1))
                         if hilfsteil not in self.geseheneTiles:
                             self.groeßeRaumAktuell += 1
                             self.geseheneTiles.append(hilfsteil)
-                            print("Dieses Feld wurde zu gesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
+                            #print("Dieses Feld wurde zu gesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
     
             
-            print("GroeßeRaumaktuell: " + str(self.groeßeRaumAktuell))
+            #print("GroeßeRaumaktuell: " + str(self.groeßeRaumAktuell))
            
 
     
@@ -2226,7 +2240,7 @@ class navigation:
         c = length_hint(tilesInMap)
         for i in range(c):
             self.besuchteTiles.append(tilesInMap[i])
-            print("Besuchtes Feld: x: " + str(self.besuchteTiles[i].x) + " z: " + str(self.besuchteTiles[i].z) )
+            #print("Besuchtes Feld: x: " + str(self.besuchteTiles[i].x) + " z: " + str(self.besuchteTiles[i].z) )
         #if self.letzterRaum == 3:
         #    d = length_hint(self.besuchteTiles)
             #for i in range(d):
@@ -2234,7 +2248,7 @@ class navigation:
                      # Stellen aendern sch ja, also beim ersten Raum nicht, aber nach dem zweiten Raum sind ja die Felder in der besuchtenTiles Liste verrutscht? Auf jeden Fall die gleichen Felder aus der besuchtenTiles lIste
     def gesehenenAnteilRaum(self, x:int, z:int, listeFelder:list) -> float:
         self.groeßeRaumAktuell += anzahlStartFelder
-        print("Anzahl Felder im Raum: " + str(self.groeßeRaumAktuell))
+        #print("Anzahl Felder im Raum: " + str(self.groeßeRaumAktuell))
         self.aktuelleFelderInRaumFuellen(listeFelder)
         c = length_hint(self.besuchteTiles)
         self.anteilGesehen = c / self.groeßeRaumAktuell
@@ -2249,27 +2263,27 @@ class navigation:
         
         d = length_hint(self.unbekannteTiles)
         for i in range(d):
-            print("Fahre zu unbekanntem Feld Nr. " + str(i))
+            #print("Fahre zu unbekanntem Feld Nr. " + str(i))
             bewegen.fahreZuFeld(self.unbekannteTiles[i].x, self.unbekannteTiles[i].z)
         """
         xAnzahl = self.groeßeRaumAktuell[0] + 1
         zAnzahl = self.groeßeRaumAktuell[1] + 1
-        print("xAnzahl: " + str(xAnzahl) + " zAnzahl: " + str(zAnzahl))
+        #print("xAnzahl: " + str(xAnzahl) + " zAnzahl: " + str(zAnzahl))
         d = length_hint(tilesInMaps)
-        print("Besuchte Felder:")
+        #print("Besuchte Felder:")
         for i in range(d):
-            print(str(tilesInMaps[i].x) + " " + str(tilesInMaps[i].z))
+            #print(str(tilesInMaps[i].x) + " " + str(tilesInMaps[i].z))
         for i in range(xAnzahl):
             for g in range(zAnzahl):
                 if teil(i, g) not in tilesInMaps:
                     if (i==0 and g ==0) or (i == self.anfangsX and i == self.anfangsZ):
                         pass
                     else:
-                        print("wir kennen das Feld mit x " + str(i) + " und z " + str(g) + " nicht")
+                        #print("wir kennen das Feld mit x " + str(i) + " und z " + str(g) + " nicht")
                         self.unbekannteTiles.append(teil(i, g))
         c = length_hint(self.unbekannteTiles)
         for i in range(c):
-            print("Auf zu neuen Ufern!")
+            #print("Auf zu neuen Ufern!")
             bewegen.fahreZuFeld(self.unbekannteTiles[i].x, self.unbekannteTiles[i].z)
         """
         
@@ -2300,7 +2314,7 @@ class navigation:
         # 60: wir muessen nach oben fahren 
         # 70: wir muesssen nach rechts fahren
 
-        print("Roboter ist nach " + str(richtung) + "gefahren. Er soll nach: " + str(wohin))
+        #print("Roboter ist nach " + str(richtung) + "gefahren. Er soll nach: " + str(wohin))
         if richtung == 10 and wohin == 1:
             return 40   
         elif richtung == 20 and wohin == 1:
@@ -2348,7 +2362,7 @@ class navigation:
             e = 7
         else:
             e = int(round(rangeImage[1024], 3) / lidarFeldlaenge)
-        print(str(float(rangeImage[1152])))
+        #print(str(float(rangeImage[1152])))
         if str(float(rangeImage[1152])) == str(float('inf')) and str(float(rangeImage[1153] ))== str(float('inf')):
             #f = int(round(lidar.getMaxRange(), 3) / lidarFeldlaenge)
             f = 7
@@ -2373,7 +2387,7 @@ class navigation:
                     hilfsteil = teil(xj, (zj + (i + 1)))
                     if hilfsteil not in self.geseheneTiles:
                         ungeseheneTeileVorne += 1
-            print("nach oben, ungeseheneTeile rechts: " + str(ungeseheneTeileRechts) + " links: " + str(ungeseheneTeileLinks) + " vorne: " + str(ungeseheneTeileVorne))
+            #print("nach oben, ungeseheneTeile rechts: " + str(ungeseheneTeileRechts) + " links: " + str(ungeseheneTeileLinks) + " vorne: " + str(ungeseheneTeileVorne))
                         
             
         elif richtung == -10:    # nach unten gefahren
@@ -2390,7 +2404,7 @@ class navigation:
                 hilfsteil = teil(xj, (zj - (i + 1)))
                 if hilfsteil not in self.geseheneTiles:
                     ungeseheneTeileVorne += 1
-            print("nach unten, ungeseheneTeile rechts: " + str(ungeseheneTeileRechts) + " links: " + str(ungeseheneTeileLinks) + " vorne: " + str(ungeseheneTeileVorne))
+            #print("nach unten, ungeseheneTeile rechts: " + str(ungeseheneTeileRechts) + " links: " + str(ungeseheneTeileLinks) + " vorne: " + str(ungeseheneTeileVorne))
             
         elif richtung == 20:    # nach links gefahren, also rechts ist oben aus Karte
             for i in range(d):
@@ -2407,7 +2421,7 @@ class navigation:
                 hilfsteil = teil((xj - (i + 1)), zj)
                 if hilfsteil not in self.geseheneTiles:
                     ungeseheneTeileVorne += 1
-            print("nach links, ungeseheneTeile rechts: " + str(ungeseheneTeileRechts) + " links: " + str(ungeseheneTeileLinks) + " vorne: " + str(ungeseheneTeileVorne))
+            #print("nach links, ungeseheneTeile rechts: " + str(ungeseheneTeileRechts) + " links: " + str(ungeseheneTeileLinks) + " vorne: " + str(ungeseheneTeileVorne))
             
         elif richtung == -20:    # nach rechts gefahren, also rechts ist unten aus Karte
             for i in range(d):
@@ -2423,17 +2437,17 @@ class navigation:
                 hilfsteil = teil((xj + (i +1)), zj)
                 if hilfsteil not in self.geseheneTiles:
                     ungeseheneTeileVorne += 1
-            print("nach rechts, ungeseheneTeile rechts: " + str(ungeseheneTeileRechts) + " links: " + str(ungeseheneTeileLinks) + " vorne: " + str(ungeseheneTeileVorne))
+            #print("nach rechts, ungeseheneTeile rechts: " + str(ungeseheneTeileRechts) + " links: " + str(ungeseheneTeileLinks) + " vorne: " + str(ungeseheneTeileVorne))
             
     
         if ungeseheneTeileLinks > ungeseheneTeileRechts and ungeseheneTeileLinks > ungeseheneTeileVorne:
-            print("groeßte Richtung links")
+            #print("groeßte Richtung links")
             return [2, ungeseheneTeileLinks]
         elif ungeseheneTeileRechts > ungeseheneTeileLinks and ungeseheneTeileRechts > ungeseheneTeileVorne:
-            print("groeßte Richtung rechts")
+            #print("groeßte Richtung rechts")
             return [1, ungeseheneTeileRechts]
         else:
-            print("groeßte Richtung vorne")
+            #print("groeßte Richtung vorne")
             return [3, ungeseheneTeileVorne]
 '''
         
@@ -2454,11 +2468,11 @@ cam_img_r = np.frombuffer( img_r , np.uint8).reshape(cam_r.getHeight(), cam_r.ge
 cam = identify()
 
 #nav:navigation = navigation(bewegen.kästchen_x_Richtung(), bewegen.kästchen_z_Richtung())
-print("Navigatoins-Objekt erstellt")
+#print("Navigatoins-Objekt erstellt")
 
 com = comunication()
 '''
-print("jetzt werden die startfelder gemessen: ")
+#print("jetzt werden die startfelder gemessen: ")
 if erkennen.ecke()[0] != 9 and erkennen.ecke()[1] == 9:
     if rangeImage[1024] != float('inf') and rangeImage[1025] != float('inf'):
         anzahlStartFelder = int(round(rangeImage[1024], 3) / lidarFeldlaenge)
@@ -2472,7 +2486,7 @@ elif erkennen.ecke()[1] != 9 and erkennen.ecke()[0] == 9:
 elif erkennen.ecke()[0] == 9 and erkennen.ecke()[1] == 9:
     if rangeImage[1024] != float('inf') and rangeImage[1025] != float('inf') and rangeImage[1280] != float('inf') and rangeImage[1281] != float('inf'):
         anzahlStartFelder = int((round(rangeImage[1024], 3) / lidarFeldlaenge)) + int((round(rangeImage[1280], 3) / lidarFeldlaenge))
-print("AnzahlStartfelder: " + str(anzahlStartFelder))
+#print("AnzahlStartfelder: " + str(anzahlStartFelder))
 '''
 
 
@@ -2494,43 +2508,43 @@ while robot.step(timeStep) != -1:
     cam_img_r = np.frombuffer( img_r , np.uint8).reshape(cam_r.getHeight(), cam_r.getWidth(), 4)
     #print (str(r)+ str(g)+ str(b))
     rangeImage = lidar.getRangeImage()  # Step 4: Retrieve the range image
-    #print(" LIDAR: " + str(len(rangeImage)) + " ", end='')
-    # print("LIDAR: links:" + str(round(rangeImage[1024],3)) + "vorne " + str(round(rangeImage[1152],3)) + " rechts:" + str(round(rangeImage[1280],3)) + "hinten" + str(round(rangeImage[1408],3)) )
-   # print("start:" +str(start))
-    #print("Distance:" + str(usVorne.getValue()))
+    ##print(" LIDAR: " + str(len(rangeImage)) + " ", end='')
+    # #print("LIDAR: links:" + str(round(rangeImage[1024],3)) + "vorne " + str(round(rangeImage[1152],3)) + " rechts:" + str(round(rangeImage[1280],3)) + "hinten" + str(round(rangeImage[1408],3)) )
+   # #print("start:" +str(start))
+    ##print("Distance:" + str(usVorne.getValue()))
     #aktuellesX = bewegen.kästchen_x_Richtung()
     #aktuellesZ = bewegen.kästchen_z_Richtung()
     teil_a:(teil | None) = karte.getTeil(int(bewegen.kästchen_x_Richtung()), int(bewegen.kästchen_z_Richtung()))
     timeLeft = com.timeLeft
     #karte:map = map()
-    print( "Links:" + str(erkennen.ecke()[1]))
-    print("Rechts:" + str(erkennen.ecke()[0]))
-    print("ecke vorne: " + str(erkennen.ecke()[2]))
-    # print("int inf: " + int(rangeImage[1152]))
-    print("float inf: "+ str(float(rangeImage[1152])))
+    #print( "Links:" + str(erkennen.ecke()[1]))
+    #print("Rechts:" + str(erkennen.ecke()[0]))
+    #print("ecke vorne: " + str(erkennen.ecke()[2]))
+    # #print("int inf: " + int(rangeImage[1152]))
+    #print("float inf: "+ str(float(rangeImage[1152])))
 
-    #print("richtung gefahren: " + str(karte.richtung(aktuellesX, aktuellesZ)))
-    #print(" jetzt nach neuer Funktion fahren")
-    print("der Spaß beginnt")
+    ##print("richtung gefahren: " + str(karte.richtung(aktuellesX, aktuellesZ)))
+    ##print(" jetzt nach neuer Funktion fahren")
+    #print("der Spaß beginnt")
     
     #karte.ueberpruefeFeld(aktuellesX, aktuellesX)
 
     #bewegen.fahr_max(aktuellesX, aktuellesZ, karte.richtung(aktuellesX, aktuellesZ), nav.richtungMeisteUnbekannteFelder(aktuellesX, aktuellesZ))    # in fahr max soll die Richtung der meisten unbekannten Feldern und die Richtung, in die wir gefahren sind, verwendet erden. Dazu werden diese beiden Funktionen als Parameter uebergeben. 
 
-    #print("fertisch")
+    ##print("fertisch")
     
 
     """
 
-    print(erkennen.floor(r, g, b))
+    #print(erkennen.floor(r, g, b))
     #if zonen.lochVorUns:
     #    nav.lochUmfahren()
-    #    print("Hier koennte Ihre Werbung stehen")
+    #    #print("Hier koennte Ihre Werbung stehen")
     if erkennen.floor(r, g, b ) != 0 and erkennen.floor(r,g, b) != 1 and erkennen.floor (r, g, b) != 2:
         if round(nav.gesehenenAnteilRaum(aktuellesX, aktuellesZ, karte.tiles), 2) < 0.8:
             allowEnter = False
             bewegen.stoppen()
-            print("Stoppppppp")
+            #print("Stoppppppp")
             nav.ungeseheneFelderInRaumBesuchen(karte.tiles)
             # mit der Map arbeiten und zu ungesehenen Feldern fahren
         else:
@@ -2543,7 +2557,7 @@ while robot.step(timeStep) != -1:
     if (timeNew - timeLeft >= 10) and robot.step(timeStep) != 1 and ((teil_a != None and teil_a.anzahl < 3) or teil_a == None):
         if teil_a != None:
             teil_a.anzahl += 1
-            print("anzahl ueberschritten")
+            #print("anzahl ueberschritten")
     
     
     
@@ -2559,23 +2573,25 @@ while robot.step(timeStep) != -1:
     com.sendGameInfo()
     #if debug:
      #   if erkennen.floor(r,g,b) == None:   
-      #      print(str(r) + str(g) + str(b))
-        #print("Position X: " + str(int(bewegen.kästchen_x_Richtung())) + "; Position Z: " + str(int(bewegen.kästchen_z_Richtung())))
-        #print("Umgebung: " + str(zonen.ecke()))
-        #print("letztesY: " + str(letztesY) + "letztesX: " + str(letztesX) + str(gpsX) + str(gpsY))
-        #print(round(usVorneRechts_0.getValue(), 2),round(usHalbVorneRechts_1.getValue(), 2),round(usRechts_2.getValue(), 2),round(usHintenRechts_3.getValue(), 2), round(usHintenLinks_4.getValue(), 2),  round(usLinks_5.getValue(), 2),round(usHalbVorneLinks_6.getValue(), 2),round(usVorneLinks_7.getValue(), 2))
+      #      #print(str(r) + str(g) + str(b))
+        ##print("Position X: " + str(int(bewegen.kästchen_x_Richtung())) + "; Position Z: " + str(int(bewegen.kästchen_z_Richtung())))
+        ##print("Umgebung: " + str(zonen.ecke()))
+        ##print("letztesY: " + str(letztesY) + "letztesX: " + str(letztesX) + str(gpsX) + str(gpsY))
+        ##print(round(usVorneRechts_0.getValue(), 2),round(usHalbVorneRechts_1.getValue(), 2),round(usRechts_2.getValue(), 2),round(usHintenRechts_3.getValue(), 2), round(usHintenLinks_4.getValue(), 2),  round(usLinks_5.getValue(), 2),round(usHalbVorneLinks_6.getValue(), 2),round(usVorneLinks_7.getValue(), 2))
     '''
     if collectImages:   
         if (teil_a == None): # or teil_b == None):
-            print("Koordinate unbekannt!!!")
+            pass
+            #print("Koordinate unbekannt!!!")
         else:
             if teil_a.victims == "" and teil_a.besuche <= 3: # and teil_b.victims == "":    
                 img_side = cam.check()
                 if img_side != "":  # and debug:
                     teil_a.besuche += 1
-                    print("Bild gefunden auf Seite: " +str(img_side))
+                    #print("Bild gefunden auf Seite: " +str(img_side))
                     timeNew = com.timeLeft
-            elif debug: print("Bereits Bild an dieser Stelle gefunden: " + str(teil_a.victims) + ":" + str(teil_a.besuche)) # Doch mit Punkten arbeiten?
+            elif debug: #print("Bereits Bild an dieser Stelle gefunden: " + str(teil_a.victims) + ":" + str(teil_a.besuche)) # Doch mit Punkten arbeiten?
+                pass
 
     
     com.receive()
