@@ -433,7 +433,7 @@ class bewegen():
             #print("rechts wand und correct")
             bewegen.klein_links()
         if (round(rangeImage[1024] ,3)) < 0.045: 
-            print ("links wand und correct")
+            #print("links wand und correct")
             bewegen.klein_rechts()
     
     '''
