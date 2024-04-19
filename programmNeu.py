@@ -20,7 +20,7 @@ endGameTime: bool = True
 timeStep:int = 32       # Zeit für einen Simulationsschritt 
 max_velocity:float = 3  #6.27 # Maximale Geschwindigkeit des Roboters. s.Dokumentation (eig. 6,28...) 
 image, r, g, b, gpsX, gpsY, gpsZ, img_l, img_c, img_r, cam_img_l, cam_img_c, cam_img_r = (None,)*13
-imagePath:str = "/home/webots/Image.png"
+#imagePath:str = "/home/webots/Image.png"
 
 allowEnter = False
 lidarFeldlaenge = 0.12
@@ -874,17 +874,17 @@ class identify:
         or_img:np.ndarray = img.copy()      # Originalbild sichern
         o2_img:np.ndarray = img.copy()      # Originalbild sichern
         img:cv2.Mat = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY) # Grayscale image
-        if saveImages:
+        #if saveImages:
             #cv2.imwrite(imagePath + "grayscale.png", img)
-            pass
+         #   pass
         img, thresh = cv2.threshold(img, 120, 255, cv2.THRESH_BINARY_INV) # Inverse threshold image (0-80 -> white; 80-255 -> black)
         contours, hierarchy = cv2.findContours(thresh, cv2.RETR_TREE, cv2.CHAIN_APPROX_SIMPLE) # Find all shapes within thresholded image
         if debug:                     #120 -255                      #cv2.CHAIN_APPROX_NONE  #SIMPLE
             pass
             #print(len(contours)) #gibt wieder wie oft wir auf ein Bild prüfen  
-        if saveImages:
-            cam_r.saveImage(imagePath + ".png", 100)
-            cv2.drawContours(or_img, contours, -1, (0, 255, 0), 3)  # Erst einzeichnen und dann als Bild speichern (Vergleichsbild zu Image.png)
+        #if saveImages:
+         #   cam_r.saveImage(imagePath + ".png", 100)
+          #  cv2.drawContours(or_img, contours, -1, (0, 255, 0), 3)  # Erst einzeichnen und dann als Bild speichern (Vergleichsbild zu Image.png)
             #cv2.imwrite(imagePath + "_contours.png", or_img)
             
         for cnt in contours:
@@ -996,7 +996,7 @@ class identify:
         # Wenn nicht Rechteck an Farbe erkennen
         if debug: #print("F, P, C, O")
             pass
-        if saveImages: cam_c.saveImage(imagePath + "_red.png", 1)
+        #if saveImages: cam_c.saveImage(imagePath + "_red.png", 1)
     
         
         if (int(count_orange) > 5):
@@ -1356,8 +1356,8 @@ class map:
     def stelleImArrayBerechnen(self, cord:int, kleinste:int)->int:
         return ((cord- kleinste)*4) 
 
-    def speichern(self, karte:np.ndarray):
-        np.savetxt(imagePath + "karte.txt", karte, fmt="%s") # sep=";")
+    #def speichern(self, karte:np.ndarray):
+     #   np.savetxt(imagePath + "karte.txt", karte, fmt="%s") # sep=";")
 
     def uebersetzung(self):
         bewegen.stoppen()
@@ -1596,13 +1596,13 @@ class comunication:
             return 
         #print("Beende die Runde")
         karte.uebersetzung()
-        if saveMap: karte.speichern(karte.map)
+        #if saveMap: karte.speichern(karte.map)
         self.sendMap(karte.map)
         self.mapSend = True
         self.sendEnd()
         robot.step(timeStep)
         pass
-'''
+
 class map:
     # Y ist eigentlich Z
     
@@ -1700,10 +1700,10 @@ class map:
             #print("In Listes")
             return None
         self.tiles.append(tile)
-        if ((richtung == 10 or richtung == -10) and self.letztesX == nav.anfangsX) or ((richtung == 20 or richtung == -20) and self.letztesY == nav.anfangsZ):
-            nav.anzahlFelderVonHier(0, richtung)
-        else:
-            nav.anzahlFelderVonHier(1, richtung)
+        #if ((richtung == 10 or richtung == -10) and self.letztesX == nav.anfangsX) or ((richtung == 20 or richtung == -20) and self.letztesY == nav.anfangsZ):
+        #    nav.anzahlFelderVonHier(0, richtung)
+        #else:
+        #    nav.anzahlFelderVonHier(1, richtung)
 
         """
         for i in [-2,-1,0]:   # ,1    # hintere Sensoren ignorieren
@@ -1777,8 +1777,8 @@ class map:
     def stelleImArrayBerechnen(self, cord:int, kleinste:int)->int:
         return ((cord- kleinste)*4) 
 
-    def speichern(self, karte:np.ndarray):
-        np.savetxt(imagePath + "karte.txt", karte, fmt="%s") # sep=";")
+    #def speichern(self, karte:np.ndarray):
+     #   np.savetxt(imagePath + "karte.txt", karte, fmt="%s") # sep=";")
 
     def uebersetzung(self):
         bewegen.stoppen()
@@ -2289,7 +2289,7 @@ class navigation:
             bewegen.fahreZuFeld(self.unbekannteTiles[i].x, self.unbekannteTiles[i].z)
         """
         
-
+    """
     def neuerRaumBetreten(self, connectiontile: int):
         c = length_hint(nav.besuchteTiles)
         if connectiontile == 3:
@@ -2307,7 +2307,7 @@ class navigation:
         self.flaecheraumAktuell = 0
         self.groeßeRaumAktuell = []
         letzterRaum = connectiontile
-
+    """
 
     def inWelcheRichtungFahren(richtung:int, wohin:int) -> list:
 
@@ -2451,14 +2451,13 @@ class navigation:
         else:
             #print("groeßte Richtung vorne")
             return [3, ungeseheneTeileVorne]
-'''
+
         
 
        
 
 
 
-counter:int = 0
 karte:map = map()
 image = colorSensor.getImage()  
 img_l = cam_l.getImage()
@@ -2491,9 +2490,6 @@ elif erkennen.ecke()[0] == 9 and erkennen.ecke()[1] == 9:
 #print("AnzahlStartfelder: " + str(anzahlStartFelder))
 '''
 
-
-timeNew = com.timeLeft
-counter:int = 0
 
 timeNew = com.timeLeft
 counter:int = 0
@@ -2555,24 +2551,22 @@ while robot.step(timeStep) != -1:
             nav.neuerRaumBetreten(raum)
     """
 
-    '''
-    if (timeNew - timeLeft >= 10) and robot.step(timeStep) != 1 and ((teil_a != None and teil_a.anzahl < 3) or teil_a == None):
-        if teil_a != None:
-            teil_a.anzahl += 1
-            #print("anzahl ueberschritten")
+    
+    #if (timeNew - timeLeft >= 10) and robot.step(timeStep) != 1 and ((teil_a != None and teil_a.anzahl < 3) or teil_a == None):
+    #    if teil_a != None:
+    #        teil_a.anzahl += 1
+    #         #print("anzahl ueberschritten")
     
     
     
-    #com.receive()
-    #com.sendGameInfo()
-
+    com.receive()
+    com.sendGameInfo()
+    
     letztesX = bewegen.kästchen_x_Richtung()
     letztesY = bewegen.kästchen_z_Richtung()
    # erkennen.printUmgebung(erkennen.ecke())
     karte.ueberpruefeFeld(letztesX, letztesY)   # Weder runden noch verschieben an dieser Stelle
     
-    com.receive()
-    com.sendGameInfo()
     #if debug:
      #   if erkennen.floor(r,g,b) == None:   
       #      #print(str(r) + str(g) + str(b))
@@ -2580,7 +2574,7 @@ while robot.step(timeStep) != -1:
         ##print("Umgebung: " + str(zonen.ecke()))
         ##print("letztesY: " + str(letztesY) + "letztesX: " + str(letztesX) + str(gpsX) + str(gpsY))
         ##print(round(usVorneRechts_0.getValue(), 2),round(usHalbVorneRechts_1.getValue(), 2),round(usRechts_2.getValue(), 2),round(usHintenRechts_3.getValue(), 2), round(usHintenLinks_4.getValue(), 2),  round(usLinks_5.getValue(), 2),round(usHalbVorneLinks_6.getValue(), 2),round(usVorneLinks_7.getValue(), 2))
-    '''
+    
     if collectImages:   
         if (teil_a == None): # or teil_b == None):
             pass
@@ -2595,9 +2589,6 @@ while robot.step(timeStep) != -1:
             elif debug: #print("Bereits Bild an dieser Stelle gefunden: " + str(teil_a.victims) + ":" + str(teil_a.besuche)) # Doch mit Punkten arbeiten?
                 pass
 
-    
-    com.receive()
-    com.sendGameInfo
     #identify.Bild()
     bewegen.fahr_max()
 
