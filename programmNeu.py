@@ -875,7 +875,8 @@ class identify:
         o2_img:np.ndarray = img.copy()      # Originalbild sichern
         img:cv2.Mat = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY) # Grayscale image
         if saveImages:
-            cv2.imwrite(imagePath + "grayscale.png", img)
+            #cv2.imwrite(imagePath + "grayscale.png", img)
+            pass
         img, thresh = cv2.threshold(img, 120, 255, cv2.THRESH_BINARY_INV) # Inverse threshold image (0-80 -> white; 80-255 -> black)
         contours, hierarchy = cv2.findContours(thresh, cv2.RETR_TREE, cv2.CHAIN_APPROX_SIMPLE) # Find all shapes within thresholded image
         if debug:                     #120 -255                      #cv2.CHAIN_APPROX_NONE  #SIMPLE
@@ -884,7 +885,7 @@ class identify:
         if saveImages:
             cam_r.saveImage(imagePath + ".png", 100)
             cv2.drawContours(or_img, contours, -1, (0, 255, 0), 3)  # Erst einzeichnen und dann als Bild speichern (Vergleichsbild zu Image.png)
-            cv2.imwrite(imagePath + "_contours.png", or_img)
+            #cv2.imwrite(imagePath + "_contours.png", or_img)
             
         for cnt in contours:
             x, y, w, h = cv2.boundingRect(cnt)   # Find width and height of contour
