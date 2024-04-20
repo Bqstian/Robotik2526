@@ -848,26 +848,26 @@ class identify:
         #print( "Links:" + str(erkennen.ecke()[1]))
         #print("Rechts:" + str(erkennen.ecke()[0]))
         # zonen.ecke kleiner halb Feld (2) oder kleiner ein Feld (1,2)
-        if erkennen.ecke()[2] == 3 or erkennen.ecke()[2] ==2:             #usVorneRechts_0.getValue() < 0.2: # or True:
+        if erkennen.ecke()[2] == 3 :             #usVorneRechts_0.getValue() < 0.2: # or True:
             if debug: #print("Überprüfe Vorne")
                 pass
             bildR:list[int] == self.checkImg(img_c)
-        if erkennen.ecke()[1] == 3 or erkennen.ecke()[1] ==2:             #usHalbVorneLinks_6.getValue() < 0.7:
+        if erkennen.ecke()[1] == 3 :             #usHalbVorneLinks_6.getValue() < 0.7:
             if debug: #print("Überprüfe Links")
                 pass
             bildL:list[int] = self.checkImg(img_l)
-        if erkennen.ecke()[0] == 3 or erkennen.ecke()[0] ==2:             #usHalbVorneRechts_1.getValue() < 0.7 and usVorneRechts_0.getValue() < 0.2:
+        if erkennen.ecke()[0] == 3 :             #usHalbVorneRechts_1.getValue() < 0.7 and usVorneRechts_0.getValue() < 0.2:
             if debug: #print("Überprüfe Rechts")
                 pass
             bildR:list[int] = self.checkImg(img_r)
         
         waende:list = erkennen.ecke()  # [rechts, links, vorne]
         
-        if len(bildC) > 5 and waende[2] == 3 or waende[2] == 2:       # != 9
+        if len(bildC) > 5 and waende[2] == 3 :       # != 9
             bild = ["c", str(bildC[0]), str(bildC[1]), str(bildC[2]), str(bildC[3]), str(bildC[4]), str(bildC[5])]
-        if len(bildL) > 5 and waende[1] == 3 or waende[1] == 2:
+        if len(bildL) > 5 and waende[1] == 3 :
             bild = ["l", str(bildL[0]), str(bildL[1]), str(bildL[2]), str(bildL[3]), str(bildL[4]), str(bildL[5])]
-        if len(bildR) > 5 and waende[0] == 3 or waende[0] == 2:
+        if len(bildR) > 5 and waende[0] == 3 :
             bild = ["r", str(bildR[0]), str(bildR[1]), str(bildR[2]), str(bildR[3]), str(bildR[4]), str(bildR[5])]
         
         if len(bild) > 0:
