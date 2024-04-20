@@ -1004,9 +1004,15 @@ class identify:
             com.sendPos("F")
         elif (800 < int(count_white) < 980) and (300 < int(count_black) < 450):
             com.sendPos("H")
+        elif (230 < int(count_black) < 280) and (530 < int(count_white) < 570):
+            com.sendPos("H")
         elif ( 900 < int(count_white) < 1100) and (450 < int(count_black) < 550):
             com.sendPos("U") 
+        elif (460 < int(count_black) < 500) and (1100 < int(count_white) < 1200):
+            com.sendPos("U")
         elif (880 < int(count_white)) and (370 < int(count_black) < 480):
+            com.sendPos("S")
+        elif (330 < int(count_black) < 480) and (680 < int(count_white) < 940):
             com.sendPos("S")
         elif (int(count_black) >= int(count_white)) and count_white > 10 and count_black > 20:
             com.sendPos("C")
