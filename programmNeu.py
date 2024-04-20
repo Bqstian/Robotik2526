@@ -2574,7 +2574,10 @@ while robot.step(timeStep) != -1:
         if teil_a.besuche > 5:
             print("viel zu oft besucht")
             bewegen.stoppen()
-            
+            while robot.step(timeStep) != -1 and erkennen.ecke()[2] != 9 and umfahren.loch() == False:
+                bewegen.drehe_rechts()
+                bewegen.fahre_vorwaerts
+                bewegen.delay(100)
         if teil_a.besuche >3:
                     print(" zu oft teil a besucht")
                     bewegen.stoppen()
