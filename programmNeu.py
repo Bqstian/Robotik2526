@@ -1571,6 +1571,7 @@ class comunication:
                 ##print(self.timeLeft)
                 ##print(self.timeLeft <= endGameTime)
                 if(self.timeLeft <= endGameTime):
+                    print("game ende")
                     self.onGameEnd()
                 if(self.timeLeft <= (self.maxTime / 3) *2 and not allowZone2):
                     allowZone2 = True
@@ -1591,10 +1592,13 @@ class comunication:
         pass
 
     def onGameEnd(self):
+        print("Map gesendet: " + str(self.mapSend()))
         if self.mapSend: 
+            print("Spiel beendet")
             self.sendEnd()
             return 
         #print("Beende die Runde")
+        print("Karte uebersetzen und abgeben")
         karte.uebersetzung()
         #if saveMap: karte.speichern(karte.map)
         self.sendMap(karte.map)
@@ -2494,6 +2498,10 @@ elif erkennen.ecke()[0] == 9 and erkennen.ecke()[1] == 9:
 timeNew = com.timeLeft
 counter:int = 0
 
+letztesX = bewegen.kästchen_x_Richtung()
+letztesY = bewegen.kästchen_z_Richtung() 
+
+
 
 while robot.step(timeStep) != -1:
 
@@ -2510,9 +2518,12 @@ while robot.step(timeStep) != -1:
     #print("LIDAR: links:" + str(round(rangeImage[1024],3)) + "vorne " + str(round(rangeImage[1152],3)) + " rechts:" + str(round(rangeImage[1280],3)) + "hinten" + str(round(rangeImage[1408],3)) )
    # #print("start:" +str(start))
     ##print("Distance:" + str(usVorne.getValue()))
-    #aktuellesX = bewegen.kästchen_x_Richtung()
-    #aktuellesZ = bewegen.kästchen_z_Richtung()
+    aktuellesX = bewegen.kästchen_x_Richtung()
+    aktuellesZ = bewegen.kästchen_z_Richtung()
     teil_a:(teil | None) = karte.getTeil(int(bewegen.kästchen_x_Richtung()), int(bewegen.kästchen_z_Richtung()))
+    if teil_a != None:
+        print("teil A: " + str(teil_a) + " X: " + str(teil_a.x) + " Z: " + str(teil_a.z))
+        print("X: " + str(aktuellesX) + " Z: " + str(aktuellesZ))
     timeLeft = com.timeLeft
     #karte:map = map()
     #print( "Links:" + str(erkennen.ecke()[1]))
@@ -2530,7 +2541,33 @@ while robot.step(timeStep) != -1:
     #bewegen.fahr_max(aktuellesX, aktuellesZ, karte.richtung(aktuellesX, aktuellesZ), nav.richtungMeisteUnbekannteFelder(aktuellesX, aktuellesZ))    # in fahr max soll die Richtung der meisten unbekannten Feldern und die Richtung, in die wir gefahren sind, verwendet erden. Dazu werden diese beiden Funktionen als Parameter uebergeben. 
 
     ##print("fertisch")
+
+    #if erkennen.floor() == 3:
+    #    bewegen.stoppen()
+
     
+    if(int(bewegen.kästchen_x_Richtung()) != int(letztesX) or int(bewegen.kästchen_z_Richtung()) != int(letztesY)):
+        if teil_a != None:
+            teil_a.besuche += 1
+            print("So oft teil A besucht: " + str(teil_a.besuche))
+    if teil_a != None:
+        if teil_a.besuche >3:
+                    print(" zu oft teil a besucht")
+                    bewegen.stoppen()
+                    if erkennen.ecke()[0] != 9:
+                        print("rausloesen links")
+                        bewegen.neunzigGradDrehung_links()
+                        bewegen.fahre_vorwaerts()
+                        bewegen.delay(50)
+                    else:
+                        print("rausloesen rechts")
+                        bewegen.neunzigGradDrehung_rechts()
+                        bewegen.fahre_vorwaerts()
+                        bewegen.delay(50)
+    letztesX = bewegen.kästchen_x_Richtung()
+    letztesY = bewegen.kästchen_z_Richtung()
+    karte.ueberpruefeFeld(letztesX, letztesY)   
+        
 
     """
 
@@ -2557,15 +2594,21 @@ while robot.step(timeStep) != -1:
     #        teil_a.anzahl += 1
     #         #print("anzahl ueberschritten")
     
-    
-    
-    com.receive()
-    com.sendGameInfo()
+    if (int(bewegen.kästchen_x_Richtung()) != int(letztesX) or int(bewegen.kästchen_z_Richtung()) != int((letztesY))):
+        # print ("neue Zeit")
+        timeNew = com.timeLeft
+
+    #print("game recieven")
+    #com.receive()
+    #print("game info senden")
+    #com.sendGameInfo()
     
     letztesX = bewegen.kästchen_x_Richtung()
     letztesY = bewegen.kästchen_z_Richtung()
    # erkennen.printUmgebung(erkennen.ecke())
     karte.ueberpruefeFeld(letztesX, letztesY)   # Weder runden noch verschieben an dieser Stelle
+
+    
     
     #if debug:
      #   if erkennen.floor(r,g,b) == None:   
