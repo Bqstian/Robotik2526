@@ -848,26 +848,26 @@ class identify:
         #print( "Links:" + str(erkennen.ecke()[1]))
         #print("Rechts:" + str(erkennen.ecke()[0]))
         # zonen.ecke kleiner halb Feld (2) oder kleiner ein Feld (1,2)
-        if erkennen.ecke()[2] == 3:             #usVorneRechts_0.getValue() < 0.2: # or True:
+        if erkennen.ecke()[2] == 3 or erkennen.ecke()[2] ==2:             #usVorneRechts_0.getValue() < 0.2: # or True:
             if debug: #print("Überprüfe Vorne")
                 pass
             bildR:list[int] == self.checkImg(img_c)
-        if erkennen.ecke()[1] == 3:             #usHalbVorneLinks_6.getValue() < 0.7:
+        if erkennen.ecke()[1] == 3 or erkennen.ecke()[1] ==2:             #usHalbVorneLinks_6.getValue() < 0.7:
             if debug: #print("Überprüfe Links")
                 pass
             bildL:list[int] = self.checkImg(img_l)
-        if erkennen.ecke()[0] == 3:             #usHalbVorneRechts_1.getValue() < 0.7 and usVorneRechts_0.getValue() < 0.2:
+        if erkennen.ecke()[0] == 3 or erkennen.ecke()[0] ==2:             #usHalbVorneRechts_1.getValue() < 0.7 and usVorneRechts_0.getValue() < 0.2:
             if debug: #print("Überprüfe Rechts")
                 pass
             bildR:list[int] = self.checkImg(img_r)
         
         waende:list = erkennen.ecke()  # [rechts, links, vorne]
         
-        if len(bildC) > 5 and waende[2] == 3:       # != 9
+        if len(bildC) > 5 and waende[2] == 3 or waende[2] == 2:       # != 9
             bild = ["c", str(bildC[0]), str(bildC[1]), str(bildC[2]), str(bildC[3]), str(bildC[4]), str(bildC[5])]
-        if len(bildL) > 5 and waende[1] == 3:
+        if len(bildL) > 5 and waende[1] == 3 or waende[1] == 2:
             bild = ["l", str(bildL[0]), str(bildL[1]), str(bildL[2]), str(bildL[3]), str(bildL[4]), str(bildL[5])]
-        if len(bildR) > 5 and waende[0] == 3:
+        if len(bildR) > 5 and waende[0] == 3 or waende[0] == 2:
             bild = ["r", str(bildR[0]), str(bildR[1]), str(bildR[2]), str(bildR[3]), str(bildR[4]), str(bildR[5])]
         
         if len(bild) > 0:
@@ -2471,6 +2471,9 @@ image = colorSensor.getImage()
 img_l = cam_l.getImage()
 img_c = cam_c.getImage()
 img_r = cam_r.getImage()
+r = colorSensor.imageGetRed(image, 1, 0, 0)
+g = colorSensor.imageGetGreen(image, 1, 0, 0)
+b = colorSensor.imageGetBlue(image, 1, 0, 0)
 cam_img_l = np.frombuffer( img_l , np.uint8).reshape(cam_l.getHeight(), cam_l.getWidth(), 4)
 cam_img_c = np.frombuffer( img_c , np.uint8).reshape(cam_c.getHeight(), cam_c.getWidth(), 4)
 cam_img_r = np.frombuffer( img_r , np.uint8).reshape(cam_r.getHeight(), cam_r.getWidth(), 4)
@@ -2515,6 +2518,10 @@ while robot.step(timeStep) != -1:
     cam_img_l = np.frombuffer( img_l , np.uint8).reshape(cam_l.getHeight(), cam_l.getWidth(), 4)
     cam_img_c = np.frombuffer( img_c , np.uint8).reshape(cam_c.getHeight(), cam_c.getWidth(), 4)
     cam_img_r = np.frombuffer( img_r , np.uint8).reshape(cam_r.getHeight(), cam_r.getWidth(), 4)
+    r = colorSensor.imageGetRed(image, 1, 0, 0)
+    g = colorSensor.imageGetGreen(image, 1, 0, 0)
+    b = colorSensor.imageGetBlue(image, 1, 0, 0)
+
     #print (str(r)+ str(g)+ str(b))
     rangeImage = lidar.getRangeImage()  # Step 4: Retrieve the range image
     ##print(" LIDAR: " + str(len(rangeImage)) + " ", end='')
@@ -2567,6 +2574,23 @@ while robot.step(timeStep) != -1:
         if teil_a != None:
             teil_a.anzahl += 1
             #print("anzahl ueberschritten")
+    
+    if erkennen.floor(r, g, b) == 3 or erkennen.floor(r,g, b) == 4:
+        bewegen.stoppen()
+        rangeImage = lidar.getRangeImage(); 
+        while robot.step(timeStep) != -1 and erkennen.ecke()[2] != 9:
+            bewegen.drehe_links()
+            rangeImage = lidar.getRangeImage(); 
+        bewegen.fahre_vorwaerts()
+        bewegen.delay(50)
+        ht = teil(bewegen.kästchen_x_Richtung(), bewegen.kästchen_z_Richtung())
+        if ht in karte.tiles:
+            bewegen.stoppen()
+            bewegen.neunzigGradDrehung_rechts()
+            bewegen.neunzigGradDrehung_rechts()
+            bewegen.fahre_vorwaerts()
+            bewegen.delay(60)
+
     
     
     '''
