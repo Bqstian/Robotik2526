@@ -151,10 +151,8 @@ class erkennen():
             rechts = 9 
         elif ((round(rangeImage[1280] ,3)) >= 0.0981  and  (round(rangeImage[1280] ,3)) <= 0.153):
             rechts = 1 
-        elif ((round(rangeImage[1280] ,3)) >= 0.061 and (round(rangeImage[1280] ,3)) <= 0.098):
+        elif ((round(rangeImage[1280] ,3))  <= 0.098):
             rechts = 2
-        elif ((round(rangeImage[1280] ,3)) <=  0.06):
-            rechts = 3
         else: 
             rechts = 5 
         
@@ -163,10 +161,8 @@ class erkennen():
             links = 9 
         elif ((round(rangeImage[1024] ,3)) >= 0.0981 and  (round(rangeImage[1024] ,3)) <= 0.153):
             links = 1 
-        elif ((round(rangeImage[1024] ,3)) >= 0.061 and (round(rangeImage[1024] ,3)) <= 0.98):
+        elif ((round(rangeImage[1024] ,3))  <= 0.98):
             links = 2
-        elif ((round(rangeImage[1024] ,3)) <= 0.06): 
-            links = 3
         else: 
             links = 5 
         
@@ -175,10 +171,8 @@ class erkennen():
             vorne = 9 
         elif ((round(rangeImage[1152] ,3)) >= 0.0981 and  (round(rangeImage[1152] ,3)) <= 0.153):
             vorne = 1 
-        elif ((round(rangeImage[1152] ,3)) >= 0.061 and (round(rangeImage[1152] ,3)) <= 0.98):
+        elif ((round(rangeImage[1152] ,3)) <= 0.98):
             vorne = 2
-        elif ((round(rangeImage[1152] ,3)) <= 0.06):
-            vorne = 3
         else: 
             vorne = 5 
         
@@ -187,10 +181,8 @@ class erkennen():
             hinten = 9 
         elif ((round(rangeImage[1408] ,3)) >= 0.0981 and  (round(rangeImage[1408] ,3)) <= 0.153):
             hinten = 1 
-        elif ((round(rangeImage[1408] ,3)) >= 0.061 and (round(rangeImage[1408] ,3)) <= 0.98):
+        elif ((round(rangeImage[1408] ,3))  <= 0.98):
             hinten = 2
-        elif ((round(rangeImage[1408] ,3)) <= 0.06):
-            hinten = 3
         else: 
             hinten = 5 
         return [rechts, links, vorne, hinten]
@@ -848,26 +840,26 @@ class identify:
         #print( "Links:" + str(erkennen.ecke()[1]))
         #print("Rechts:" + str(erkennen.ecke()[0]))
         # zonen.ecke kleiner halb Feld (2) oder kleiner ein Feld (1,2)
-        if erkennen.ecke()[2] == 3 :             #usVorneRechts_0.getValue() < 0.2: # or True:
+        if erkennen.ecke()[2] == 2 :             #usVorneRechts_0.getValue() < 0.2: # or True:
             if debug: #print("Überprüfe Vorne")
                 pass
             bildR:list[int] == self.checkImg(img_c)
-        if erkennen.ecke()[1] == 3 :             #usHalbVorneLinks_6.getValue() < 0.7:
+        if erkennen.ecke()[1] == 2:             #usHalbVorneLinks_6.getValue() < 0.7:
             if debug: #print("Überprüfe Links")
                 pass
             bildL:list[int] = self.checkImg(img_l)
-        if erkennen.ecke()[0] == 3 :             #usHalbVorneRechts_1.getValue() < 0.7 and usVorneRechts_0.getValue() < 0.2:
+        if erkennen.ecke()[0] == 2 :             #usHalbVorneRechts_1.getValue() < 0.7 and usVorneRechts_0.getValue() < 0.2:
             if debug: #print("Überprüfe Rechts")
                 pass
             bildR:list[int] = self.checkImg(img_r)
         
         waende:list = erkennen.ecke()  # [rechts, links, vorne]
         
-        if len(bildC) > 5 and waende[2] == 3 :       # != 9
+        if len(bildC) > 5 and waende[2] == 2 :       # != 9
             bild = ["c", str(bildC[0]), str(bildC[1]), str(bildC[2]), str(bildC[3]), str(bildC[4]), str(bildC[5])]
-        if len(bildL) > 5 and waende[1] == 3 :
+        if len(bildL) > 5 and waende[1] == 2 :
             bild = ["l", str(bildL[0]), str(bildL[1]), str(bildL[2]), str(bildL[3]), str(bildL[4]), str(bildL[5])]
-        if len(bildR) > 5 and waende[0] == 3 :
+        if len(bildR) > 5 and waende[0] == 2 :
             bild = ["r", str(bildR[0]), str(bildR[1]), str(bildR[2]), str(bildR[3]), str(bildR[4]), str(bildR[5])]
         
         if len(bild) > 0:
