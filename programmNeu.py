@@ -20,7 +20,7 @@ endGameTime: bool = True
 timeStep:int = 32       # Zeit für einen Simulationsschritt 
 max_velocity:float = 3  #6.27 # Maximale Geschwindigkeit des Roboters. s.Dokumentation (eig. 6,28...) 
 image, r, g, b, gpsX, gpsY, gpsZ, img_l, img_c, img_r, cam_img_l, cam_img_c, cam_img_r = (None,)*13
-imagePath:str = "/home/webots/Image.png"
+#imagePath:str = "/home/webots/Image.png"
 
 allowEnter = False
 lidarFeldlaenge = 0.12
@@ -141,6 +141,7 @@ class erkennen():
     # 9: Abstand mindestens eine Feldlaenge
     # 1: Abstand zwischen einm halben Feld und einem Feld
     # 2: Abstand unter einem halben Feld
+    # 3: Abstand für die Bilderkennung
     
     # return: rechts, links, vorne, 
     def ecke() -> 'list[int]':
@@ -150,8 +151,10 @@ class erkennen():
             rechts = 9 
         elif ((round(rangeImage[1280] ,3)) >= 0.0981  and  (round(rangeImage[1280] ,3)) <= 0.153):
             rechts = 1 
-        elif ((round(rangeImage[1280] ,3)) <= 0.098):
+        elif ((round(rangeImage[1280] ,3)) >= 0.061 and (round(rangeImage[1280] ,3)) <= 0.098):
             rechts = 2
+        elif ((round(rangeImage[1280] ,3)) <=  0.06):
+            rechts = 3
         else: 
             rechts = 5 
         
@@ -160,8 +163,10 @@ class erkennen():
             links = 9 
         elif ((round(rangeImage[1024] ,3)) >= 0.0981 and  (round(rangeImage[1024] ,3)) <= 0.153):
             links = 1 
-        elif ((round(rangeImage[1024] ,3)) <= 0.098):
+        elif ((round(rangeImage[1024] ,3)) >= 0.061 and (round(rangeImage[1024] ,3)) <= 0.98):
             links = 2
+        elif ((round(rangeImage[1024] ,3)) <= 0.06): 
+            links = 3
         else: 
             links = 5 
         
@@ -170,8 +175,10 @@ class erkennen():
             vorne = 9 
         elif ((round(rangeImage[1152] ,3)) >= 0.0981 and  (round(rangeImage[1152] ,3)) <= 0.153):
             vorne = 1 
-        elif ((round(rangeImage[1152] ,3)) <= 0.098):
+        elif ((round(rangeImage[1152] ,3)) >= 0.061 and (round(rangeImage[1152] ,3)) <= 0.98):
             vorne = 2
+        elif ((round(rangeImage[1152] ,3)) <= 0.06):
+            vorne = 3
         else: 
             vorne = 5 
         
@@ -180,8 +187,10 @@ class erkennen():
             hinten = 9 
         elif ((round(rangeImage[1408] ,3)) >= 0.0981 and  (round(rangeImage[1408] ,3)) <= 0.153):
             hinten = 1 
-        elif ((round(rangeImage[1408] ,3)) <= 0.098):
+        elif ((round(rangeImage[1408] ,3)) >= 0.061 and (round(rangeImage[1408] ,3)) <= 0.98):
             hinten = 2
+        elif ((round(rangeImage[1408] ,3)) <= 0.06):
+            hinten = 3
         else: 
             hinten = 5 
         return [rechts, links, vorne, hinten]
@@ -648,7 +657,6 @@ class abfrage:
         umfahren.loch()
         umfahren.halbwand()
         bewegen.wand()
-        identify.Bild()
         #print("abfrage abgeschlossen")
 
 
@@ -840,30 +848,30 @@ class identify:
         #print( "Links:" + str(erkennen.ecke()[1]))
         #print("Rechts:" + str(erkennen.ecke()[0]))
         # zonen.ecke kleiner halb Feld (2) oder kleiner ein Feld (1,2)
-        if erkennen.ecke()[2] == 2:             #usVorneRechts_0.getValue() < 0.2: # or True:
+        if erkennen.ecke()[2] == 3:             #usVorneRechts_0.getValue() < 0.2: # or True:
             if debug: #print("Überprüfe Vorne")
                 pass
             bildR:list[int] == self.checkImg(img_c)
-        if erkennen.ecke()[1] == 2:             #usHalbVorneLinks_6.getValue() < 0.7:
+        if erkennen.ecke()[1] == 3:             #usHalbVorneLinks_6.getValue() < 0.7:
             if debug: #print("Überprüfe Links")
                 pass
             bildL:list[int] = self.checkImg(img_l)
-        if erkennen.ecke()[0] == 2:             #usHalbVorneRechts_1.getValue() < 0.7 and usVorneRechts_0.getValue() < 0.2:
+        if erkennen.ecke()[0] == 3:             #usHalbVorneRechts_1.getValue() < 0.7 and usVorneRechts_0.getValue() < 0.2:
             if debug: #print("Überprüfe Rechts")
                 pass
             bildR:list[int] = self.checkImg(img_r)
         
         waende:list = erkennen.ecke()  # [rechts, links, vorne]
         
-        if len(bildC) > 5 and waende[2] == 2:       # != 9
+        if len(bildC) > 5 and waende[2] == 3:       # != 9
             bild = ["c", str(bildC[0]), str(bildC[1]), str(bildC[2]), str(bildC[3]), str(bildC[4]), str(bildC[5])]
-        if len(bildL) > 5 and waende[1] == 2:
+        if len(bildL) > 5 and waende[1] == 3:
             bild = ["l", str(bildL[0]), str(bildL[1]), str(bildL[2]), str(bildL[3]), str(bildL[4]), str(bildL[5])]
-        if len(bildR) > 5 and waende[0] == 2:
+        if len(bildR) > 5 and waende[0] == 3:
             bild = ["r", str(bildR[0]), str(bildR[1]), str(bildR[2]), str(bildR[3]), str(bildR[4]), str(bildR[5])]
         
         if len(bild) > 0:
-            #print("Bild auf Kamera " + str(bild[0]) + ": " + str(bild))
+            print("Bild auf Kamera " + str(bild[0]) + ": " + str(bild))
             
             self.scanImageOld(bild[0])  # ,bild
             return True
@@ -874,17 +882,17 @@ class identify:
         or_img:np.ndarray = img.copy()      # Originalbild sichern
         o2_img:np.ndarray = img.copy()      # Originalbild sichern
         img:cv2.Mat = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY) # Grayscale image
-        if saveImages:
+        #if saveImages:
             #cv2.imwrite(imagePath + "grayscale.png", img)
-            pass
+        #    pass
         img, thresh = cv2.threshold(img, 120, 255, cv2.THRESH_BINARY_INV) # Inverse threshold image (0-80 -> white; 80-255 -> black)
         contours, hierarchy = cv2.findContours(thresh, cv2.RETR_TREE, cv2.CHAIN_APPROX_SIMPLE) # Find all shapes within thresholded image
         if debug:                     #120 -255                      #cv2.CHAIN_APPROX_NONE  #SIMPLE
             pass
             #print(len(contours)) #gibt wieder wie oft wir auf ein Bild prüfen  
-        if saveImages:
-            cam_r.saveImage(imagePath + ".png", 100)
-            cv2.drawContours(or_img, contours, -1, (0, 255, 0), 3)  # Erst einzeichnen und dann als Bild speichern (Vergleichsbild zu Image.png)
+        #if saveImages:
+         #   cam_r.saveImage(imagePath + ".png", 100)
+          #  cv2.drawContours(or_img, contours, -1, (0, 255, 0), 3)  # Erst einzeichnen und dann als Bild speichern (Vergleichsbild zu Image.png)
             #cv2.imwrite(imagePath + "_contours.png", or_img)
             
         for cnt in contours:
@@ -896,13 +904,13 @@ class identify:
             #if contArea > 200 and contArea < 900 and ratio > 0.5 and ratio < 1.5 and (x != 0 and y != 0 and x+w != 64 and y+h != 40):
             if ((contArea > 90 and contArea < 900 and ratio > 0.5 and ratio < 1.5) or ( contArea > 35 and ratio > 0.95 and ratio < 1.05)) : #sand (x != 0 and y != 0 and x+w != 64):  # y+h != 40)
                 if debug:
-                    #print("Bild x;y: " + str(x) + ";" + str(y) + "  w;h: " + str(w) + ";" + str(h))
-                    #print("Flaeche: " + str(contArea))
-                    #print("w/h Verhaeltnis: " + str(ratio))
+                    print("Bild x;y: " + str(x) + ";" + str(y) + "  w;h: " + str(w) + ";" + str(h))
+                    print("Flaeche: " + str(contArea))
+                    print("w/h Verhaeltnis: " + str(ratio))
                     pass
                     
                 colours:list = self.countColour(o2_img)
-                #print("Farben auf Kamera: " + str(colours))
+                print("Farben auf Kamera: " + str(colours))
                 if colours == [0,0,0,0]: return ""
                 
                 timeNew = com.timeLeft
@@ -910,11 +918,11 @@ class identify:
             else:
                 if debug:
                     pass
-                    #print("Nichts")
-                    #print("Bild x;y: " + str(x) + ";" + str(y) + "  w;h: " + str(w) + ";" + str(h))
-                    #print("Flaeche: " + str(contArea))
-                    #print("w/h Verhaeltnis: " + str(ratio))
-                    #print("Nichts2")
+                    print("Nichts")
+                    print("Bild x;y: " + str(x) + ";" + str(y) + "  w;h: " + str(w) + ";" + str(h))
+                    print("Flaeche: " + str(contArea))
+                    print("w/h Verhaeltnis: " + str(ratio))
+                    print("Nichts2")
         timeNew = com.timeLeft
         return []
     
@@ -955,19 +963,19 @@ class identify:
             if teil_a.victims != "":     
                 return ""
         '''
-        rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
-        if cam_c and round(rangeImage[1152] ,3) < 0.5: 
+        #rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
+        if cam_c: #and round(rangeImage[1152] ,3) < 0.5: 
             img_c = self.getImage(cam_c)
             abst = self.abstand_c(img_c) 
-        if cam_l and round(rangeImage[1024] ,3) < 0.5: 
+        if cam_l : #and round(rangeImage[1024] ,3) < 0.5: 
             img_l = self.getImage(cam_l)
             abst = self.abstand_l(img_l)
-        if cam_r and round(rangeImage[1280] ,3) < 0.5:
+        if cam_r: # and round(rangeImage[1280] ,3) < 0.5:
             img_r = self.getImage(cam_r)
             abst = self.abstand_r(img_r)
 
-        if debug: #print(abst)
-            pass
+        if debug: 
+            print(abst)
         
         if (abst[0] + abst[1]) > 32:
             return ""
@@ -980,10 +988,10 @@ class identify:
         count_white = colours[3]
 
         if debug or True:  # Testweise immer ausgeben
-            #print("Red:    " + str(count_red))
-            #print("Orange: " + str(count_orange))
-            #print("Black:  " + str(count_black))
-            #print("White:  " + str(count_white))
+            print("Red:    " + str(count_red))
+            print("Orange: " + str(count_orange))
+            print("Black:  " + str(count_black))
+            print("White:  " + str(count_white))
             pass
         
         if (count_black == 0 and count_white == 0 and count_red == 0 and count_orange == 0):
@@ -994,9 +1002,8 @@ class identify:
             ## TODO TODO TODO
         
         # Wenn nicht Rechteck an Farbe erkennen
-        if debug: #print("F, P, C, O")
-            pass
-        if saveImages: cam_c.saveImage(imagePath + "_red.png", 1)
+        if debug: print("F, P, C, O")
+        #if saveImages: cam_c.saveImage(imagePath + "_red.png", 1)
     
         
         if (int(count_orange) > 5):
@@ -1005,18 +1012,18 @@ class identify:
             com.sendPos("F")
         elif (800 < int(count_white) < 980) and (300 < int(count_black) < 450):
             com.sendPos("H")
-        elif ( 900 < int(count_white) < 1000) and (450 < int(count_black) < 550):
+        elif ( 900 < int(count_white) < 1100) and (450 < int(count_black) < 550):
             com.sendPos("U") 
-        elif (900 < int(count_white)) and (370 < int(count_black) < 480):
+        elif (880 < int(count_white)) and (370 < int(count_black) < 480):
             com.sendPos("S")
         elif (int(count_black) >= int(count_white)) and count_white > 10 and count_black > 20:
             com.sendPos("C")
-        elif (int(count_black) < 100) and (int(count_white < 350)) :
-            com.sendPos("P") 
-        elif (int(count_orange == 0)) and (int(count_red == 0)) and (int(count_black < 100)) and (int(count_white < 400)) : 
+      #  elif (int(count_black) < 100) and (int(count_white < 350)) :
+       #     com.sendPos("P") 
+        elif (int(count_orange == 0)) and (int(count_red == 0)) and (int(count_black < 10)) and (60 < int(count_white) < 300) : 
             com.sendPos("P")
         else: 
-            #print("Nicht erkennbar")
+            print("Nicht erkennbar")
             pass
 
         if count_white > 0 and count_black > 0:
@@ -1052,7 +1059,7 @@ class identify:
         return "U"
         
     def scanImageOld(self, img_side:str):
-        #print("Bild auf Seite: " + str(img_side))
+        print("Bild auf Seite: " + str(img_side))
         bewegen.stoppen()
         bewegen.delay(30)
         
@@ -1356,8 +1363,8 @@ class map:
     def stelleImArrayBerechnen(self, cord:int, kleinste:int)->int:
         return ((cord- kleinste)*4) 
 
-    def speichern(self, karte:np.ndarray):
-        np.savetxt(imagePath + "karte.txt", karte, fmt="%s") # sep=";")
+   # def speichern(self, karte:np.ndarray):
+    #    np.savetxt(imagePath + "karte.txt", karte, fmt="%s") # sep=";")
 
     def uebersetzung(self):
         bewegen.stoppen()
@@ -1596,7 +1603,7 @@ class comunication:
             return 
         #print("Beende die Runde")
         karte.uebersetzung()
-        if saveMap: karte.speichern(karte.map)
+        #if saveMap: karte.speichern(karte.map)
         self.sendMap(karte.map)
         self.mapSend = True
         self.sendEnd()
@@ -2511,7 +2518,7 @@ while robot.step(timeStep) != -1:
     #print (str(r)+ str(g)+ str(b))
     rangeImage = lidar.getRangeImage()  # Step 4: Retrieve the range image
     ##print(" LIDAR: " + str(len(rangeImage)) + " ", end='')
-    #print("LIDAR: links:" + str(round(rangeImage[1024],3)) + "vorne " + str(round(rangeImage[1152],3)) + " rechts:" + str(round(rangeImage[1280],3)) + "hinten" + str(round(rangeImage[1408],3)) )
+    print("LIDAR: links:" + str(round(rangeImage[1024],3)) + "vorne " + str(round(rangeImage[1152],3)) + " rechts:" + str(round(rangeImage[1280],3)) + "hinten" + str(round(rangeImage[1408],3)) )
    # #print("start:" +str(start))
     ##print("Distance:" + str(usVorne.getValue()))
     #aktuellesX = bewegen.kästchen_x_Richtung()
@@ -2555,14 +2562,14 @@ while robot.step(timeStep) != -1:
             nav.neuerRaumBetreten(raum)
     """
 
-    '''
+    
     if (timeNew - timeLeft >= 10) and robot.step(timeStep) != 1 and ((teil_a != None and teil_a.anzahl < 3) or teil_a == None):
         if teil_a != None:
             teil_a.anzahl += 1
             #print("anzahl ueberschritten")
     
     
-    
+    '''
     #com.receive()
     #com.sendGameInfo()
 
@@ -2580,24 +2587,24 @@ while robot.step(timeStep) != -1:
         ##print("Umgebung: " + str(zonen.ecke()))
         ##print("letztesY: " + str(letztesY) + "letztesX: " + str(letztesX) + str(gpsX) + str(gpsY))
         ##print(round(usVorneRechts_0.getValue(), 2),round(usHalbVorneRechts_1.getValue(), 2),round(usRechts_2.getValue(), 2),round(usHintenRechts_3.getValue(), 2), round(usHintenLinks_4.getValue(), 2),  round(usLinks_5.getValue(), 2),round(usHalbVorneLinks_6.getValue(), 2),round(usVorneLinks_7.getValue(), 2))
-    '''
+    
     if collectImages:   
         if (teil_a == None): # or teil_b == None):
             pass
-            #print("Koordinate unbekannt!!!")
+            print("Koordinate unbekannt!!!")
         else:
             if teil_a.victims == "" and teil_a.besuche <= 3: # and teil_b.victims == "":    
                 img_side = cam.check()
                 if img_side != "":  # and debug:
                     teil_a.besuche += 1
-                    #print("Bild gefunden auf Seite: " +str(img_side))
+                    print("Bild gefunden auf Seite: " +str(img_side))
                     timeNew = com.timeLeft
-            elif debug: #print("Bereits Bild an dieser Stelle gefunden: " + str(teil_a.victims) + ":" + str(teil_a.besuche)) # Doch mit Punkten arbeiten?
-                pass
-
+            elif debug: 
+                print("Bereits Bild an dieser Stelle gefunden: " + str(teil_a.victims) + ":" + str(teil_a.besuche)) # Doch mit Punkten arbeiten?
+    '''
     
     com.receive()
     com.sendGameInfo
-    #identify.Bild()
+    identify.Bild()
     bewegen.fahr_max()
 
