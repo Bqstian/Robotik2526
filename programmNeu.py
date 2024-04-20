@@ -358,11 +358,17 @@ class bewegen():
     
     def fahr_max(xK:int, zK:int, richtung:int, wohin:list):    #-> int:
         print(" bin in fahre max")
-        print("Loch? " + str(umfahren.loch()))
-    
+        rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
+        print(round(rangeImage[1152]))
+        if round(rangeImage[1152],3) <= 0.045:
+            print("umdrehen")
+            bewegen.neunzigGradDrehung_rechts()
+            bewegen.neunzigGradDrehung_rechts()
+        bewegen.fahre_vorwaerts()
+            
         # groeßterAbstand = erkennen.groeßte_richtung() 
-        if  navigation.richtungMeisteUnbekannteFelder(nav, xK, zK) == 2:    # wenn links die meisten unbekannte Felder sind
-            bewegen.neunzigGradDrehung_links()
+        navigation.richtungMeisteUnbekannteFelder(nav, xK, zK) == 2#:    # wenn links die meisten unbekannte Felder sind
+        """    bewegen.neunzigGradDrehung_links()
             wohin = 1
             bewegen.felderInXRichtung(xK, zK, richtung, wohin)  # es wird die Richtung verwendet, in die wir gerade gefahren sind, z.B. sind wirgerade nach rechts gefahren und er sieht, dass er links die meisten Felder hat, die er noch nicht kennt dann faehrt er eine bestimte anzahl an Feldern nach oben. 
             #return 1                                               keine Ahnung, ob wir diereturn Statements noch brauchen. Ich glaube, die hatten wir da vorher drin, weil wir vorher noch in fahr max die großete Richtung ermittelt haben, aber das ist ja jetzt ausgelagert. 
@@ -378,7 +384,7 @@ class bewegen():
             wohin = 0
             bewegen.felderInXRichtung(xK, zK, richtung, wohin)
             #return 0
-    
+        """
     def correctrechts(): 
         if abs((round(rangeImage[1216],3)) - (round(rangeImage[1344],3)))  > 0.1:
                 print("correctrechts: " + str(round(rangeImage[1216] ,3))+ " " + str(round(rangeImage[1344] ,3)))
@@ -713,10 +719,14 @@ class map:
     kleinstesY:int
     letztesX:int         # speichert die Koordinaten vom letzten Feld zwischen
     letztesY:int
+    zwischenX: int
+    zwischenY: int 
     
     def __init__(self) -> None:
         self.letztesX = bewegen.kästchen_x_Richtung()  
         self.letztesY = bewegen.kästchen_z_Richtung()
+        self.zwischenX = self.letztesX
+        self.zwischenY = self.letztesY
         self.kleinstesX = bewegen.kästchen_x_Richtung()    
         self.kleinstesY = bewegen.kästchen_z_Richtung()
         self.groeßtesX = bewegen.kästchen_x_Richtung()    
@@ -737,6 +747,7 @@ class map:
         if(y < self.letztesY and x == self.letztesX):
 
             print("wir sind nach oben gefahren")
+            self.zwischenY = self.zwischenY + 1
             return 10
             # das, was der Roboter vorne sieht, muss nicht verschoben werden
 
@@ -759,6 +770,20 @@ class map:
             # das, was der Roboter vorne sieht, muss um einen nach rechts verschoben werden
         return 0
     
+
+
+    def letztesK_update(self, x: int, y: int):
+        print("x:" + str(x) + " y:" + str(y) + " zwi_x:" + str(self.zwischenX) + " zwi_y:" + str(self.zwischenY) + " letzt_x:" + str(self.letztesX) + " letzt_y:" + str(self.letztesX))
+        if (self.letztesX != x and self.groeßtesY != y):
+            #self.letztesX = self.zwischenX
+            print("letzt_y" + str(letztesY))
+            print("zischen_y" + str(self.zwischenY))
+            self.letztesY = self.zwischenY
+        #elif abs(self.letztesX -x)>=2:
+        elif abs(self.letztesY - y)>=2:
+            if self.letztesY > y: self.letztesY = y +1
+            else: self.letztesY = y -1
+        print("letzt_y" + str(letztesY))
     def ueberpruefeFeld(self, x:int, y:int):
         print("Checking Position: " + str(x) + " - " + str(y))
         # startDrehung = rotationsSensorRechts.getValue()
@@ -798,11 +823,11 @@ class map:
             print("In Listes")
             return None
         self.tiles.append(tile)
-        if ((richtung == 10 or richtung == -10) and self.letztesX == nav.anfangsX) or ((richtung == 20 or richtung == -20) and self.letztesY == nav.anfangsZ):
+        """if ((richtung == 10 or richtung == -10) and self.letztesX == nav.anfangsX) or ((richtung == 20 or richtung == -20) and self.letztesY == nav.anfangsZ):
             nav.anzahlFelderVonHier(0, richtung)
         else:
             nav.anzahlFelderVonHier(1, richtung)
-
+        """
         """
         for i in [-2,-1,0]:   # ,1    # hintere Sensoren ignorieren
             if(zonen.ecke()[i+2] == 2):
@@ -1450,7 +1475,8 @@ class navigation:
         ungeseheneTeileVorne = 0
 
         richtung = map.richtung(karte, xj, zj)
-
+        map.letztesK_update(karte, xj, zj)
+        
         if rangeImage[1280] == float('inf'):
             #d = int(round(lidar.getMaxRange(), 3) / lidarFeldlaenge)
             d = 7
