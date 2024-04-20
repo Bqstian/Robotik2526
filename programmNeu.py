@@ -947,15 +947,14 @@ class identify:
         return[count_red, count_orange, count_black, count_white]
     
     def getsign(self, colours:list) -> str:
-        
+        '''
         teil_a:(teil | None) = karte.getTeil(int(bewegen.kästchen_x_Richtung()), int(bewegen.kästchen_z_Richtung()))
-        if (teil_a == None):
-            pass  
-            #print("Koordinate unbekannt!!!")
+        if (teil_a == None): 
+            print("Koordinate unbekannt!!!")
         else:
             if teil_a.victims != "":     
                 return ""
-        
+        '''
         rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
         if cam_c and round(rangeImage[1152] ,3) < 0.5: 
             img_c = self.getImage(cam_c)
@@ -2575,11 +2574,10 @@ while robot.step(timeStep) != -1:
         ##print("Umgebung: " + str(zonen.ecke()))
         ##print("letztesY: " + str(letztesY) + "letztesX: " + str(letztesX) + str(gpsX) + str(gpsY))
         ##print(round(usVorneRechts_0.getValue(), 2),round(usHalbVorneRechts_1.getValue(), 2),round(usRechts_2.getValue(), 2),round(usHintenRechts_3.getValue(), 2), round(usHintenLinks_4.getValue(), 2),  round(usLinks_5.getValue(), 2),round(usHalbVorneLinks_6.getValue(), 2),round(usVorneLinks_7.getValue(), 2))
-    
+    '''
     if collectImages:   
         if (teil_a == None): # or teil_b == None):
-            pass
-            #print("Koordinate unbekannt!!!")
+            print("Koordinate unbekannt!!!")
         else:
             if teil_a.victims == "" and teil_a.besuche <= 3: # and teil_b.victims == "":    
                 img_side = cam.check()
@@ -2589,7 +2587,7 @@ while robot.step(timeStep) != -1:
                     timeNew = com.timeLeft
             elif debug: #print("Bereits Bild an dieser Stelle gefunden: " + str(teil_a.victims) + ":" + str(teil_a.besuche)) # Doch mit Punkten arbeiten?
                 pass
-
-    #identify.Bild()
+    '''
+    identify.Bild()
     bewegen.fahr_max()
 
