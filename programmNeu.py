@@ -947,14 +947,15 @@ class identify:
         return[count_red, count_orange, count_black, count_white]
     
     def getsign(self, colours:list) -> str:
-        '''
+        
         teil_a:(teil | None) = karte.getTeil(int(bewegen.kästchen_x_Richtung()), int(bewegen.kästchen_z_Richtung()))
-        if (teil_a == None): 
+        if (teil_a == None):
+            pass  
             #print("Koordinate unbekannt!!!")
         else:
             if teil_a.victims != "":     
                 return ""
-        '''
+        
         rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
         if cam_c and round(rangeImage[1152] ,3) < 0.5: 
             img_c = self.getImage(cam_c)
@@ -1005,15 +1006,15 @@ class identify:
             com.sendPos("F")
         elif (800 < int(count_white) < 980) and (300 < int(count_black) < 450):
             com.sendPos("H")
-        elif ( 900 < int(count_white) < 1000) and (450 < int(count_black) < 550):
+        elif ( 900 < int(count_white) < 1100) and (450 < int(count_black) < 550):
             com.sendPos("U") 
-        elif (900 < int(count_white)) and (370 < int(count_black) < 480):
+        elif (880 < int(count_white)) and (370 < int(count_black) < 480):
             com.sendPos("S")
         elif (int(count_black) >= int(count_white)) and count_white > 10 and count_black > 20:
             com.sendPos("C")
-        elif (int(count_black) < 100) and (int(count_white < 350)) :
-            com.sendPos("P") 
-        elif (int(count_orange == 0)) and (int(count_red == 0)) and (int(count_black < 100)) and (int(count_white < 400)) : 
+       # elif (int(count_black) < 100) and (int(count_white < 350)) :
+        #    com.sendPos("P") 
+        elif (int(count_orange == 0)) and (int(count_red == 0)) and (int(count_black < 10)) and (60 < int(count_white) < 350) : 
             com.sendPos("P")
         else: 
             #print("Nicht erkennbar")
@@ -2552,9 +2553,9 @@ while robot.step(timeStep) != -1:
     """
 
     
-    #if (timeNew - timeLeft >= 10) and robot.step(timeStep) != 1 and ((teil_a != None and teil_a.anzahl < 3) or teil_a == None):
-    #    if teil_a != None:
-    #        teil_a.anzahl += 1
+    if (timeNew - timeLeft >= 10) and robot.step(timeStep) != 1 and ((teil_a != None and teil_a.anzahl < 3) or teil_a == None):
+        if teil_a != None:
+            teil_a.anzahl += 1
     #         #print("anzahl ueberschritten")
     
     
