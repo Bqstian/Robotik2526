@@ -189,7 +189,7 @@ class erkennen():
     
     def aussen_groesste_Richtung() -> int:
         rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
-        if (round(rangeImage[1024],3) + round(rangeImage[1280],3)) < 0.05 or round(rangeImage[1185],3) + round(rangeImage[1119],3) < 0.05:
+        if (round(rangeImage[1024],3) + round(rangeImage[1280],3)) < 0.2 or round(rangeImage[1200],3) + round(rangeImage[1104],3) < 0.2:
             return 3
         
         elif (round(rangeImage[1024],3) > round(rangeImage[1280],3)):
