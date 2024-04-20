@@ -2524,7 +2524,7 @@ while robot.step(timeStep) != -1:
     teil_a:(teil | None) = karte.getTeil(int(bewegen.kästchen_x_Richtung()), int(bewegen.kästchen_z_Richtung()))
     timeLeft = com.timeLeft
 
-    if erkennen.floor(r, g, b) == 3:
+    if erkennen.floor(r, g, b) == 3 or erkennen.floor(r,g, b) == 4:
         bewegen.stoppen()
         rangeImage = lidar.getRangeImage(); 
         while robot.step(timeStep) != -1 and erkennen.ecke()[2] != 9:
