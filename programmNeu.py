@@ -828,6 +828,24 @@ class identify:
         return False
     
     def check(self) -> str:
+        
+        if erkennen.floor(r, g, b) != 0 and erkennen.floor(r, g, b) != 1 and erkennen.floor(r, g, b) != 2:
+            bewegen.stoppen()
+            rangeImage = lidar.getRangeImage(); 
+            while robot.step(timeStep) != -1 and erkennen.ecke()[2] != 9:
+                bewegen.drehe_links()
+                rangeImage = lidar.getRangeImage(); 
+            bewegen.fahre_vorwaerts()
+            bewegen.delay(500)
+            ht = teil(bewegen.kästchen_x_Richtung(), bewegen.kästchen_z_Richtung())
+            if ht in karte.tiles:
+                bewegen.stoppen()
+                bewegen.neunzigGradDrehung_rechts()
+                bewegen.neunzigGradDrehung_rechts()
+                bewegen.fahre_vorwaerts()
+                bewegen.delay(60)
+
+
         bild:list = []
         img_l:np.ndarray = np.frombuffer(cam_l.getImage(), np.uint8).reshape((cam_l.getHeight(), cam_l.getWidth(), 4))
         img_c:np.ndarray = np.frombuffer(cam_c.getImage(), np.uint8).reshape((cam_c.getHeight(), cam_c.getWidth(), 4))
@@ -2524,14 +2542,14 @@ while robot.step(timeStep) != -1:
     teil_a:(teil | None) = karte.getTeil(int(bewegen.kästchen_x_Richtung()), int(bewegen.kästchen_z_Richtung()))
     timeLeft = com.timeLeft
 
-    if erkennen.floor(r, g, b) == 3 or erkennen.floor(r,g, b) == 4:
+    if erkennen.floor(r, g, b) != 0 and erkennen.floor(r, g, b) != 1 and erkennen.floor(r, g, b) != 2:
         bewegen.stoppen()
         rangeImage = lidar.getRangeImage(); 
         while robot.step(timeStep) != -1 and erkennen.ecke()[2] != 9:
             bewegen.drehe_links()
             rangeImage = lidar.getRangeImage(); 
         bewegen.fahre_vorwaerts()
-        bewegen.delay(50)
+        bewegen.delay(500)
         ht = teil(bewegen.kästchen_x_Richtung(), bewegen.kästchen_z_Richtung())
         if ht in karte.tiles:
             bewegen.stoppen()
