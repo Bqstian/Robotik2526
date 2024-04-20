@@ -955,14 +955,14 @@ class identify:
         return[count_red, count_orange, count_black, count_white]
     
     def getsign(self, colours:list) -> str:
-        '''
+        
         teil_a:(teil | None) = karte.getTeil(int(bewegen.kästchen_x_Richtung()), int(bewegen.kästchen_z_Richtung()))
         if (teil_a == None): 
-            #print("Koordinate unbekannt!!!")
+            print("Koordinate unbekannt!!!")
         else:
             if teil_a.victims != "":     
                 return ""
-        '''
+
         #rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
         if cam_c: #and round(rangeImage[1152] ,3) < 0.5: 
             img_c = self.getImage(cam_c)
@@ -1609,7 +1609,7 @@ class comunication:
         self.sendEnd()
         robot.step(timeStep)
         pass
-'''
+
 class map:
     # Y ist eigentlich Z
     
@@ -1707,10 +1707,10 @@ class map:
             #print("In Listes")
             return None
         self.tiles.append(tile)
-        if ((richtung == 10 or richtung == -10) and self.letztesX == nav.anfangsX) or ((richtung == 20 or richtung == -20) and self.letztesY == nav.anfangsZ):
-            nav.anzahlFelderVonHier(0, richtung)
-        else:
-            nav.anzahlFelderVonHier(1, richtung)
+        #if ((richtung == 10 or richtung == -10) and self.letztesX == nav.anfangsX) or ((richtung == 20 or richtung == -20) and self.letztesY == nav.anfangsZ):
+         #   nav.anzahlFelderVonHier(0, richtung)
+        #else:
+         #   nav.anzahlFelderVonHier(1, richtung)
 
         """
         for i in [-2,-1,0]:   # ,1    # hintere Sensoren ignorieren
@@ -1784,8 +1784,8 @@ class map:
     def stelleImArrayBerechnen(self, cord:int, kleinste:int)->int:
         return ((cord- kleinste)*4) 
 
-    def speichern(self, karte:np.ndarray):
-        np.savetxt(imagePath + "karte.txt", karte, fmt="%s") # sep=";")
+    #def speichern(self, karte:np.ndarray):
+     #   np.savetxt(imagePath + "karte.txt", karte, fmt="%s") # sep=";")
 
     def uebersetzung(self):
         bewegen.stoppen()
@@ -1915,7 +1915,7 @@ class map:
         #com.sendMap(self.map)
         #for x in self.map:
         #    #print(str(self.map[x]))
-
+    '''
     
 class navigation:
     teilX = 0
@@ -2496,8 +2496,8 @@ elif erkennen.ecke()[0] == 9 and erkennen.ecke()[1] == 9:
     if rangeImage[1024] != float('inf') and rangeImage[1025] != float('inf') and rangeImage[1280] != float('inf') and rangeImage[1281] != float('inf'):
         anzahlStartFelder = int((round(rangeImage[1024], 3) / lidarFeldlaenge)) + int((round(rangeImage[1280], 3) / lidarFeldlaenge))
 #print("AnzahlStartfelder: " + str(anzahlStartFelder))
-'''
 
+'''
 
 timeNew = com.timeLeft
 counter:int = 0
@@ -2587,7 +2587,7 @@ while robot.step(timeStep) != -1:
         ##print("Umgebung: " + str(zonen.ecke()))
         ##print("letztesY: " + str(letztesY) + "letztesX: " + str(letztesX) + str(gpsX) + str(gpsY))
         ##print(round(usVorneRechts_0.getValue(), 2),round(usHalbVorneRechts_1.getValue(), 2),round(usRechts_2.getValue(), 2),round(usHintenRechts_3.getValue(), 2), round(usHintenLinks_4.getValue(), 2),  round(usLinks_5.getValue(), 2),round(usHalbVorneLinks_6.getValue(), 2),round(usVorneLinks_7.getValue(), 2))
-    
+    '''
     if collectImages:   
         if (teil_a == None): # or teil_b == None):
             pass
@@ -2601,7 +2601,7 @@ while robot.step(timeStep) != -1:
                     timeNew = com.timeLeft
             elif debug: 
                 print("Bereits Bild an dieser Stelle gefunden: " + str(teil_a.victims) + ":" + str(teil_a.besuche)) # Doch mit Punkten arbeiten?
-    '''
+
     
     com.receive()
     com.sendGameInfo
