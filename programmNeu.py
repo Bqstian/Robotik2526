@@ -2494,6 +2494,12 @@ elif erkennen.ecke()[0] == 9 and erkennen.ecke()[1] == 9:
 timeNew = com.timeLeft
 counter:int = 0
 
+letztesX = bewegen.kästchen_x_Richtung()
+letztesY = bewegen.kästchen_z_Richtung() 
+r = colorSensor.imageGetRed(image, 1, 0, 0)
+g = colorSensor.imageGetGreen(image, 1, 0, 0)
+b = colorSensor.imageGetBlue(image, 1, 0, 0)
+
 
 while robot.step(timeStep) != -1:
 
