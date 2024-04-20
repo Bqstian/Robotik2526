@@ -2502,8 +2502,13 @@ elif erkennen.ecke()[0] == 9 and erkennen.ecke()[1] == 9:
 timeNew = com.timeLeft
 counter:int = 0
 
-timeNew = com.timeLeft
-counter:int = 0
+letztesX = bewegen.kästchen_x_Richtung()
+letztesY = bewegen.kästchen_z_Richtung() 
+
+
+r = colorSensor.imageGetRed(image, 1, 0, 0)
+g = colorSensor.imageGetGreen(image, 1, 0, 0)
+b = colorSensor.imageGetBlue(image, 1, 0, 0)
 
 
 while robot.step(timeStep) != -1:
@@ -2515,8 +2520,11 @@ while robot.step(timeStep) != -1:
     cam_img_l = np.frombuffer( img_l , np.uint8).reshape(cam_l.getHeight(), cam_l.getWidth(), 4)
     cam_img_c = np.frombuffer( img_c , np.uint8).reshape(cam_c.getHeight(), cam_c.getWidth(), 4)
     cam_img_r = np.frombuffer( img_r , np.uint8).reshape(cam_r.getHeight(), cam_r.getWidth(), 4)
+    r = colorSensor.imageGetRed(image, 1, 0, 0)
+    g = colorSensor.imageGetGreen(image, 1, 0, 0)
+    b = colorSensor.imageGetBlue(image, 1, 0, 0)
     #print (str(r)+ str(g)+ str(b))
-    rangeImage = lidar.getRangeImage()  # Step 4: Retrieve the range image
+    rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
     ##print(" LIDAR: " + str(len(rangeImage)) + " ", end='')
     print("LIDAR: links:" + str(round(rangeImage[1024],3)) + "vorne " + str(round(rangeImage[1152],3)) + " rechts:" + str(round(rangeImage[1280],3)) + "hinten" + str(round(rangeImage[1408],3)) )
    # #print("start:" +str(start))
@@ -2542,6 +2550,49 @@ while robot.step(timeStep) != -1:
 
     ##print("fertisch")
     
+    if erkennen.floor(r, g, b) != 0 and erkennen.floor(r, g, b) != 1 and erkennen.floor(r, g, b) != 2:
+        bewegen.stoppen()
+        rangeImage = lidar.getRangeImage(); 
+        while robot.step(timeStep) != -1 and erkennen.ecke()[2] != 9:
+            bewegen.drehe_links()
+            rangeImage = lidar.getRangeImage(); 
+        bewegen.fahre_vorwaerts()
+        bewegen.delay(50)
+        ht = teil(bewegen.kästchen_x_Richtung(), bewegen.kästchen_z_Richtung())
+        if ht in karte.tiles:
+            bewegen.stoppen()
+            bewegen.neunzigGradDrehung_rechts()
+            bewegen.neunzigGradDrehung_rechts()
+            bewegen.fahre_vorwaerts()
+            bewegen.delay(60)
+
+    if(int(bewegen.kästchen_x_Richtung()) != int(letztesX) or int(bewegen.kästchen_z_Richtung()) != int(letztesY)):
+        if teil_a != None:
+            teil_a.besuche += 1
+            print("So oft teil A besucht: " + str(teil_a.besuche))
+    if teil_a != None:
+        if teil_a.besuche > 5:
+            print("viel zu oft besucht")
+            bewegen.stoppen()
+            
+        if teil_a.besuche >3:
+                    print(" zu oft teil a besucht")
+                    bewegen.stoppen()
+                    if erkennen.ecke()[0] != 9:
+                        print("rausloesen links")
+                        bewegen.neunzigGradDrehung_links()
+                        bewegen.fahre_vorwaerts()
+                        bewegen.delay(50)
+                    else:
+                        print("rausloesen rechts")
+                        bewegen.neunzigGradDrehung_rechts()
+                        bewegen.fahre_vorwaerts()
+                        bewegen.delay(50)
+    letztesX = bewegen.kästchen_x_Richtung()
+    letztesY = bewegen.kästchen_z_Richtung()
+    karte.ueberpruefeFeld(letztesX, letztesY)  
+
+
 
     """
 
