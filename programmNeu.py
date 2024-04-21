@@ -719,14 +719,10 @@ class map:
     kleinstesY:int
     letztesX:int         # speichert die Koordinaten vom letzten Feld zwischen
     letztesY:int
-    zwischenX: int
-    zwischenY: int 
     
     def __init__(self) -> None:
         self.letztesX = bewegen.kästchen_x_Richtung()  
         self.letztesY = bewegen.kästchen_z_Richtung()
-        self.zwischenX = self.letztesX
-        self.zwischenY = self.letztesY
         self.kleinstesX = bewegen.kästchen_x_Richtung()    
         self.kleinstesY = bewegen.kästchen_z_Richtung()
         self.groeßtesX = bewegen.kästchen_x_Richtung()    
@@ -744,16 +740,17 @@ class map:
     def richtung(self, x: int, y: int) -> int:
         print(str(x) + " " + str(y) + " " + str(self.letztesX) + " " + str(self.letztesY))
 
-        if(y < self.letztesY and x == self.letztesX):
+        if(y > self.letztesY and x == self.letztesX):
 
             print("wir sind nach oben gefahren")
-            self.zwischenY = self.zwischenY + 1
+            self.letztesY = y
             return 10
             # das, was der Roboter vorne sieht, muss nicht verschoben werden
 
-        elif(y > self.letztesY and x == self.letztesX):
+        elif(y < self.letztesY and x == self.letztesX):
 
             print("wir sind nach unten gefahren")
+            self.letztesY = y
             return -10
             # das, was der Roboter vorne sieht, muss um zwei nach rechts oder links verschoben werden
     
@@ -771,19 +768,6 @@ class map:
         return 0
     
 
-
-    def letztesK_update(self, x: int, y: int):
-        print("x:" + str(x) + " y:" + str(y) + " zwi_x:" + str(self.zwischenX) + " zwi_y:" + str(self.zwischenY) + " letzt_x:" + str(self.letztesX) + " letzt_y:" + str(self.letztesX))
-        if (self.letztesX != x and self.groeßtesY != y):
-            #self.letztesX = self.zwischenX
-            print("letzt_y" + str(letztesY))
-            print("zischen_y" + str(self.zwischenY))
-            self.letztesY = self.zwischenY
-        #elif abs(self.letztesX -x)>=2:
-        elif abs(self.letztesY - y)>=2:
-            if self.letztesY > y: self.letztesY = y +1
-            else: self.letztesY = y -1
-        print("letzt_y" + str(letztesY))
     def ueberpruefeFeld(self, x:int, y:int):
         print("Checking Position: " + str(x) + " - " + str(y))
         # startDrehung = rotationsSensorRechts.getValue()
@@ -1468,14 +1452,12 @@ class navigation:
             return 0      
 
     def richtungMeisteUnbekannteFelder(self, xj:int, zj:int)    -> list:
-        
         # c = length_hint(tilesMap)
         ungeseheneTeileRechts = 0
         ungeseheneTeileLinks = 0
         ungeseheneTeileVorne = 0
 
         richtung = map.richtung(karte, xj, zj)
-        map.letztesK_update(karte, xj, zj)
         
         if rangeImage[1280] == float('inf'):
             #d = int(round(lidar.getMaxRange(), 3) / lidarFeldlaenge)
