@@ -359,7 +359,7 @@ class bewegen():
     def fahr_max(xK:int, zK:int, richtung:int, wohin:list):    #-> int:
         print(" bin in fahre max")
         rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
-        print(round(rangeImage[1152]))
+        print("LIDAR : " + str(round(rangeImage[1152])))
         if round(rangeImage[1152],3) <= 0.045:
             print("umdrehen")
             bewegen.neunzigGradDrehung_rechts()
@@ -367,6 +367,8 @@ class bewegen():
         bewegen.fahre_vorwaerts()
             
         # groeßterAbstand = erkennen.groeßte_richtung() 
+        #if (xK - karte.letztesX) == 0.11 or (zK - karte.letztesY) == 0.11:
+        #    print("mitte Feld, jetzt richtung messen")
         navigation.richtungMeisteUnbekannteFelder(nav, xK, zK) == 2#:    # wenn links die meisten unbekannte Felder sind
         """    bewegen.neunzigGradDrehung_links()
             wohin = 1
@@ -719,7 +721,7 @@ class map:
     kleinstesY:int
     letztesX:int         # speichert die Koordinaten vom letzten Feld zwischen
     letztesY:int
-    letzteRichtung: str
+    letzteRichtung: str = ""
     
     def __init__(self) -> None:
         self.letztesX = bewegen.kästchen_x_Richtung()  
@@ -741,30 +743,31 @@ class map:
     def richtung(self, x: int, y: int) -> int:
         print(str(x) + " " + str(y) + " " + str(self.letztesX) + " " + str(self.letztesY))
 
-        if(y > self.letztesY and x == self.letztesX):
+        #if self.letztesY < 0:
+        
+        if(abs(y) > abs(self.letztesY) and x == self.letztesX):
 
             print("wir sind nach oben gefahren")
             self.letztesY = y
             self.letzteRichtung = "oben"
             return 10
-            # das, was der Roboter vorne sieht, muss nicht verschoben werden
-
-        elif(y < self.letztesY and x == self.letztesX):
+            
+        elif(abs(y) < abs(self.letztesY) and x == self.letztesX):
 
             print("wir sind nach unten gefahren")
             self.letztesY = y
             self.letzteRichtung = "unten"
             return -10
-            # das, was der Roboter vorne sieht, muss um zwei nach rechts oder links verschoben werden
-    
-        elif(x < self.letztesX and y == self.letztesY):  
+                # das, was der Roboter vorne sieht, muss nicht verschoben werden
+
+        if(abs(x) < abs(self.letztesX) and y == self.letztesY):  
         
-           print("wir sind nach links gefahren")
-           self.letzteRichtung = "links"
-           return 20
+            print("wir sind nach links gefahren")
+            self.letzteRichtung = "links"
+            return 20
             # das, was der Roboter jetzt vorne sieht, muss um einen nach links geschoben werden
             
-        elif(x > self.letztesX and y == self.letztesY):
+        elif(abs(x) > abs(self.letztesX) and y == self.letztesY):
 
             print("wir sind nach rechts gefahren")
             self.letzteRichtung = "rechts"
@@ -1586,6 +1589,7 @@ nav:navigation = navigation(bewegen.kästchen_x_Richtung(), bewegen.kästchen_z_
 print("Navigatoins-Objekt erstellt")
 
 com = comunication()
+karte:map = map()
 
 print("jetzt werden die startfelder gemessen: ")
 if erkennen.ecke()[0] != 9 and erkennen.ecke()[1] == 9:
@@ -1603,7 +1607,6 @@ elif erkennen.ecke()[0] == 9 and erkennen.ecke()[1] == 9:
         anzahlStartFelder = int((round(rangeImage[1024], 3) / lidarFeldlaenge)) + int((round(rangeImage[1280], 3) / lidarFeldlaenge))
 print("AnzahlStartfelder: " + str(anzahlStartFelder))
 
-karte:map = map()
 
 while robot.step(timeStep) != -1:
 
@@ -1626,21 +1629,21 @@ while robot.step(timeStep) != -1:
     #print("Distance:" + str(usVorne.getValue()))
     aktuellesX = bewegen.kästchen_x_Richtung()
     aktuellesZ = bewegen.kästchen_z_Richtung()
-    print("ecke vorne: " + str(erkennen.ecke()[2]))
+    #print("ecke vorne: " + str(erkennen.ecke()[2]))
     # print("int inf: " + int(rangeImage[1152]))
-    print("float inf: "+ str(float(rangeImage[1152])))
+    #print("float inf: "+ str(float(rangeImage[1152])))
 
     rangeImage = lidar.getRangeImage();     
 
     #print("richtung gefahren: " + str(karte.richtung(aktuellesX, aktuellesZ)))
     #print(" jetzt nach neuer Funktion fahren")
-    print("der Spaß beginnt")
+    #print("der Spaß beginnt")
     
     karte.ueberpruefeFeld(aktuellesX, aktuellesX)
 
     bewegen.fahr_max(aktuellesX, aktuellesZ, karte.richtung(aktuellesX, aktuellesZ), nav.richtungMeisteUnbekannteFelder(aktuellesX, aktuellesZ))    # in fahr max soll die Richtung der meisten unbekannten Feldern und die Richtung, in die wir gefahren sind, verwendet erden. Dazu werden diese beiden Funktionen als Parameter uebergeben. 
 
-    print("fertisch")
+    #print("fertisch")
     
 
 """
