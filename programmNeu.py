@@ -719,6 +719,7 @@ class map:
     kleinstesY:int
     letztesX:int         # speichert die Koordinaten vom letzten Feld zwischen
     letztesY:int
+    letzteRichtung: str
     
     def __init__(self) -> None:
         self.letztesX = bewegen.kästchen_x_Richtung()  
@@ -744,6 +745,7 @@ class map:
 
             print("wir sind nach oben gefahren")
             self.letztesY = y
+            self.letzteRichtung = "oben"
             return 10
             # das, was der Roboter vorne sieht, muss nicht verschoben werden
 
@@ -751,20 +753,24 @@ class map:
 
             print("wir sind nach unten gefahren")
             self.letztesY = y
+            self.letzteRichtung = "unten"
             return -10
             # das, was der Roboter vorne sieht, muss um zwei nach rechts oder links verschoben werden
     
         elif(x < self.letztesX and y == self.letztesY):  
         
            print("wir sind nach links gefahren")
+           self.letzteRichtung = "links"
            return 20
             # das, was der Roboter jetzt vorne sieht, muss um einen nach links geschoben werden
             
         elif(x > self.letztesX and y == self.letztesY):
 
             print("wir sind nach rechts gefahren")
+            self.letzteRichtung = "rechts"
             return -20
             # das, was der Roboter vorne sieht, muss um einen nach rechts verschoben werden
+        print("wir haben die Richtung " + self.letzteRichtung + " beibehalten")
         return 0
     
 
