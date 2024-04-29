@@ -14,7 +14,7 @@ collectImages: bool = True
 debug: bool = True 
 saveImages: bool = True 
 saveMap: bool = True 
-endGameTime: bool = True 
+endGameTime: int = 20
 
 # Var:
 timeStep:int = 32       # Zeit für einen Simulationsschritt 
@@ -1592,7 +1592,7 @@ class comunication:
         pass
 
     def onGameEnd(self):
-        print("Map gesendet: " + str(self.mapSend()))
+        #print("Map gesendet: " + str(self.mapSend()))
         if self.mapSend: 
             print("Spiel beendet")
             self.sendEnd()
@@ -1812,7 +1812,7 @@ class map:
         t:teil
         for t in self.tiles:
             xStelle = self.stelleImArrayBerechnen((t.x), self.kleinstesX)
-            yStelle = self.stelleImArrayBerechnen((t.y), self.kleinstesY) 
+            yStelle = self.stelleImArrayBerechnen((t.z), self.kleinstesY) 
             ##print(str(t.x) + ":" + str(t.y) + " - " + str(xStelle) + ":" + str(yStelle))
             #robot.step(timeStep)
             if t.start:
@@ -2494,9 +2494,9 @@ elif erkennen.ecke()[0] == 9 and erkennen.ecke()[1] == 9:
 #print("AnzahlStartfelder: " + str(anzahlStartFelder))
 '''
 
-
+robot.step(timeStep)
 timeNew = com.timeLeft
-counter:int = 0
+counter:int = 0           
 
 letztesX = bewegen.kästchen_x_Richtung()
 letztesY = bewegen.kästchen_z_Richtung() 
@@ -2527,10 +2527,19 @@ while robot.step(timeStep) != -1:
     aktuellesX = bewegen.kästchen_x_Richtung()
     aktuellesZ = bewegen.kästchen_z_Richtung()
     teil_a:(teil | None) = karte.getTeil(int(bewegen.kästchen_x_Richtung()), int(bewegen.kästchen_z_Richtung()))
+       
+    timeLeft = com.timeLeft
+    print("timeLeft: " + str(timeLeft))
+
+    print("game info recieven")
+    com.receive()
+    print("game info senden")
+    com.sendGameInfo()
+
     if teil_a != None:
         print("teil A: " + str(teil_a) + " X: " + str(teil_a.x) + " Z: " + str(teil_a.z))
         print("X: " + str(aktuellesX) + " Z: " + str(aktuellesZ))
-    timeLeft = com.timeLeft
+     
     #karte:map = map()
     #print( "Links:" + str(erkennen.ecke()[1]))
     #print("Rechts:" + str(erkennen.ecke()[0]))
@@ -2563,8 +2572,13 @@ while robot.step(timeStep) != -1:
             bewegen.neunzigGradDrehung_rechts()
             bewegen.fahre_vorwaerts()
             bewegen.delay(60)
+    
+    letztesX = bewegen.kästchen_x_Richtung()
+    letztesY = bewegen.kästchen_z_Richtung()
+    #erkennen.printUmgebung(erkennen.ecke())
+    karte.ueberpruefeFeld(letztesX, letztesY)   # Weder runden noch verschieben an dieser Stelle
 
-
+    """
     
     if(int(bewegen.kästchen_x_Richtung()) != int(letztesX) or int(bewegen.kästchen_z_Richtung()) != int(letztesY)):
         if teil_a != None:
@@ -2588,7 +2602,7 @@ while robot.step(timeStep) != -1:
     letztesY = bewegen.kästchen_z_Richtung()
     karte.ueberpruefeFeld(letztesX, letztesY)   
         
-
+    """
     """
 
     #print(erkennen.floor(r, g, b))
