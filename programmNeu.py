@@ -20,7 +20,7 @@ imagePath:str = "/home/webots/Image"
 allowEnter = False
 lidarFeldlaenge = 0.12
 anzahlStartFelder = 1   # weil das Startfeld ja auch ein Feld ist un der Raum nie nll sein kann
-
+richtung = 0    # oben
 
 # Objekte:
 robot:Robot = Robot()
@@ -364,12 +364,15 @@ class bewegen():
             print("umdrehen")
             bewegen.neunzigGradDrehung_rechts()
             bewegen.neunzigGradDrehung_rechts()
+            richtung = startrichtung - 2
+            if richtung == 0:
+                richtung = startrichtung + 2
         bewegen.fahre_vorwaerts()
             
         # groeßterAbstand = erkennen.groeßte_richtung() 
         #if (xK - karte.letztesX) == 0.11 or (zK - karte.letztesY) == 0.11:
         #    print("mitte Feld, jetzt richtung messen")
-        navigation.richtungMeisteUnbekannteFelder(nav, xK, zK) == 2#:    # wenn links die meisten unbekannte Felder sind
+        # navigation.richtungMeisteUnbekannteFelder(nav, xK, zK) == 2#:    # wenn links die meisten unbekannte Felder sind
         """    bewegen.neunzigGradDrehung_links()
             wohin = 1
             bewegen.felderInXRichtung(xK, zK, richtung, wohin)  # es wird die Richtung verwendet, in die wir gerade gefahren sind, z.B. sind wirgerade nach rechts gefahren und er sieht, dass er links die meisten Felder hat, die er noch nicht kennt dann faehrt er eine bestimte anzahl an Feldern nach oben. 
@@ -390,9 +393,15 @@ class bewegen():
     def correctrechts(): 
         if abs((round(rangeImage[1216],3)) - (round(rangeImage[1344],3)))  > 0.1:
                 print("correctrechts: " + str(round(rangeImage[1216] ,3))+ " " + str(round(rangeImage[1344] ,3)))
+                beforeDrehung = rotationsSensorLinks.getValue()
                 if (round(rangeImage[1216],3)) < (round(rangeImage[1344],3)):
                     print("correct rechts links")
                     bewegen.fahre_links()
+                if rotationsSensorLinks.getValue() == (beforeDrehung + math.pi/2 + math.pi/6):
+                    richtung = richtung - 1
+                    if richtung == 0:
+                        richtung = 4
+                    print("Wir haben eine 90 Grad Drehung hingelegt, jetzt sind wir in Richtung " + str(richtung) + " unterwegs")
                 else:
                     bewegen.fahre_rechts()
                     print("correct rechts rechts ")
@@ -401,9 +410,15 @@ class bewegen():
     def correctlinks():
         if abs((round(rangeImage[1088],3)) - (round(rangeImage[1472],3))) > 0.1 :
                 print("correctlinks: " + str(round(rangeImage[1088] ,3)) + " " + str(round(rangeImage[1472] ,3)))
+                beforeDrehung = rotationsSensorRechts.getValue()
                 if (round(rangeImage[1088],3)) < (round(rangeImage[1472],3)):
                     print("correct links rechts")
                     bewegen.fahre_rechts()
+                if rotationsSensorRechts.getValue() == (beforeDrehung + math.pi/2 + math.pi/6):
+                    richtung = richtung + 1
+                    if richtung == 5:
+                        richtung = 1
+                    print("Wir haben eine 90 Grad Drehung hingelegt, jetzt sind wir in Richtung " + str(richtung) + " unterwegs")
                 else:
                     bewegen.drehe_links()
                     print("correct links links ")
@@ -740,42 +755,9 @@ class map:
                 return a
         return None
 
-    def richtung(self, x: int, y: int) -> int:
-        print(str(x) + " " + str(y) + " " + str(self.letztesX) + " " + str(self.letztesY))
-
-        #if self.letztesY < 0:
+    def richtung(self) -> int:
         
-        if(abs(y) > abs(self.letztesY) and x == self.letztesX):
-
-            print("wir sind nach oben gefahren")
-            self.letztesY = y
-            self.letzteRichtung = "oben"
-            return 10
-            
-        elif(abs(y) < abs(self.letztesY) and x == self.letztesX):
-
-            print("wir sind nach unten gefahren")
-            self.letztesY = y
-            self.letzteRichtung = "unten"
-            return -10
-                # das, was der Roboter vorne sieht, muss nicht verschoben werden
-
-        if(abs(x) < abs(self.letztesX) and y == self.letztesY):  
-        
-            print("wir sind nach links gefahren")
-            self.letzteRichtung = "links"
-            return 20
-            # das, was der Roboter jetzt vorne sieht, muss um einen nach links geschoben werden
-            
-        elif(abs(x) > abs(self.letztesX) and y == self.letztesY):
-
-            print("wir sind nach rechts gefahren")
-            self.letzteRichtung = "rechts"
-            return -20
-            # das, was der Roboter vorne sieht, muss um einen nach rechts verschoben werden
-        print("wir haben die Richtung " + self.letzteRichtung + " beibehalten")
-        return 0
-    
+        return
 
     def ueberpruefeFeld(self, x:int, y:int):
         print("Checking Position: " + str(x) + " - " + str(y))
@@ -808,7 +790,7 @@ class map:
         #    return
 
         print(str(bewegen.kästchen_x_Richtung()) + " - " + str(bewegen.kästchen_z_Richtung()) + " wurde erkannt")
-        richtung:int = self.richtung(bewegen.kästchen_x_Richtung(),  bewegen.kästchen_z_Richtung())
+        # richtung:int = self.richtung(bewegen.kästchen_x_Richtung(),  bewegen.kästchen_z_Richtung())
         self.letztesX:int = bewegen.kästchen_x_Richtung()    
         self.letztesY:int = bewegen.kästchen_z_Richtung()
         tile = teil(self.letztesX, self.letztesY)
@@ -1572,7 +1554,8 @@ class navigation:
 counter:int = 0
 robot.step(timeStep)
 letztesX = bewegen.kästchen_x_Richtung()
-letztesY = bewegen.kästchen_z_Richtung()              
+letztesY = bewegen.kästchen_z_Richtung()    
+print("StartX: " + str(letztesX) + " startZ: " + str(letztesY))          
 image = colorSensor.getImage()     
 r = colorSensor.imageGetRed(image, 1, 0, 0)
 g = colorSensor.imageGetGreen(image, 1, 0, 0)
@@ -1583,6 +1566,7 @@ img_r = cam_r.getImage()
 cam_img_l = np.frombuffer( img_l , np.uint8).reshape(cam_l.getHeight(), cam_l.getWidth(), 4)
 cam_img_c = np.frombuffer( img_c , np.uint8).reshape(cam_c.getHeight(), cam_c.getWidth(), 4)
 cam_img_r = np.frombuffer( img_r , np.uint8).reshape(cam_r.getHeight(), cam_r.getWidth(), 4)
+startrichtung: int = 0
 rangeImage = lidar.getRangeImage();  
 cam = erkennen()
 nav:navigation = navigation(bewegen.kästchen_x_Richtung(), bewegen.kästchen_z_Richtung())
@@ -1591,21 +1575,34 @@ print("Navigatoins-Objekt erstellt")
 com = comunication()
 karte:map = map()
 
-print("jetzt werden die startfelder gemessen: ")
-if erkennen.ecke()[0] != 9 and erkennen.ecke()[1] == 9:
-    if rangeImage[1024] != float('inf') and rangeImage[1025] != float('inf'):
-        anzahlStartFelder = int(round(rangeImage[1024], 3) / lidarFeldlaenge)
-    else:
-        anzahlStartFelder = 7
-elif erkennen.ecke()[1] != 9 and erkennen.ecke()[0] == 9:
-    if rangeImage[1280] != float('inf') and rangeImage[1281] != float('inf'):
-        anzahlStartFelder = int(round(rangeImage[1280], 3) / lidarFeldlaenge)
-    else:
-        anzahlStartFelder = 7
-elif erkennen.ecke()[0] == 9 and erkennen.ecke()[1] == 9:
-    if rangeImage[1024] != float('inf') and rangeImage[1025] != float('inf') and rangeImage[1280] != float('inf') and rangeImage[1281] != float('inf'):
-        anzahlStartFelder = int((round(rangeImage[1024], 3) / lidarFeldlaenge)) + int((round(rangeImage[1280], 3) / lidarFeldlaenge))
-print("AnzahlStartfelder: " + str(anzahlStartFelder))
+print("fahre vorwaerts")
+bewegen.fahre_vorwaerts()
+bewegen.delay(400)
+print("vorbei")
+
+neuesX = bewegen.kästchen_x_Richtung()
+neuesZ = bewegen.kästchen_z_Richtung()
+
+print("NeuesX: " + str(neuesX) + " neues Z: " + str(neuesZ))
+
+if abs(neuesX) > abs(letztesX) and neuesZ == letztesY:
+
+    print("Links")
+    startrichtung = 1
+elif abs(neuesX) < abs(letztesX) and neuesZ == letztesY:
+
+    print("Rechts")
+    startrichtung = 3
+
+elif abs(neuesZ) < abs(letztesY) and neuesX == letztesX:
+
+    print("Unten")
+    startrichtung = 2
+
+elif abs(neuesZ) > abs(letztesY) and neuesX == letztesX:
+
+    print("Oben")
+    startrichtung = 4
 
 
 while robot.step(timeStep) != -1:
