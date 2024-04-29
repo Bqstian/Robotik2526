@@ -10,11 +10,11 @@ import struct
 
 
 # Settings
-collectImages: bool = True 
+collectImages: bool = False 
 debug: bool = True 
 saveImages: bool = True 
 saveMap: bool = True 
-endGameTime: bool = True 
+endGameTime: int = 20 
 
 # Var:
 timeStep:int = 32       # Zeit für einen Simulationsschritt 
@@ -218,7 +218,7 @@ class erkennen():
         b = colorSensor.imageGetBlue(image, 1, 0, 0) 
 
         if ((r < 50) and (g < 50) and (b < 50)):    
-            #print("loch colour")
+            print("loch colour")
             return 1
         
 
@@ -601,25 +601,32 @@ class bewegen():
 class umfahren: 
     def loch(): 
         image = colorSensor.getImage()
-        if (usVorne.getValue() > 0.5348 and usVorne.getValue() < 0.8)  or erkennen.floorloch()==1:
-            #print("Loch")
-            while usVorne.getValue() > 0.5315 and robot.step(timeStep) != -1 and erkennen.floorloch() != 1:
-                    bewegen.fahre_vorwaerts()
-                    #print("Loch.delay")
-            bewegen.stoppen()
+        r = colorSensor.imageGetRed(image, 1, 0, 0)
+        g = colorSensor.imageGetGreen(image, 1, 0, 0)
+        b = colorSensor.imageGetBlue(image, 1, 0, 0) 
+
+        if  erkennen.floor(r,g,b) == 1:
+            print("Loch")
+            print(str(r) + str(g) + str(b) )
+            print("Distance:" + str(usVorne.getValue()))
+            bewegen.fahre_zurueck()
+            bewegen.delay(150)
 
             if erkennen.aussen_groesste_Richtung() == 3:
-                #print("Loch-SACKGASSE: Umdrehen (doppelrechts)")
+                print("Loch-SACKGASSE: Umdrehen (doppelrechts)")
                 bewegen.neunzigGradDrehung_rechts()
                 bewegen.neunzigGradDrehung_rechts()
+                bewegen.fahre_vorwaerts()
 
             elif erkennen.aussen_groesste_Richtung() == 4:
-                #print("Loch nach links umfahren")
+                print("Loch nach links umfahren")
                 bewegen.neunzigGradDrehung_links()
+                bewegen.fahre_vorwaerts()
 
             else:
-                #print("Loch nach rechts umfahren")
+                print("Loch nach rechts umfahren")
                 bewegen.neunzigGradDrehung_rechts()
+                bewegen.fahre_vorwaerts()
 
             return True
         
@@ -2520,12 +2527,12 @@ while robot.step(timeStep) != -1:
     g = colorSensor.imageGetGreen(image, 1, 0, 0)
     b = colorSensor.imageGetBlue(image, 1, 0, 0)
 
-    #print (str(r)+ str(g)+ str(b))
+    print (str(r)+ str(g)+ str(b))
     rangeImage = lidar.getRangeImage()  # Step 4: Retrieve the range image
     ##print(" LIDAR: " + str(len(rangeImage)) + " ", end='')
-    print("LIDAR: links:" + str(round(rangeImage[1024],3)) + "vorne " + str(round(rangeImage[1152],3)) + " rechts:" + str(round(rangeImage[1280],3)) + "hinten" + str(round(rangeImage[1408],3)) )
+    #print("LIDAR: links:" + str(round(rangeImage[1024],3)) + "vorne " + str(round(rangeImage[1152],3)) + " rechts:" + str(round(rangeImage[1280],3)) + "hinten" + str(round(rangeImage[1408],3)) )
    # #print("start:" +str(start))
-    ##print("Distance:" + str(usVorne.getValue()))
+    print("Distance:" + str(usVorne.getValue()))
     #aktuellesX = bewegen.kästchen_x_Richtung()
     #aktuellesZ = bewegen.kästchen_z_Richtung()
     teil_a:(teil | None) = karte.getTeil(int(bewegen.kästchen_x_Richtung()), int(bewegen.kästchen_z_Richtung()))
@@ -2588,7 +2595,7 @@ while robot.step(timeStep) != -1:
             bewegen.neunzigGradDrehung_rechts()
             bewegen.fahre_vorwaerts()
             bewegen.delay(60)
-
+    
     
     
     '''
@@ -2610,7 +2617,7 @@ while robot.step(timeStep) != -1:
         ##print("letztesY: " + str(letztesY) + "letztesX: " + str(letztesX) + str(gpsX) + str(gpsY))
         ##print(round(usVorneRechts_0.getValue(), 2),round(usHalbVorneRechts_1.getValue(), 2),round(usRechts_2.getValue(), 2),round(usHintenRechts_3.getValue(), 2), round(usHintenLinks_4.getValue(), 2),  round(usLinks_5.getValue(), 2),round(usHalbVorneLinks_6.getValue(), 2),round(usVorneLinks_7.getValue(), 2))
     '''
-    if collectImages:   
+    if collectImages == True:   
         if (teil_a == None): # or teil_b == None):
             pass
             print("Koordinate unbekannt!!!")
@@ -2627,6 +2634,6 @@ while robot.step(timeStep) != -1:
     
     com.receive()
     com.sendGameInfo
-    identify.Bild()
+    #identify.Bild()
     bewegen.fahr_max()
-
+    
