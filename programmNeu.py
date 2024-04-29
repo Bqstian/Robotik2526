@@ -20,7 +20,6 @@ imagePath:str = "/home/webots/Image"
 allowEnter = False
 lidarFeldlaenge = 0.12
 anzahlStartFelder = 1   # weil das Startfeld ja auch ein Feld ist un der Raum nie nll sein kann
-richtung = 0    # oben
 
 # Objekte:
 robot:Robot = Robot()
@@ -356,8 +355,9 @@ class bewegen():
         bewegen.stoppen()
 
     
-    def fahr_max(xK:int, zK:int, richtung:int, wohin:list):    #-> int:
-        print(" bin in fahre max")
+    def fahr_max(ri:int)    -> int:
+        print(" bin in fahre max" + str(ri))
+        """
         rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
         print("LIDAR : " + str(round(rangeImage[1152])))
         if round(rangeImage[1152],3) <= 0.045:
@@ -368,28 +368,32 @@ class bewegen():
             if richtung == 0:
                 richtung = startrichtung + 2
         bewegen.fahre_vorwaerts()
-            
-        # groeßterAbstand = erkennen.groeßte_richtung() 
-        #if (xK - karte.letztesX) == 0.11 or (zK - karte.letztesY) == 0.11:
-        #    print("mitte Feld, jetzt richtung messen")
-        # navigation.richtungMeisteUnbekannteFelder(nav, xK, zK) == 2#:    # wenn links die meisten unbekannte Felder sind
-        """    bewegen.neunzigGradDrehung_links()
-            wohin = 1
-            bewegen.felderInXRichtung(xK, zK, richtung, wohin)  # es wird die Richtung verwendet, in die wir gerade gefahren sind, z.B. sind wirgerade nach rechts gefahren und er sieht, dass er links die meisten Felder hat, die er noch nicht kennt dann faehrt er eine bestimte anzahl an Feldern nach oben. 
-            #return 1                                               keine Ahnung, ob wir diereturn Statements noch brauchen. Ich glaube, die hatten wir da vorher drin, weil wir vorher noch in fahr max die großete Richtung ermittelt haben, aber das ist ja jetzt ausgelagert. 
-            #bewegen.correctrechts()
-        elif navigation.richtungMeisteUnbekannteFelder(nav, xK, zK) == 1: 
-            bewegen.neunzigGradDrehung_rechts()
-            wohin = 2
-            bewegen.felderInXRichtung(xK, zK, richtung, wohin)
-            #return 2
-            #bewegen.correctlinks()
-        else:
-            print("Vorne groeßte Richtung vorne")
-            wohin = 0
-            bewegen.felderInXRichtung(xK, zK, richtung, wohin)
-            #return 0
         """
+        abfrage.allgemein()
+        while robot.step(timeStep) != -1 and  erkennen.groeßte_richtung():
+            print("life oes on and on and on")
+            bewegen.fahre_vorwaerts()
+            abfrage.allgemein()
+            break 
+        if  erkennen.groeßte_richtung() == 4:
+            print("wir brettern hier mit ner neunzig Grad links Drehung lang") 
+            bewegen.neunzigGradDrehung_links()
+            richtung = ri + 1
+            if richtung == 5:
+                richtung = 1
+            print("neue Richtung: " + str(richtung))
+            return richtung
+            #bewegen.correctlinks()
+        elif erkennen.groeßte_richtung() == 2: 
+            print("wir brettern hier mit ner neunzig Grad rechts Drehung lang") 
+            bewegen.neunzigGradDrehung_rechts()
+            richtung = ri - 1
+            if richtung == 0:
+                richtung = 4
+            print("neue Richtung: " + str(richtung))
+            return richtung
+            
+            
     def correctrechts(): 
         if abs((round(rangeImage[1216],3)) - (round(rangeImage[1344],3)))  > 0.1:
                 print("correctrechts: " + str(round(rangeImage[1216] ,3))+ " " + str(round(rangeImage[1344] ,3)))
@@ -1552,6 +1556,7 @@ class navigation:
 
 
 counter:int = 0
+richtung:int = 0
 robot.step(timeStep)
 letztesX = bewegen.kästchen_x_Richtung()
 letztesY = bewegen.kästchen_z_Richtung()    
@@ -1566,7 +1571,6 @@ img_r = cam_r.getImage()
 cam_img_l = np.frombuffer( img_l , np.uint8).reshape(cam_l.getHeight(), cam_l.getWidth(), 4)
 cam_img_c = np.frombuffer( img_c , np.uint8).reshape(cam_c.getHeight(), cam_c.getWidth(), 4)
 cam_img_r = np.frombuffer( img_r , np.uint8).reshape(cam_r.getHeight(), cam_r.getWidth(), 4)
-startrichtung: int = 0
 rangeImage = lidar.getRangeImage();  
 cam = erkennen()
 nav:navigation = navigation(bewegen.kästchen_x_Richtung(), bewegen.kästchen_z_Richtung())
@@ -1588,21 +1592,21 @@ print("NeuesX: " + str(neuesX) + " neues Z: " + str(neuesZ))
 if abs(neuesX) > abs(letztesX) and neuesZ == letztesY:
 
     print("Links")
-    startrichtung = 1
+    richtung = 1
 elif abs(neuesX) < abs(letztesX) and neuesZ == letztesY:
 
     print("Rechts")
-    startrichtung = 3
+    richtung = 3
 
 elif abs(neuesZ) < abs(letztesY) and neuesX == letztesX:
 
     print("Unten")
-    startrichtung = 2
+    richtung = 2
 
 elif abs(neuesZ) > abs(letztesY) and neuesX == letztesX:
 
     print("Oben")
-    startrichtung = 4
+    richtung = 4
 
 
 while robot.step(timeStep) != -1:
@@ -1617,6 +1621,7 @@ while robot.step(timeStep) != -1:
     cam_img_l = np.frombuffer( img_l , np.uint8).reshape(cam_l.getHeight(), cam_l.getWidth(), 4)
     cam_img_c = np.frombuffer( img_c , np.uint8).reshape(cam_c.getHeight(), cam_c.getWidth(), 4)
     cam_img_r = np.frombuffer( img_r , np.uint8).reshape(cam_r.getHeight(), cam_r.getWidth(), 4)
+    print("richtung: " + str(richtung))
 
     #print (str(r)+ str(g)+ str(b))
     rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
@@ -1629,16 +1634,13 @@ while robot.step(timeStep) != -1:
     #print("ecke vorne: " + str(erkennen.ecke()[2]))
     # print("int inf: " + int(rangeImage[1152]))
     #print("float inf: "+ str(float(rangeImage[1152])))
-
-    rangeImage = lidar.getRangeImage();     
-
     #print("richtung gefahren: " + str(karte.richtung(aktuellesX, aktuellesZ)))
     #print(" jetzt nach neuer Funktion fahren")
     #print("der Spaß beginnt")
     
     karte.ueberpruefeFeld(aktuellesX, aktuellesX)
 
-    bewegen.fahr_max(aktuellesX, aktuellesZ, karte.richtung(aktuellesX, aktuellesZ), nav.richtungMeisteUnbekannteFelder(aktuellesX, aktuellesZ))    # in fahr max soll die Richtung der meisten unbekannten Feldern und die Richtung, in die wir gefahren sind, verwendet erden. Dazu werden diese beiden Funktionen als Parameter uebergeben. 
+    bewegen.fahr_max(richtung)    # in fahr max soll die Richtung der meisten unbekannten Feldern und die Richtung, in die wir gefahren sind, verwendet erden. Dazu werden diese beiden Funktionen als Parameter uebergeben. 
 
     #print("fertisch")
     
