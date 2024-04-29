@@ -2586,22 +2586,27 @@ while robot.step(timeStep) != -1:
                 elif debug: 
                     print("Bereits Bild an dieser Stelle gefunden: " + str(teil_a.victims) + ":" + str(teil_a.besuche)) # Doch mit Punkten arbeiten?
         
+        rangeImage = lidar.getRangeImage() # Step 4: Retrieve the range image
+        print("vornelinks:" + str(round(rangeImage[1110],3)) + " vorne rechts:" + str(round(rangeImage[1194],3)) + " halbvornerechts:" + str(round(rangeImage[1238],3)) + " rechts:" + str(round(rangeImage[1280],3)))
         # lochumfahren
-        if usRechts_2.getValue() > 0.1: 
+        if round(rangeImage[1280],3) > 0.055: #rechts
             bewegen.drehe_rechts()          # TODO: Not more dann 2 rotations
-        elif usRechts_2.getValue() < 0.07 and usVorneLinks_7.getValue() > 0.1 :
+            print("rechts")
+        elif round(rangeImage[1280],3) < 0.038 and round(rangeImage[1110],3) > 0.055: #rechts und vornelinks
             bewegen.fahre_links()
-        elif usVorneLinks_7.getValue() < 0.1 and usVorneRechts_0.getValue() < 0.1: 
+            print("rechts und vornelinks")
+        elif round(rangeImage[1110],3) < 0.055 and round(rangeImage[1194],3) < 0.055: #vornelinks und vornerechts
             bewegen.drehe_rechts()
+            print("vornelinks und vornerechts")
         #elif usVorneRechts_0.getValue()< 0.1 and usHalbVorneRechts_1.getValue()<0.1:
         #    bewegen.fahre_zurueck()
         #    bewegen.neunzigGradDrehung_links_norm()
-        elif usVorneRechts_0.getValue()< 0.2 and usHalbVorneRechts_1.getValue()>0.1:
-            bewegen.drehe_rechts()
-        elif usHalbVorneRechts_1.getValue() < 0.1 and usRechts_2.getValue() < 0.05 and usHalbVorneLinks_6.getValue() < 0.02 and usVorneLinks_7.getValue() < 0.1:
-            print("wir bleiben stecken")
-            bewegen.stoppen()
-            bewegen.neunzigGradDrehung_links_norm()
+        #elif round(rangeImage[1194],3)< 0.11 and round(rangeImage[1238],3)>0.055: #vornerechts und halbvornerechts
+            #bewegen.drehe_rechts()
+        #elif usHalbVorneRechts_1.getValue() < 0.1 and round(rangeImage[1280],3) < 0.027 and usHalbVorneLinks_6.getValue() < 0.02 and usVorneLinks_7.getValue() < 0.1:
+            #print("wir bleiben stecken")
+            #bewegen.stoppen()
+            #bewegen.neunzigGradDrehung_links_norm()
         else:
             bewegen.fahre_vorwaerts()
             #letztesX = bewegen.kästchen_x_Richtung()
