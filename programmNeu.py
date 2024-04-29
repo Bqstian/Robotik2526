@@ -10,7 +10,7 @@ import struct
 
 
 # Settings
-collectImages: bool = True 
+collectImages: bool = False 
 debug: bool = True 
 saveImages: bool = True 
 saveMap: bool = True 
@@ -2503,8 +2503,9 @@ elif erkennen.ecke()[0] == 9 and erkennen.ecke()[1] == 9:
 timeNew = com.timeLeft
 counter:int = 0
 
-timeNew = com.timeLeft
-counter:int = 0
+anfangsX = bewegen.kästchen_x_Richtung()
+anfangsZ = bewegen.kästchen_z_Richtung()
+print("anfanfsX: " + str(anfangsX) + "anfangsZ: " + str(anfangsZ))
 
 
 while robot.step(timeStep) != -1:
@@ -2523,11 +2524,10 @@ while robot.step(timeStep) != -1:
     #print (str(r)+ str(g)+ str(b))
     rangeImage = lidar.getRangeImage()  # Step 4: Retrieve the range image
     ##print(" LIDAR: " + str(len(rangeImage)) + " ", end='')
-    print("LIDAR: links:" + str(round(rangeImage[1024],3)) + "vorne " + str(round(rangeImage[1152],3)) + " rechts:" + str(round(rangeImage[1280],3)) + "hinten" + str(round(rangeImage[1408],3)) )
+    #print("LIDAR: links:" + str(round(rangeImage[1024],3)) + "vorne " + str(round(rangeImage[1152],3)) + " rechts:" + str(round(rangeImage[1280],3)) + "hinten" + str(round(rangeImage[1408],3)) )
    # #print("start:" +str(start))
     ##print("Distance:" + str(usVorne.getValue()))
-    #aktuellesX = bewegen.kästchen_x_Richtung()
-    #aktuellesZ = bewegen.kästchen_z_Richtung()
+   
     teil_a:(teil | None) = karte.getTeil(int(bewegen.kästchen_x_Richtung()), int(bewegen.kästchen_z_Richtung()))
     timeLeft = com.timeLeft
     #karte:map = map()
@@ -2568,65 +2568,76 @@ while robot.step(timeStep) != -1:
     """
 
     
-    if (timeNew - timeLeft >= 10) and robot.step(timeStep) != 1 and ((teil_a != None and teil_a.anzahl < 3) or teil_a == None):
-        if teil_a != None:
-            teil_a.anzahl += 1
-            #print("anzahl ueberschritten")
-    
-    if erkennen.floor(r, g, b) == 3 or erkennen.floor(r,g, b) == 4:
-        bewegen.stoppen()
-        rangeImage = lidar.getRangeImage(); 
-        while robot.step(timeStep) != -1 and erkennen.ecke()[2] != 9:
-            bewegen.drehe_links()
-            rangeImage = lidar.getRangeImage(); 
-        bewegen.fahre_vorwaerts()
-        bewegen.delay(50)
-        ht = teil(bewegen.kästchen_x_Richtung(), bewegen.kästchen_z_Richtung())
-        if ht in karte.tiles:
+    while robot.step(timeStep) != 1:
+        
+        print("nicht auf dem starting tile")
+
+        if collectImages:   
+            if (teil_a == None): # or teil_b == None):
+                pass
+                print("Koordinate unbekannt!!!")
+            else:
+                if teil_a.victims == "" and teil_a.besuche <= 3: # and teil_b.victims == "":    
+                    img_side = cam.check()
+                    if img_side != "":  # and debug:
+                        teil_a.besuche += 1
+                        print("Bild gefunden auf Seite: " +str(img_side))
+                        timeNew = com.timeLeft
+                elif debug: 
+                    print("Bereits Bild an dieser Stelle gefunden: " + str(teil_a.victims) + ":" + str(teil_a.besuche)) # Doch mit Punkten arbeiten?
+        
+        # lochumfahren
+        if usRechts_2.getValue() > 0.1: 
+            bewegen.drehe_rechts()          # TODO: Not more dann 2 rotations
+        elif usRechts_2.getValue() < 0.07 and usVorneLinks_7.getValue() > 0.1 :
+            bewegen.fahre_links()
+        elif usVorneLinks_7.getValue() < 0.1 and usVorneRechts_0.getValue() < 0.1: 
+            bewegen.drehe_rechts()
+        #elif usVorneRechts_0.getValue()< 0.1 and usHalbVorneRechts_1.getValue()<0.1:
+        #    bewegen.fahre_zurueck()
+        #    bewegen.neunzigGradDrehung_links_norm()
+        elif usVorneRechts_0.getValue()< 0.2 and usHalbVorneRechts_1.getValue()>0.1:
+            bewegen.drehe_rechts()
+        elif usHalbVorneRechts_1.getValue() < 0.1 and usRechts_2.getValue() < 0.05 and usHalbVorneLinks_6.getValue() < 0.02 and usVorneLinks_7.getValue() < 0.1:
+            print("wir bleiben stecken")
             bewegen.stoppen()
-            bewegen.neunzigGradDrehung_rechts()
-            bewegen.neunzigGradDrehung_rechts()
-            bewegen.fahre_vorwaerts()
-            bewegen.delay(60)
-
-    
-    
-    '''
-    #com.receive()
-    #com.sendGameInfo()
-
-    letztesX = bewegen.kästchen_x_Richtung()
-    letztesY = bewegen.kästchen_z_Richtung()
-   # erkennen.printUmgebung(erkennen.ecke())
-    karte.ueberpruefeFeld(letztesX, letztesY)   # Weder runden noch verschieben an dieser Stelle
-    
-    com.receive()
-    com.sendGameInfo()
-    #if debug:
-     #   if erkennen.floor(r,g,b) == None:   
-      #      #print(str(r) + str(g) + str(b))
-        ##print("Position X: " + str(int(bewegen.kästchen_x_Richtung())) + "; Position Z: " + str(int(bewegen.kästchen_z_Richtung())))
-        ##print("Umgebung: " + str(zonen.ecke()))
-        ##print("letztesY: " + str(letztesY) + "letztesX: " + str(letztesX) + str(gpsX) + str(gpsY))
-        ##print(round(usVorneRechts_0.getValue(), 2),round(usHalbVorneRechts_1.getValue(), 2),round(usRechts_2.getValue(), 2),round(usHintenRechts_3.getValue(), 2), round(usHintenLinks_4.getValue(), 2),  round(usLinks_5.getValue(), 2),round(usHalbVorneLinks_6.getValue(), 2),round(usVorneLinks_7.getValue(), 2))
-    '''
-    if collectImages:   
-        if (teil_a == None): # or teil_b == None):
-            pass
-            print("Koordinate unbekannt!!!")
+            bewegen.neunzigGradDrehung_links_norm()
         else:
-            if teil_a.victims == "" and teil_a.besuche <= 3: # and teil_b.victims == "":    
-                img_side = cam.check()
-                if img_side != "":  # and debug:
-                    teil_a.besuche += 1
-                    print("Bild gefunden auf Seite: " +str(img_side))
-                    timeNew = com.timeLeft
-            elif debug: 
-                print("Bereits Bild an dieser Stelle gefunden: " + str(teil_a.victims) + ":" + str(teil_a.besuche)) # Doch mit Punkten arbeiten?
+            bewegen.fahre_vorwaerts()
+            #letztesX = bewegen.kästchen_x_Richtung()
+            #letztesY = bewegen.kästchen_z_Richtung()
+            #print("letzte Werte " + str(letztesX) + str(letztesY))
+            #letztesX = bewegen.kästchen_x_Richtung()
+            #letztesY = bewegen.kästchen_z_Richtung()
+            #print("letzte Werte " + str(letztesX) + str(letztesY))
+        
+        aktuellesX = bewegen.kästchen_x_Richtung()
+        aktuellesZ = bewegen.kästchen_z_Richtung()
+        print("aktuelle Koordinaten: X: " + str(aktuellesX) + " Z: " + str(aktuellesZ))
+        
+        if aktuellesX == anfangsX and aktuellesZ == anfangsZ:
+            print("wir haben das anfangsfeld erreicht")
+            break
 
+    else:
     
-    com.receive()
-    com.sendGameInfo
-    identify.Bild()
-    bewegen.fahr_max()
+        if collectImages:   
+            if (teil_a == None): # or teil_b == None):
+                pass
+                print("Koordinate unbekannt!!!")
+            else:
+                if teil_a.victims == "" and teil_a.besuche <= 3: # and teil_b.victims == "":    
+                    img_side = cam.check()
+                    if img_side != "":  # and debug:
+                        teil_a.besuche += 1
+                        print("Bild gefunden auf Seite: " +str(img_side))
+                        timeNew = com.timeLeft
+                elif debug: 
+                    print("Bereits Bild an dieser Stelle gefunden: " + str(teil_a.victims) + ":" + str(teil_a.besuche)) # Doch mit Punkten arbeiten?
+
+        
+        com.receive()
+        com.sendGameInfo
+        identify.Bild()
+        bewegen.fahr_max()
 
