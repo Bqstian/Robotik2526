@@ -214,7 +214,6 @@ class teil:
 
 class bewegen(): 
 
-    anzahlDrehungRechts = 0  
 
     def drehe_rechts():
         print("RECHTS")
@@ -355,7 +354,7 @@ class bewegen():
         bewegen.stoppen()
 
     
-    def fahr_max(ri:int)    -> int:
+    def fahr_max(ri:int):
         print(" bin in fahre max" + str(ri))
         """
         rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
@@ -382,7 +381,6 @@ class bewegen():
             if richtung == 5:
                 richtung = 1
             print("neue Richtung: " + str(richtung))
-            return richtung
             #bewegen.correctlinks()
         elif erkennen.groeßte_richtung() == 2: 
             print("wir brettern hier mit ner neunzig Grad rechts Drehung lang") 
@@ -391,9 +389,9 @@ class bewegen():
             if richtung == 0:
                 richtung = 4
             print("neue Richtung: " + str(richtung))
-            return richtung
             
-            
+
+    
     def correctrechts(): 
         if abs((round(rangeImage[1216],3)) - (round(rangeImage[1344],3)))  > 0.1:
                 print("correctrechts: " + str(round(rangeImage[1216] ,3))+ " " + str(round(rangeImage[1344] ,3)))
@@ -1411,7 +1409,7 @@ class navigation:
         letzterRaum = connectiontile
 
 
-    def inWelcheRichtungFahren(richtung:int, wohin:int) -> list:
+    def inWelcheRichtungFahren(self, richtung:int, wohin:int) -> list:
 
         # 40: wir muessen nach links fahren
         # 50: wir muesse nach unten fahren
@@ -1557,6 +1555,7 @@ class navigation:
 
 counter:int = 0
 richtung:int = 0
+
 robot.step(timeStep)
 letztesX = bewegen.kästchen_x_Richtung()
 letztesY = bewegen.kästchen_z_Richtung()    
@@ -1573,7 +1572,7 @@ cam_img_c = np.frombuffer( img_c , np.uint8).reshape(cam_c.getHeight(), cam_c.ge
 cam_img_r = np.frombuffer( img_r , np.uint8).reshape(cam_r.getHeight(), cam_r.getWidth(), 4)
 rangeImage = lidar.getRangeImage();  
 cam = erkennen()
-nav:navigation = navigation(bewegen.kästchen_x_Richtung(), bewegen.kästchen_z_Richtung())
+nav = navigation(letztesX, letztesY)
 print("Navigatoins-Objekt erstellt")
 
 com = comunication()
@@ -1586,6 +1585,9 @@ print("vorbei")
 
 neuesX = bewegen.kästchen_x_Richtung()
 neuesZ = bewegen.kästchen_z_Richtung()
+
+rotationRight = rotationsSensorRechts.getValue()
+rotationLeft = rotationsSensorLinks.getValue()
 
 print("NeuesX: " + str(neuesX) + " neues Z: " + str(neuesZ))
 
@@ -1621,6 +1623,30 @@ while robot.step(timeStep) != -1:
     cam_img_l = np.frombuffer( img_l , np.uint8).reshape(cam_l.getHeight(), cam_l.getWidth(), 4)
     cam_img_c = np.frombuffer( img_c , np.uint8).reshape(cam_c.getHeight(), cam_c.getWidth(), 4)
     cam_img_r = np.frombuffer( img_r , np.uint8).reshape(cam_r.getHeight(), cam_r.getWidth(), 4)
+
+    tileRNX = gps.getValues()[0]
+    tileRNZ = gps.getValues()[1]
+
+    
+    newRotaRight = rotationsSensorRechts.getValue()
+    newRotaLeft = rotationsSensorLinks.getValue()
+
+    if (newRotaRight > (rotationRight + math.pi/2 + math.pi/6)) and (gps.getValues()[0] == tileRNX) and (gps.getValues()[1] == tileRNZ):
+        print( "we took a ninety degree turn to the right")
+        richtung = richtung - 1
+        if richtung == 0:
+            richtung = 4
+            print("turn: left to upwards")
+        rotationRight = newRotaRight
+    if newRotaLeft > (rotationLeft + math.pi/2 + math.pi/6) and (gps.getValues()[0] == tileRNX) and (gps.getValues()[1] == tileRNZ):
+        print( "we took a ninety degree turn to the left")
+        richtung = richtung + 1
+        if richtung == 5:
+            richtung = 1
+            print("turn: upward to left")
+        rotationLeft = newRotaLeft
+    
+
     print("richtung: " + str(richtung))
 
     #print (str(r)+ str(g)+ str(b))
@@ -1640,7 +1666,9 @@ while robot.step(timeStep) != -1:
     
     karte.ueberpruefeFeld(aktuellesX, aktuellesX)
 
+
     bewegen.fahr_max(richtung)    # in fahr max soll die Richtung der meisten unbekannten Feldern und die Richtung, in die wir gefahren sind, verwendet erden. Dazu werden diese beiden Funktionen als Parameter uebergeben. 
+    
 
     #print("fertisch")
     
