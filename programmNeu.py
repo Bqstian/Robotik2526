@@ -1610,6 +1610,22 @@ elif abs(neuesZ) > abs(letztesY) and neuesX == letztesX:
     print("Oben")
     richtung = 4
 
+print("jetzt werden die startfelder gemessen: ")
+if erkennen.ecke()[0] != 9 and erkennen.ecke()[1] == 9:
+    if rangeImage[1024] != float('inf') and rangeImage[1025] != float('inf'):
+        anzahlStartFelder = int(round(rangeImage[1024], 3) / lidarFeldlaenge)
+    else:
+        anzahlStartFelder = 7
+elif erkennen.ecke()[1] != 9 and erkennen.ecke()[0] == 9:
+    if rangeImage[1280] != float('inf') and rangeImage[1281] != float('inf'):
+        anzahlStartFelder = int(round(rangeImage[1280], 3) / lidarFeldlaenge)
+    else:
+        anzahlStartFelder = 7
+elif erkennen.ecke()[0] == 9 and erkennen.ecke()[1] == 9:
+    if rangeImage[1024] != float('inf') and rangeImage[1025] != float('inf') and rangeImage[1280] != float('inf') and rangeImage[1281] != float('inf'):
+        anzahlStartFelder = int((round(rangeImage[1024], 3) / lidarFeldlaenge)) + int((round(rangeImage[1280], 3) / lidarFeldlaenge))
+print("AnzahlStartfelder: " + str(anzahlStartFelder))
+
 
 while robot.step(timeStep) != -1:
 
