@@ -2463,7 +2463,8 @@ class navigation:
 
 
 
-counter:int = 0
+conX:int = 0
+conZint = 0
 karte:map = map()
 image = colorSensor.getImage()  
 img_l = cam_l.getImage()
@@ -2502,10 +2503,12 @@ elif erkennen.ecke()[0] == 9 and erkennen.ecke()[1] == 9:
 
 timeNew = com.timeLeft
 counter:int = 0
+richtung = 0
 
 anfangsX = bewegen.kästchen_x_Richtung()
 anfangsZ = bewegen.kästchen_z_Richtung()
 print("anfanfsX: " + str(anfangsX) + "anfangsZ: " + str(anfangsZ))
+
 
 
 while robot.step(timeStep) != -1:
@@ -2524,8 +2527,8 @@ while robot.step(timeStep) != -1:
     #print (str(r)+ str(g)+ str(b))
     rangeImage = lidar.getRangeImage()  # Step 4: Retrieve the range image
     ##print(" LIDAR: " + str(len(rangeImage)) + " ", end='')
-    print("LIDAR: links:" + str(round(rangeImage[1024],3)) + "vorne " + str(round(rangeImage[1152],3)) + " rechts:" + str(round(rangeImage[1280],3)) + "hinten" + str(round(rangeImage[1408],3)) )
-    print ("vr:" + str(round(rangeImage[1216] ,3)) + "vl:" + str(round(rangeImage[1088] ,3)))
+    #print("LIDAR: links:" + str(round(rangeImage[1024],3)) + "vorne " + str(round(rangeImage[1152],3)) + " rechts:" + str(round(rangeImage[1280],3)) + "hinten" + str(round(rangeImage[1408],3)) )
+    #print ("vr:" + str(round(rangeImage[1216] ,3)) + "vl:" + str(round(rangeImage[1088] ,3)))
    # #print("start:" +str(start))
     ##print("Distance:" + str(usVorne.getValue()))
    
@@ -2588,6 +2591,10 @@ while robot.step(timeStep) != -1:
                         timeNew = com.timeLeft
                 elif debug: 
                     print("Bereits Bild an dieser Stelle gefunden: " + str(teil_a.victims) + ":" + str(teil_a.besuche)) # Doch mit Punkten arbeiten?
+        if erkennen.floor() == 3 or erkennen.floor() == 4 or erkennen.floor() == 5 or erkennen.floor() == 6 or erkennen.floor() == 7 or erkennen.floor() == 9:
+            
+            conx = bewegen.kästchen_x_Richtung()
+            conZ = bewegen.kästchen_z_Richtung()
         
         rangeImage = lidar.getRangeImage() # Step 4: Retrieve the range image
         #print("vornelinks:" + str(round(rangeImage[1110],3)) + " vorne rechts:" + str(round(rangeImage[1194],3)) + " halbvornerechts:" + str(round(rangeImage[1238],3)) + " rechts:" + str(round(rangeImage[1280],3)))

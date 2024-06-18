@@ -100,3 +100,7 @@ git pull                        Laedt die aktuelle Version der Branch von Git he
 git checkout branchname         Wechselt zu Branch branchname   
 git checkout -b branchname      Erstellt eine neue Branch mit dem Namen branchname
 git fetch                       Aktualisiert quasi das Branchverzeichnis?
+
+## Notes
+
+starting tile bei der ersten runde muss dann immer das connection tile sein, von dem aus mn den Raum betritt, also die startx und startz koordinaten muessen in jedem neuen Raum neu angepasst werden. 
