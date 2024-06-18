@@ -1624,51 +1624,77 @@ while robot.step(timeStep) != -1:
 
     rangeImage = lidar.getRangeImage();     
 
-    if (timeNew - timeLeft >= 10) and robot.step(timeStep) != 1:
-        print("Zu lange auf einem Kaestchen aufgehalten, Befreien")
-        bewegen.stoppen()
-        bewegen.fahre_zurueck()
-        bewegen.delay(50)   # TODO 50 oder 900 (TESTEN!!!)
-        bewegen.neunzigGradDrehung_links_norm()
-        bewegen.neunzigGradDrehung_links_norm()
-        #bewegen.fahre_zurueck()
-        #bewegen.delay(900)
-        #print("zurueck gefahren")
-        #bewegen.stoppen()
-        #bewegen.neunzigGradDrehung_links_norm()
-        #while robot.step(timeStep) != -1 and zonen.ecke()[0] != 2 and zonen.ecke()[2] != 2:
-        #    bewegen.fahre_vorwaerts()
-        #    print("geradeaus, bis Wand rechts oder vorne " + str(zonen.ecke()[0]) + str(zonen.ecke()[2]))
-        #if zonen.ecke()[2] == 2:
-        #    bewegen.drehe_links()
-        #    bewegen.delay(40)
-        timeNew = com.timeLeft
-        print("befreit")
 
-    if (int(bewegen.kästchen_x_Richtung()) != int(letztesX) or int(bewegen.kästchen_z_Richtung()) != int((letztesY))):
-        # print ("neue Zeit")
-        timeNew = com.timeLeft
+    while robot.step(timeStep) != 1 and aktuellesX != letztesX and aktuellesZ != letztesY:
 
-    if(int(bewegen.kästchen_x_Richtung()) != int(letztesX) or int(bewegen.kästchen_z_Richtung()) != int(letztesY)):
-        if teil_a != None:
-            teil_a.besuche += 1
-            #print("Feld: " + str(teil_a.besuche))
+        print("not back on the startingTileYet")
 
-    if teil_a != None:
-        if teil_a.besuche > 6 and erkennen.ecke()[0] == 2 and erkennen.ecke()[1] == 2:
-            bewegen.neunzigGradDrehung_rechts_norm()
-            #bewegen.neunzigGradDrehung_rechts_norm()
+        if (timeNew - timeLeft >= 10) and robot.step(timeStep) != 1:
+            print("Zu lange auf einem Kaestchen aufgehalten, Befreien")
             bewegen.stoppen()
-            teil_a.besuche = 3
-        elif teil_a.besuche > 7 and erkennen.ecke()[0] == 2 and erkennen.ecke()[1] == 2:
+            bewegen.fahre_zurueck()
+            bewegen.delay(50)   # TODO 50 oder 900 (TESTEN!!!)
             bewegen.neunzigGradDrehung_links_norm()
+            bewegen.neunzigGradDrehung_links_norm()
+            #bewegen.fahre_zurueck()
+            #bewegen.delay(900)
+            #print("zurueck gefahren")
+            #bewegen.stoppen()
+            #bewegen.neunzigGradDrehung_links_norm()
+            #while robot.step(timeStep) != -1 and zonen.ecke()[0] != 2 and zonen.ecke()[2] != 2:
+            #    bewegen.fahre_vorwaerts()
+            #    print("geradeaus, bis Wand rechts oder vorne " + str(zonen.ecke()[0]) + str(zonen.ecke()[2]))
+            #if zonen.ecke()[2] == 2:
+            #    bewegen.drehe_links()
+            #    bewegen.delay(40)
+            timeNew = com.timeLeft
+            print("befreit")
+
+        if (int(bewegen.kästchen_x_Richtung()) != int(letztesX) or int(bewegen.kästchen_z_Richtung()) != int((letztesY))):
+            # print ("neue Zeit")
+            timeNew = com.timeLeft
+
+        if(int(bewegen.kästchen_x_Richtung()) != int(letztesX) or int(bewegen.kästchen_z_Richtung()) != int(letztesY)):
+            if teil_a != None:
+                teil_a.besuche += 1
+                #print("Feld: " + str(teil_a.besuche))
+
+        if teil_a != None:
+            if teil_a.besuche > 6 and erkennen.ecke()[0] == 2 and erkennen.ecke()[1] == 2:
+                bewegen.neunzigGradDrehung_rechts_norm()
+                #bewegen.neunzigGradDrehung_rechts_norm()
+                bewegen.stoppen()
+                teil_a.besuche = 3
+            elif teil_a.besuche > 7 and erkennen.ecke()[0] == 2 and erkennen.ecke()[1] == 2:
+                bewegen.neunzigGradDrehung_links_norm()
+                bewegen.stoppen()
+                i:int = 0
+                while(usVorneLinks_7 > 0.08 and i < 20):
+                    bewegen.fahre_vorwaerts()
+                    bewegen.delay(100)
+                    i += 1
+                teil_a.besuche = 3
+        
+        if umfahren.loch():
+            # loch umfahren
+            pass
+        elif usRechts_2.getValue() > 0.1: 
+            bewegen.drehe_rechts()          # TODO: Not more dann 2 rotations
+        elif usRechts_2.getValue() < 0.07 and usVorneLinks_7.getValue() > 0.1 :
+            bewegen.fahre_links()
+        elif usVorneLinks_7.getValue() < 0.1 and usVorneRechts_0.getValue() < 0.1: 
+            bewegen.drehe_rechts()
+        #elif usVorneRechts_0.getValue()< 0.1 and usHalbVorneRechts_1.getValue()<0.1:
+        #    bewegen.fahre_zurueck()
+        #    bewegen.neunzigGradDrehung_links_norm()
+        elif usVorneRechts_0.getValue()< 0.2 and usHalbVorneRechts_1.getValue()>0.1:
+            bewegen.drehe_rechts()
+        elif usHalbVorneRechts_1.getValue() < 0.1 and usRechts_2.getValue() < 0.05 and usHalbVorneLinks_6.getValue() < 0.02 and usVorneLinks_7.getValue() < 0.1:
+            print("wir bleiben stecken")
             bewegen.stoppen()
-            i:int = 0
-            while(usVorneLinks_7 > 0.08 and i < 20):
-                bewegen.fahre_vorwaerts()
-                bewegen.delay(100)
-                i += 1
-            teil_a.besuche = 3
+            bewegen.neunzigGradDrehung_links_norm()
+        else:
+            bewegen.fahre_vorwaerts()
     #print("richtung gefahren: " + str(karte.richtung(aktuellesX, aktuellesZ)))
     #print(" jetzt nach neuer Funktion fahren")
     print("der Spaß beginnt")
