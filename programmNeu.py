@@ -1,5 +1,5 @@
 # Imports:
-from controller import Robot, GPS, Camera, Emitter, Receiver, Gyro, DistanceSensor, PositionSensor
+from controller import Robot, GPS, Camera, Emitter, Receiver, Gyro, DistanceSensor, PositionSensor, lidar 
 from operator import length_hint
 # from skimage.metrics import structural_similarity as ssim
 import numpy as np
@@ -2524,12 +2524,15 @@ while robot.step(timeStep) != -1:
     #print (str(r)+ str(g)+ str(b))
     rangeImage = lidar.getRangeImage()  # Step 4: Retrieve the range image
     ##print(" LIDAR: " + str(len(rangeImage)) + " ", end='')
-    #print("LIDAR: links:" + str(round(rangeImage[1024],3)) + "vorne " + str(round(rangeImage[1152],3)) + " rechts:" + str(round(rangeImage[1280],3)) + "hinten" + str(round(rangeImage[1408],3)) )
+    print("LIDAR: links:" + str(round(rangeImage[1024],3)) + "vorne " + str(round(rangeImage[1152],3)) + " rechts:" + str(round(rangeImage[1280],3)) + "hinten" + str(round(rangeImage[1408],3)) )
+    print ("vr:" + str(round(rangeImage[1216] ,3)) + "vl:" + str(round(rangeImage[1088] ,3)))
    # #print("start:" +str(start))
     ##print("Distance:" + str(usVorne.getValue()))
    
     teil_a:(teil | None) = karte.getTeil(int(bewegen.kästchen_x_Richtung()), int(bewegen.kästchen_z_Richtung()))
     timeLeft = com.timeLeft
+
+    bewegen.stoppen()
     #karte:map = map()
     #print( "Links:" + str(erkennen.ecke()[1]))
     #print("Rechts:" + str(erkennen.ecke()[0]))
@@ -2587,22 +2590,22 @@ while robot.step(timeStep) != -1:
                     print("Bereits Bild an dieser Stelle gefunden: " + str(teil_a.victims) + ":" + str(teil_a.besuche)) # Doch mit Punkten arbeiten?
         
         rangeImage = lidar.getRangeImage() # Step 4: Retrieve the range image
-        print("vornelinks:" + str(round(rangeImage[1110],3)) + " vorne rechts:" + str(round(rangeImage[1194],3)) + " halbvornerechts:" + str(round(rangeImage[1238],3)) + " rechts:" + str(round(rangeImage[1280],3)))
+        #print("vornelinks:" + str(round(rangeImage[1110],3)) + " vorne rechts:" + str(round(rangeImage[1194],3)) + " halbvornerechts:" + str(round(rangeImage[1238],3)) + " rechts:" + str(round(rangeImage[1280],3)))
         # lochumfahren
-        if round(rangeImage[1280],3) > 0.055: #rechts
+        if round(rangeImage[1280],3) > 0.083: #rechts
             bewegen.drehe_rechts()          # TODO: Not more dann 2 rotations
             print("rechts")
-        elif round(rangeImage[1280],3) < 0.038 and round(rangeImage[1110],3) > 0.055: #rechts und vornelinks
+        elif round(rangeImage[1280],3) < 0.073 and round(rangeImage[1088],3) > 0.181: #rechts und vornelinks
             bewegen.fahre_links()
             print("rechts und vornelinks")
-        elif round(rangeImage[1110],3) < 0.055 and round(rangeImage[1194],3) < 0.055: #vornelinks und vornerechts
+        elif round(rangeImage[1152] ,3) < 0.69: #vornelinks und vornerechts
             bewegen.drehe_rechts()
             print("vornelinks und vornerechts")
         #elif usVorneRechts_0.getValue()< 0.1 and usHalbVorneRechts_1.getValue()<0.1:
         #    bewegen.fahre_zurueck()
         #    bewegen.neunzigGradDrehung_links_norm()
-        #elif round(rangeImage[1194],3)< 0.11 and round(rangeImage[1238],3)>0.055: #vornerechts und halbvornerechts
-            #bewegen.drehe_rechts()
+        elif round(rangeImage[1152],3) < 0.069 and round(rangeImage[1216],3) > 0.1: #vornerechts und halbvornerechts
+            bewegen.drehe_rechts()
         #elif usHalbVorneRechts_1.getValue() < 0.1 and round(rangeImage[1280],3) < 0.027 and usHalbVorneLinks_6.getValue() < 0.02 and usVorneLinks_7.getValue() < 0.1:
             #print("wir bleiben stecken")
             #bewegen.stoppen()
@@ -2643,6 +2646,5 @@ while robot.step(timeStep) != -1:
         
         com.receive()
         com.sendGameInfo
-        identify.Bild()
-        bewegen.fahr_max()
-
+        #identify.Bild()
+        #bewegen.fahr_max()
