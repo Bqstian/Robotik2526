@@ -2505,9 +2505,41 @@ timeNew = com.timeLeft
 counter:int = 0
 richtung = 0
 
-anfangsX = bewegen.kästchen_x_Richtung()
-anfangsZ = bewegen.kästchen_z_Richtung()
-print("anfanfsX: " + str(anfangsX) + "anfangsZ: " + str(anfangsZ))
+letztesX = bewegen.kästchen_x_Richtung()
+letztesZ = bewegen.kästchen_z_Richtung()
+print("anfanfsX: " + str(letztesX) + "anfangsZ: " + str(letztesZ))
+
+print("fahre vorwaerts")
+bewegen.fahre_vorwaerts()
+bewegen.delay(400)
+print("vorbei")
+
+neuesX = bewegen.kästchen_x_Richtung()
+neuesZ = bewegen.kästchen_z_Richtung()
+
+rotationRight = rotationsSensorRechts.getValue()
+rotationLeft = rotationsSensorLinks.getValue()
+
+print("NeuesX: " + str(neuesX) + " neues Z: " + str(neuesZ))
+
+if abs(neuesX) > abs(letztesX) and neuesZ == letztesZ:
+
+    print("Links")
+    richtung = 1
+elif abs(neuesX) < abs(letztesX) and neuesZ == letztesZ:
+
+    print("Rechts")
+    richtung = 3
+
+elif abs(neuesZ) < abs(letztesZ) and neuesX == letztesX:
+
+    print("Unten")
+    richtung = 2
+
+elif abs(neuesZ) > abs(letztesZ) and neuesX == letztesX:
+
+    print("Oben")
+    richtung = 4
 
 
 
@@ -2630,7 +2662,7 @@ while robot.step(timeStep) != -1:
         aktuellesZ = bewegen.kästchen_z_Richtung()
         print("aktuelle Koordinaten: X: " + str(aktuellesX) + " Z: " + str(aktuellesZ))
         
-        if aktuellesX == anfangsX and aktuellesZ == anfangsZ:
+        if aktuellesX == letztesX and aktuellesZ == letztesZ:
             print("wir haben das anfangsfeld erreicht")
             break
 
