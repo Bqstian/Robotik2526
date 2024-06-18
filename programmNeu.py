@@ -2610,6 +2610,27 @@ while robot.step(timeStep) != -1:
         
         print("nicht auf dem starting tile")
 
+        newRotaRight = rotationsSensorRechts.getValue()
+        newRotaLeft = rotationsSensorLinks.getValue()
+
+        if (newRotaRight > (rotationRight + math.pi/2 + math.pi/6)):
+            print( "we took a ninety degree turn to the right")
+            richtung = richtung - 1
+            if richtung == 0:
+                richtung = 4
+                print("turn: left to upwards")
+            rotationRight = newRotaRight
+        if newRotaLeft > (rotationLeft + math.pi/2 + math.pi/6):
+            print( "we took a ninety degree turn to the left")
+            richtung = richtung + 1
+            if richtung == 5:
+                richtung = 1
+                print("turn: upward to left")
+            rotationLeft = newRotaLeft
+        
+
+        print("richtung: " + str(richtung))
+
         if collectImages:   
             if (teil_a == None): # or teil_b == None):
                 pass
