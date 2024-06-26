@@ -23,8 +23,8 @@ image, r, g, b, gpsX, gpsY, gpsZ, img_l, img_c, img_r, cam_img_l, cam_img_c, cam
 #imagePath:str = "/home/webots/Image.png"
 
 allowEnter = False
-lidarFeldlaenge = 0.12
-anzahlStartFelder = 1   # weil das Startfeld ja auch ein Feld ist un der Raum nie nll sein kann
+lidartilelength = 0.12
+numberofstartingtile = 1   # weil das Startfeld ja auch ein Feld ist un der Raum nie nll sein kann
 
 
 # Objekte:
@@ -69,7 +69,7 @@ behind = str("")
 
 counter:int = 0
 
-maxAbstandLidar = lidar.getMaxRange()
+maxdistanceLidar = lidar.getMaxRange()
 
 #Definiere die Rotationssensoren
 rotationsSensorLeft = wheel1.getPositionSensor()    # Encoder initialization
@@ -95,24 +95,24 @@ class recognize():
 
       #  #print("LIDAR: left:" + str(round(rangeImage[1024],3)) + " frontlinks:" + str(round(rangeImage[1088] , 3)) + " front:" + str(round(rangeImage[1152],3)) + " frontrechts:" + str(round(rangeImage[1216] ,3)) + " right:" + str(round(rangeImage[1280],3)) + "hintenrechts:" + str(round(rangeImage[1344],3)) + " behind: " + str(round(rangeImage[1408],3)) + "hintenlinks" + str(round(rangeImage[1472],3)))
        # #print("Lidar: lv" + str(round(rangeImage[1184] ,3)) + " rv " + str(round(rangeImage[1120] ,3)))
-        if (round(rangeImage[1152], 3)) > 0.065 : # Wert vorher: 0.06 für front 
-        #    #print("front groeßte Richtung, if")
+        if (round(rangeImage[1152], 3)) > 0.065 : # value vorher: 0.06 für front 
+        #    #print("front groeßte direction, if")
             return 1
         elif  (round(rangeImage[1024],3) > round(rangeImage[1280],3) and round(rangeImage[1024],3) > round(rangeImage[1152],3)):
-         #   #print("left groeßte Richtung")
+         #   #print("left groeßte direction")
             return 4
         elif(round(rangeImage[1280],3) > round(rangeImage[1152],3)):
-          #  #print("right groeßte Richtung")
+          #  #print("right groeßte direction")
             return 2
         else:
-           # #print("front groeßte Richtung")
+           # #print("front groeßte direction")
             return 1 
-        # mithilfe des Lidars am Hindernis  / halfwall vorbei fahren und Kurs halten, Nutzung von front lidar Werten (d.h.: zusätzliche werte für lidar)
+        # mithilfe des Lidars am Hindernis  / halfwall vorbei fahren und Kurs halten, Nutzung von front lidar valueen (d.h.: zusätzliche valuee für lidar)
     
     
     def floor(r, g, b) -> int:
         #0: keine zone, die man recognize soll
-        #1: Loch
+        #1: hole
         #2: Swampland
         #3: Blaue Flaeche, Verbindung Flaeche 1 und 2
         #4: Lilafarbene Flaeche, Verbindung Flaeche 2 und 3 
@@ -146,7 +146,7 @@ class recognize():
     # return: right, left, front, 
     def corner() -> 'list[int]':
         front, behind, right, left = (0,) *4
-        #Ausgabe von Werten right
+        #Ausgabe von valueen right
         if ((round(rangeImage[1280] ,3)) >= 0.154):
             right = 9 
         elif ((round(rangeImage[1280] ,3)) >= 0.0981  and  (round(rangeImage[1280] ,3)) <= 0.153):
@@ -156,7 +156,7 @@ class recognize():
         else: 
             right = 5 
         
-        #Ausgabe von Werten left
+        #Ausgabe von valueen left
         if ((round(rangeImage[1024] ,3)) >=  0.154):
             left = 9 
         elif ((round(rangeImage[1024] ,3)) >= 0.0981 and  (round(rangeImage[1024] ,3)) <= 0.153):
@@ -166,7 +166,7 @@ class recognize():
         else: 
             left = 5 
         
-        #Ausgabe von Werten front 
+        #Ausgabe von valueen front 
         if ((round(rangeImage[1152] ,3)) >= 0.154):
             front = 9 
         elif ((round(rangeImage[1152] ,3)) >= 0.0981 and  (round(rangeImage[1152] ,3)) <= 0.153):
@@ -176,7 +176,7 @@ class recognize():
         else: 
             front = 5 
         
-        #Ausgabe von Werten behind
+        #Ausgabe von valueen behind
         if ((round(rangeImage[1408] ,3)) >=  0.154):
             behind = 9 
         elif ((round(rangeImage[1408] ,3)) >= 0.0981 and  (round(rangeImage[1408] ,3)) <= 0.153):
@@ -218,7 +218,7 @@ class recognize():
         b = colorSensor.imageGetBlue(image, 1, 0, 0) 
 
         if ((r < 50) and (g < 50) and (b < 50)):    
-            #print("loch colour")
+            #print("hole colour")
             return 1
         
 
@@ -254,10 +254,10 @@ class move():
         wheel2.setVelocity(5.5)
     
     def ninetydegrees_right(): 
-        startwert = rotationsSensorRight.getValue() 
+        startvalue = rotationsSensorRight.getValue() 
         move.turn_right()
         i:int = 0
-        while i < 30 and robot.step(timeStep) == 0 and rotationsSensorRight.getValue() < (startwert + math.pi/2 + math.pi/6):
+        while i < 30 and robot.step(timeStep) == 0 and rotationsSensorRight.getValue() < (startvalue + math.pi/2 + math.pi/6):
             move.turn_right()
             move.delay(20)
             i+= 1
@@ -266,10 +266,10 @@ class move():
         move.stop()
     
     def ninetydegrees_left():
-        startwert = rotationsSensorLeft.getValue() 
+        startvalue = rotationsSensorLeft.getValue() 
         move.turn_left()
         i:int = 0
-        while i < 30 and robot.step(timeStep) == 0 and rotationsSensorLeft.getValue() < (startwert + math.pi/2 + math.pi/6):
+        while i < 30 and robot.step(timeStep) == 0 and rotationsSensorLeft.getValue() < (startvalue + math.pi/2 + math.pi/6):
             move.turn_left()
             move.delay(20)
             i+= 1
@@ -286,19 +286,19 @@ class move():
             #if zonen.recognize(r,g,b) == 1:
             #    #print("found hole during run!")
             #     zonen.lochUmfahren()
-            #    return True # Wenn Loch dann True, sonst None (False kann noch für andere Situation benutzt werden)
+            #    return True # Wenn hole dann True, sonst None (False kann noch für andere Situation benutzt werden)
             if (robot.getTime() - initTime) * 1000.0 > time:
                 return None
         
     def tiles_x_direction() -> int:
         tileWidth = 0.11
         robot.step(timeStep)
-        help = (gps.getValues()[0]) / (tileWidth)   # before: ((gps.getValues()[0]) -(startwertgpsx)) / (kästchen)
+        help = (gps.getValues()[0]) / (tileWidth)   # before: ((gps.getValues()[0]) -(startvaluegpsx)) / (kästchen)
         return int(help)
     def tiles_z_direction() -> int:
         tileWidth = 0.11 
         robot.step(timeStep)
-        help = (gps.getValues()[2]) / (tileWidth) # before: ((gps.getValues()[2]) - (startwertgpsz)) / (kästchen)
+        help = (gps.getValues()[2]) / (tileWidth) # before: ((gps.getValues()[2]) - (startvaluegpsz)) / (kästchen)
         #print(str(hilf))
         return int(help)
     def driveToTile(xCoordinate:int, zCoordinate:int):
@@ -319,10 +319,10 @@ class move():
         move.stop()
     """
     def ninetydegrees_left():
-        startwertrechts = rotationsSensorRight.getValue() 
-        #print("Start: " + str(startwertrechts))
-        #print("Stop: " + str(startwertrechts + ((math.pi*71)/4)/(math.pi*(20.5)*2)*2*math.pi))
-        while rotationsSensorRight.getValue() < (startwertrechts + ((math.pi*71)/4)/(math.pi*(20.5)*2)*2*math.pi) and robot.step(timeStep) != -1:
+        startvaluerechts = rotationsSensorRight.getValue() 
+        #print("Start: " + str(startvaluerechts))
+        #print("Stop: " + str(startvaluerechts + ((math.pi*71)/4)/(math.pi*(20.5)*2)*2*math.pi))
+        while rotationsSensorRight.getValue() < (startvaluerechts + ((math.pi*71)/4)/(math.pi*(20.5)*2)*2*math.pi) and robot.step(timeStep) != -1:
             robot.step(timeStep)
             print ("rotation:"  + str(rotationsSensorRight.getValue()) + "\tts:" + str(robot.step(timeStep))) 
             move.turn_left()
@@ -339,7 +339,7 @@ class move():
             number = number + 1
             ##print("number left turns: " + str(number))
             """
-            if number > 12 and letztesX == aX and letztesY == aZ:
+            if number > 12 and lastX == aX and lastY == aZ:
                 #print("stuck") 
                 x = 0
                 while x < 11:
@@ -374,27 +374,27 @@ class move():
     
     '''
 
-    def sfahr_max(xK:int, zK:int, richtung:int, wohin:list):    #-> int:
+    def sfahr_max(xK:int, zK:int, direction:int, wohin:list):    #-> int:
         #print(" bin in fahre max")
-        #print("Loch? " + str(driveAround.loch()))
+        #print("hole? " + str(bypass.hole()))
     
         # groeßterAbstand = recognize.biggest_direction() 
-        if  navigation.richtungMeisteUnbekannteFelder(nav, xK, zK) == 2:    # wenn left die meisten unbekannte Felder sind
+        if  navigation.directionmostunknowntiles(nav, xK, zK) == 2:    # wenn left die meisten unbekannte tiles sind
             move.ninetydegrees_left()
             wohin = 1
-            move.felderInXRichtung(xK, zK, richtung, wohin)  # es wird die Richtung verwendet, in die wir gerade gefahren sind, z.B. sind wirgerade nach right gefahren und er sieht, dass er left die meisten Felder hat, die er noch nicht kennt dann faehrt er eine bestimte number an Feldern nach oben. 
-            #return 1                                               keine Ahnung, ob wir diereturn Statements noch brauchen. Ich glaube, die hatten wir da vorher drin, weil wir vorher noch in fahr max die großete Richtung ermittelt haben, aber das ist ja jetzt ausgelagert. 
+            move.tilesInXdirection(xK, zK, direction, wohin)  # es wird die direction verwendet, in die wir gerade gefahren sind, z.B. sind wirgerade nach right gefahren und er sieht, dass er left die meisten tiles hat, die er noch nicht kennt dann faehrt er eine bestimte number an tilesn nach oben. 
+            #return 1                                               keine Ahnung, ob wir diereturn Statements noch brauchen. Ich glaube, die hatten wir da vorher drin, weil wir vorher noch in fahr max die großete direction ermittelt haben, aber das ist ja jetzt ausgelagert. 
             #move.correctrechts()
-        elif navigation.richtungMeisteUnbekannteFelder(nav, xK, zK) == 1: 
+        elif navigation.directionmostunknowntiles(nav, xK, zK) == 1: 
             move.ninetydegrees_right()
             wohin = 2
-            move.felderInXRichtung(xK, zK, richtung, wohin)
+            move.tilesInXdirection(xK, zK, direction, wohin)
             #return 2
             #move.correctlinks()
         else:
-            #print("Front groeßte Richtung front")
+            #print("Front groeßte direction front")
             wohin = 0
-            move.felderInXRichtung(xK, zK, richtung, wohin)
+            move.tilesInXdirection(xK, zK, direction, wohin)
             #return 0
     '''
     
@@ -429,142 +429,142 @@ class move():
     
     '''
 
-    def felderInXRichtung(xK:int, zK:int, richtung:int, wohin:list):
+    def tilesInXdirection(xK:int, zK:int, direction:int, wohin:list):
         
-        # hier findet das tatsaechloche fahren statt, nach number von Feldern, die mit dem lidar gemessen werden. 
-        startwertX = gps.getValues()[0]
-        startwertZ = gps.getValues()[1]
-        #print("StartwertX: " + str(startwertX))
-        #print("StartwertZ: " + str(startwertZ))
+        # hier findet das tatsaechloche fahren statt, nach number von tilesn, die mit dem lidar gemessen werden. 
+        startvalueX = gps.getValues()[0]
+        startvalueZ = gps.getValues()[1]
+        #print("StartvalueX: " + str(startvalueX))
+        #print("StartvalueZ: " + str(startvalueZ))
         
         # 40: wir muessen nach left fahren
         # 50: wir muesse nach unten fahren
         # 60: wir muessen nach oben fahren 
         # 70: wir muesssen nach right fahren
 
-        dahin = navigation.inWelcheRichtungFahren(richtung, wohin[0])
-        anzahlFelder = navigation.inWelcheRichtungFahren(richtung, wohin[1])
+        dahin = navigation.driveofdirection(direction, wohin[0])
+        anzahltiles = navigation.driveofdirection(direction, wohin[1])
 
-        #print("Dahin: " + str(dahin) + " und wie viele Felder?: " + str(anzahlFelder))
+        #print("Dahin: " + str(dahin) + " und wie viele tiles?: " + str(anzahltiles))
         
         if dahin == 40:
-            while (gps.getValues()[0] > startwertX - anzahlFelder) and robot.step(timeStep) != -1 and driveAround.loch() ==False:  # un keine Bilder gesehen werden. an braucht hier nicht mehr auf Waende front ueberprufen, weil man ja vorher mt den Lidar die Entfernung bis zur naechsten Wand misst und nur so lange faehrt. 
-                if gps.getValues()[1] == startwertZ:
+            while (gps.getValues()[0] > startvalueX - anzahltiles) and robot.step(timeStep) != -1 and bypass.hole() ==False:  # un keine Bilder gesehen werden. an braucht hier nicht mehr auf walls front ueberprufen, weil man ja vorher mt den Lidar die Entfernung bis zur naechsten wall misst und nur so lange faehrt. 
+                if gps.getValues()[1] == startvalueZ:
                     move.drive_forward()
-                    karte.ueberpruefeFeld(xK, zK)
+                    map.checkfield(xK, zK)
                     #print("Sie haben Ihr Ziel bald erreicht. Folgen Sie dem Straßenverlauf.")
-                elif round(gps.getValues()[1], 3) > round(startwertZ, 3):
+                elif round(gps.getValues()[1], 3) > round(startvalueZ, 3):
                         move.drive_left()
                         #print("Btte faren Sie left")
-                elif round(gps.getValues()[1], 3) < round(startwertZ, 3):
+                elif round(gps.getValues()[1], 3) < round(startvalueZ, 3):
                         move.drive_right()
                         #print("Bitte fahren Sie right")
         elif dahin == 70:
-            while gps.getValues()[0] < startwertX + anzahlFelder and robot.step(timeStep) != -1 and driveAround.loch() ==False:
-                if gps.getValues()[1] == startwertZ:
-                    karte.ueberpruefeFeld(xK, zK)
+            while gps.getValues()[0] < startvalueX + anzahltiles and robot.step(timeStep) != -1 and bypass.hole() ==False:
+                if gps.getValues()[1] == startvalueZ:
+                    map.checkfield(xK, zK)
                     move.drive_forward()
-                elif gps.getValues()[1] > startwertZ:
+                elif gps.getValues()[1] > startvalueZ:
                         move.drive_right()
-                        #print("ZWert zu groß, wir korrigieren nach right")
-                elif gps.getValues()[1] < startwertZ:
+                        #print("Zvalue zu groß, wir korrigieren nach right")
+                elif gps.getValues()[1] < startvalueZ:
                         move.drive_left()
-                        #print("ZWert zu klein, wir korrigieren nach left")
+                        #print("Zvalue zu klein, wir korrigieren nach left")
         elif dahin == 60:
-            while gps.getValues()[1] < startwertZ + anzahlFelder and robot.step(timeStep) != -1 and driveAround.loch() ==False:    
-                if gps.getValues()[0] == startwertX:
-                    karte.ueberpruefeFeld(xK, zK)
+            while gps.getValues()[1] < startvalueZ + anzahltiles and robot.step(timeStep) != -1 and bypass.hole() ==False:    
+                if gps.getValues()[0] == startvalueX:
+                    map.checkfield(xK, zK)
                     move.drive_forward()
-                elif gps.getValues()[0] > startwertX:
+                elif gps.getValues()[0] > startvalueX:
                     move.drive_left()
-                    #print("ZWert zu groß, wir korrigieren nach left")
-                elif gps.getValues()[0] < startwertX:
+                    #print("Zvalue zu groß, wir korrigieren nach left")
+                elif gps.getValues()[0] < startvalueX:
                     move.drive_right()
-                    #print("ZWert zu klein, wir korrigieren nach right")
+                    #print("Zvalue zu klein, wir korrigieren nach right")
         elif dahin == 50:
-            while gps.getValues()[1] > startwertZ - anzahlFelder and robot.step(timeStep) != -1 and driveAround.loch() ==False:  
-                if gps.getValues()[0] == startwertX:
-                    karte.ueberpruefeFeld(xK, zK)
+            while gps.getValues()[1] > startvalueZ - anzahltiles and robot.step(timeStep) != -1 and bypass.hole() ==False:  
+                if gps.getValues()[0] == startvalueX:
+                    map.checkfield(xK, zK)
                     move.drive_forward()
-                    #print("XWert passt, fahre vorwaerts")
-                elif gps.getValues()[0] > startwertX:
+                    #print("Xvalue passt, fahre vorwaerts")
+                elif gps.getValues()[0] > startvalueX:
                         move.drive_right()
-                        #print("ZWert zu groß, wir korrigieren nach left")
-                elif gps.getValues()[0] < startwertX:
+                        #print("Zvalue zu groß, wir korrigieren nach left")
+                elif gps.getValues()[0] < startvalueX:
                         move.drive_left()
-                        #print("ZWert zu klein, wir korrigieren nach right")   
+                        #print("Zvalue zu klein, wir korrigieren nach right")   
         if dahin == 40:
-            if gps.getValues()[1] == startwertZ:
+            if gps.getValues()[1] == startvalueZ:
                 rangeImage = lidar.getRangeImage(); 
-                while (robot.step(timeStep) != -1) and (driveAround.loch() == False) and (recognize.corner()[2] != 2): 
-                    ##print("in der while schleife, Wand front: " + str(recognize.corner()[2]))
+                while (robot.step(timeStep) != -1) and (bypass.hole() == False) and (recognize.corner()[2] != 2): 
+                    ##print("in der while schleife, wall front: " + str(recognize.corner()[2]))
                     rangeImage = lidar.getRangeImage(); 
-                    #print("startwertz : " + str(startwertX) + " aktuellesz: " + str(gps.getValues()[1]))
-                    karte.ueberpruefeFeld(xK, zK)
+                    #print("startvaluez : " + str(startvalueX) + " currentz: " + str(gps.getValues()[1]))
+                    map.checkfield(xK, zK)
                     move.drive_forward()
-                    #print("ZWert gerundet passt, fahre vorwaerts")
-            elif round(gps.getValues()[1], 3) > round(startwertZ, 3):
-                while gps.getValues()[0] != startwertX:
+                    #print("Zvalue gerundet passt, fahre vorwaerts")
+            elif round(gps.getValues()[1], 3) > round(startvalueZ, 3):
+                while gps.getValues()[0] != startvalueX:
                     move.drive_left()
-                    #print("ZWert zu groß, wir korrigieren nach left")
-            elif round(gps.getValues()[1], 3) < round(startwertZ, 3):
-                while gps.getValues()[1] != startwertZ:
+                    #print("Zvalue zu groß, wir korrigieren nach left")
+            elif round(gps.getValues()[1], 3) < round(startvalueZ, 3):
+                while gps.getValues()[1] != startvalueZ:
                     move.drive_right()
-                    #print("ZWert zu klein, wir korrigieren nach right")
+                    #print("Zvalue zu klein, wir korrigieren nach right")
         elif dahin == 70:
-            if gps.getValues()[1] == startwertZ:
+            if gps.getValues()[1] == startvalueZ:
                 rangeImage = lidar.getRangeImage(); 
-                while (robot.step(timeStep) != -1) and (driveAround.loch() == False) and (recognize.corner()[2] != 2) and gps.getValues()[1] == startwertZ: 
-                    ##print("in der while schleife, Wand front: " + str(recognize.corner()[2]))
+                while (robot.step(timeStep) != -1) and (bypass.hole() == False) and (recognize.corner()[2] != 2) and gps.getValues()[1] == startvalueZ: 
+                    ##print("in der while schleife, wall front: " + str(recognize.corner()[2]))
                     rangeImage = lidar.getRangeImage(); 
-                    #print("startwertZ : " + str(startwertZ) + " aktuellesZ: " + str(gps.getValues()[1]))
-                    karte.ueberpruefeFeld(xK, zK)
+                    #print("startvalueZ : " + str(startvalueZ) + " currentZ: " + str(gps.getValues()[1]))
+                    map.checkfield(xK, zK)
                     move.drive_forward()
-                    #print("ZWert passt, fahre vorwaerts")
-            elif gps.getValues()[1] > startwertZ:
-                while gps.getValues()[1] != startwertZ:
+                    #print("Zvalue passt, fahre vorwaerts")
+            elif gps.getValues()[1] > startvalueZ:
+                while gps.getValues()[1] != startvalueZ:
                     move.drive_right()
-                    #print("ZWert zu groß, wir korrigieren nach left")
-            elif gps.getValues()[1] < startwertZ:
-                while gps.getValues()[1] != startwertZ:
+                    #print("Zvalue zu groß, wir korrigieren nach left")
+            elif gps.getValues()[1] < startvalueZ:
+                while gps.getValues()[1] != startvalueZ:
                     move.drive_left()
-                    #print("ZWert zu klein, wir korrigieren nach right")
+                    #print("Zvalue zu klein, wir korrigieren nach right")
         elif dahin ==60:
-            if gps.getValues()[0] == startwertX:
+            if gps.getValues()[0] == startvalueX:
                 rangeImage = lidar.getRangeImage(); 
-                while (robot.step(timeStep) != -1) and (driveAround.loch() == False) and (recognize.corner()[2] != 2) and round(gps.getValues()[0], 3) == round(startwertX, 3): 
-                    ##print("in der while schleife, Wand front: " + str(recognize.corner()[2]))
+                while (robot.step(timeStep) != -1) and (bypass.hole() == False) and (recognize.corner()[2] != 2) and round(gps.getValues()[0], 3) == round(startvalueX, 3): 
+                    ##print("in der while schleife, wall front: " + str(recognize.corner()[2]))
                     rangeImage = lidar.getRangeImage(); 
-                    #print("startwertX : " + str(startwertZ) + " aktuellesX: " + str(gps.getValues()[1]))
-                    karte.ueberpruefeFeld(xK, zK)
+                    #print("startvalueX : " + str(startvalueZ) + " currentX: " + str(gps.getValues()[1]))
+                    map.checkfield(xK, zK)
                     move.drive_forward()
-                    #print("XWert passt, fahre vorwaerts")
-            if gps.getValues()[0] > startwertX:
-                while gps.getValues()[0] != startwertX:
+                    #print("Xvalue passt, fahre vorwaerts")
+            if gps.getValues()[0] > startvalueX:
+                while gps.getValues()[0] != startvalueX:
                     move.drive_left()
-                    #print("ZWert zu groß, wir korrigieren nach left")
-            elif gps.getValues()[0] < startwertX:
-                while gps.getValues()[0] != startwertX:
+                    #print("Zvalue zu groß, wir korrigieren nach left")
+            elif gps.getValues()[0] < startvalueX:
+                while gps.getValues()[0] != startvalueX:
                     move.drive_right()
-                    #print("ZWert zu klein, wir korrigieren nach right")
+                    #print("Zvalue zu klein, wir korrigieren nach right")
         elif dahin == 50:
-            if gps.getValues()[0] == startwertX:
+            if gps.getValues()[0] == startvalueX:
                 rangeImage = lidar.getRangeImage(); 
-                while (robot.step(timeStep) != -1) and (driveAround.loch() == False) and (recognize.corner()[2] != 2) and gps.getValues()[0] == startwertX: 
-                    ##print("in der while schleife, Wand front: " + str(recognize.corner()[2]))
+                while (robot.step(timeStep) != -1) and (bypass.hole() == False) and (recognize.corner()[2] != 2) and gps.getValues()[0] == startvalueX: 
+                    ##print("in der while schleife, wall front: " + str(recognize.corner()[2]))
                     rangeImage = lidar.getRangeImage(); 
-                    #print("startwertZ : " + str(startwertZ) + " aktuellesZ: " + str(gps.getValues()[1]))
-                    karte.ueberpruefeFeld(xK, zK)
+                    #print("startvalueZ : " + str(startvalueZ) + " currentZ: " + str(gps.getValues()[1]))
+                    map.checkfield(xK, zK)
                     move.drive_forward()
-                    #print("XWert passt, fahre vorwaerts")
-            elif gps.getValues()[0] > startwertX:
-                while gps.getValues()[1] != startwertZ:
+                    #print("Xvalue passt, fahre vorwaerts")
+            elif gps.getValues()[0] > startvalueX:
+                while gps.getValues()[1] != startvalueZ:
                     move.drive_right()
-                    #print("ZWert zu groß, wir korrigieren nach left")
-            elif gps.getValues()[0] < startwertX:
-                while gps.getValues()[1] != startwertX:
+                    #print("Zvalue zu groß, wir korrigieren nach left")
+            elif gps.getValues()[0] < startvalueX:
+                while gps.getValues()[1] != startvalueX:
                     move.drive_left()
-                    #print("ZWert zu klein, wir korrigieren nach right")
+                    #print("Zvalue zu klein, wir korrigieren nach right")
     """
 '''
     
@@ -576,7 +576,7 @@ class move():
         differenceZ = abs(zCoordinate - startValueZ)
             
         # while no wall, obstacle or hole in front:
-        #   if xCoordinate > startwertX:
+        #   if xCoordinate > startvalueX:
         #       move.driveToCoordinate_xDirection_right()
         #       
         #   if image on the wall:
@@ -588,18 +588,18 @@ class move():
         
 
 
-class driveAround: 
-    def loch(): 
+class bypass: 
+    def hole(): 
         image = colorSensor.getImage()
         if (usfront.getValue() > 0.5348 and usfront.getValue() < 0.8)  or recognize.floorloch()==1:
             #print("hole")
             while usfront.getValue() > 0.5315 and robot.step(timeStep) != -1 and recognize.floorloch() != 1:
                     move.drive_forward()
-                    #print("Loch.delay")
+                    #print("hole.delay")
             move.stop()
 
             if recognize.out_biggest_direction() == 3:
-                #print("Loch-SACKGASSE: Umdrehen (doppelrechts)")
+                #print("hole-SACKGASSE: Umdrehen (doppelrechts)")
                 move.ninetydegrees_right()
                 move.ninetydegrees_right()
 
@@ -637,9 +637,9 @@ class driveAround:
 class getInformation: 
     
     def general():
-        driveAround.loch()
-        driveAround.halfwall()
-        move.wand()
+        bypass.hole()
+        bypass.halfwall()
+        move.wall()
         #print("abfrage abgeschlossen")
 
 
@@ -648,7 +648,7 @@ class identify:
     def __init__(self):
         pass
 
-    def Bild(): 
+    def picture(): 
         cam.check()
         
     def getImage(self, cam) -> np.ndarray:
@@ -713,7 +713,7 @@ class identify:
             return "s"
         return ""
     
-    def abstand_c(self, img_c): 
+    def distance_c(self, img_c): 
         place, dirpx, direction = 0, 0, "r"      #place == px von mitte zum Rand des Bildes (y=20 == Mitte)
         while robot.step(timeStep) == 0 and place<32 and self.scanWhite(self.crop_pos(img_c, 32+place, 20)) and self.scanWhite(self.crop_pos(img_c, 32-place, 20)):
             place += 1                      # dirpx == px with only one side with white (difference); direction = side
@@ -726,7 +726,7 @@ class identify:
             direction = ""
         return [place, dirpx, direction]
     
-    def abstand_l(self, img_l): 
+    def distance_l(self, img_l): 
         place, dirpx, direction = 0, 0, "r"      #place == px von mitte zum Rand des Bildes (y=20 == Mitte)
         while robot.step(timeStep) == 0 and place<32 and self.scanWhite(self.crop_pos(img_l, 32+place, 20)) and self.scanWhite(self.crop_pos(img_l, 32-place, 20)):
             place += 1                      # dirpx == px with only one side with white (difference); direction = side
@@ -739,7 +739,7 @@ class identify:
             direction = ""
         return [place, dirpx, direction]
     
-    def abstand_r(self, img_r): 
+    def distance_r(self, img_r): 
         place, dirpx, direction = 0, 0, "r"      #place == px von mitte zum Rand des Bildes (y=20 == Mitte)
         while robot.step(timeStep) == 0 and place<32 and self.scanWhite(self.crop_pos(img_r, 32+place, 20)) and self.scanWhite(self.crop_pos(img_r, 32-place, 20)):
             place += 1                      # dirpx == px with only one side with white (difference); direction = side
@@ -819,14 +819,14 @@ class identify:
         return False
     
     def check(self) -> str:
-        bild:list = []
+        picture:list = []
         img_l:np.ndarray = np.frombuffer(cam_l.getImage(), np.uint8).reshape((cam_l.getHeight(), cam_l.getWidth(), 4))
         img_c:np.ndarray = np.frombuffer(cam_c.getImage(), np.uint8).reshape((cam_c.getHeight(), cam_c.getWidth(), 4))
         img_r:np.ndarray = np.frombuffer(cam_r.getImage(), np.uint8).reshape((cam_r.getHeight(), cam_r.getWidth(), 4))
 
-        bildL:list[int] = []
-        bildC:list[int] = []        
-        bildR:list[int] = []
+        pictureL:list[int] = []
+        pictureC:list[int] = []        
+        pictureR:list[int] = []
 
         #print( "left:" + str(recognize.corner()[1]))
         #print("right:" + str(recognize.corner()[0]))
@@ -834,34 +834,34 @@ class identify:
         if recognize.corner()[2] == 2 :             #usFrontRechts_0.getValue() < 0.2: # or True:
             if debug: #print("Überprüfe Front")
                 pass
-            bildR:list[int] == self.checkImg(img_c)
+            pictureR:list[int] == self.checkImg(img_c)
         if recognize.corner()[1] == 2:             #usHalbFrontLinks_6.getValue() < 0.7:
             if debug: #print("Überprüfe left")
                 pass
-            bildL:list[int] = self.checkImg(img_l)
+            pictureL:list[int] = self.checkImg(img_l)
         if recognize.corner()[0] == 2 :             #usHalbfrontRechts_1.getValue() < 0.7 and usfrontRechts_0.getValue() < 0.2:
             if debug: #print("Überprüfe right")
                 pass
-            bildR:list[int] = self.checkImg(img_r)
+            pictureR:list[int] = self.checkImg(img_r)
         
-        waende:list = recognize.corner()  # [right, left, front]
+        walls:list = recognize.corner()  # [right, left, front]
         
-        if len(bildC) > 5 and waende[2] == 2 :       # != 9
-            bild = ["c", str(bildC[0]), str(bildC[1]), str(bildC[2]), str(bildC[3]), str(bildC[4]), str(bildC[5])]
-        if len(bildL) > 5 and waende[1] == 2 :
-            bild = ["l", str(bildL[0]), str(bildL[1]), str(bildL[2]), str(bildL[3]), str(bildL[4]), str(bildL[5])]
-        if len(bildR) > 5 and waende[0] == 2 :
-            bild = ["r", str(bildR[0]), str(bildR[1]), str(bildR[2]), str(bildR[3]), str(bildR[4]), str(bildR[5])]
+        if len(pictureC) > 5 and walls[2] == 2 :       # != 9
+            picture = ["c", str(pictureC[0]), str(pictureC[1]), str(pictureC[2]), str(pictureC[3]), str(pictureC[4]), str(pictureC[5])]
+        if len(pictureL) > 5 and walls[1] == 2 :
+            picture = ["l", str(pictureL[0]), str(pictureL[1]), str(pictureL[2]), str(pictureL[3]), str(pictureL[4]), str(pictureL[5])]
+        if len(pictureR) > 5 and walls[0] == 2 :
+            picture = ["r", str(pictureR[0]), str(pictureR[1]), str(pictureR[2]), str(pictureR[3]), str(pictureR[4]), str(pictureR[5])]
         
-        if len(bild) > 0:
-            print("Bild auf Kamera " + str(bild[0]) + ": " + str(bild))
+        if len(picture) > 0:
+            print("picture on camera " + str(picture[0]) + ": " + str(picture))
             
-            self.scanImageOld(bild[0])  # ,bild
+            self.scanImageOld(picture[0])  # ,picture
             return True
         return ""
     
     def checkImg(self, img:np.ndarray) -> list:
-        "@return Liste mit den Werten [x, y, w, h, area, ratio] des gefundenen Zeichens"
+        "@return Liste mit den valueen [x, y, w, h, area, ratio] des gefundenen Zeichens"
         or_img:np.ndarray = img.copy()      # Originalbild sichern
         o2_img:np.ndarray = img.copy()      # Originalbild sichern
         img:cv2.Mat = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY) # Grayscale image
@@ -872,10 +872,10 @@ class identify:
         contours, hierarchy = cv2.findContours(thresh, cv2.RETR_TREE, cv2.CHAIN_APPROX_SIMPLE) # Find all shapes within thresholded image
         if debug:                     #120 -255                      #cv2.CHAIN_APPROX_NONE  #SIMPLE
             pass
-            #print(len(contours)) #gibt wieder wie oft wir auf ein Bild prüfen  
+            #print(len(contours)) #gibt wieder wie oft wir auf ein picture prüfen  
         #if saveImages:
          #   cam_r.saveImage(imagePath + ".png", 100)
-          #  cv2.drawContours(or_img, contours, -1, (0, 255, 0), 3)  # Erst einzeichnen und dann als Bild speichern (Vergleichsbild zu Image.png)
+          #  cv2.drawContours(or_img, contours, -1, (0, 255, 0), 3)  # Erst einzeichnen und dann als picture speichern (Vergleichsbild zu Image.png)
             #cv2.imwrite(imagePath + "_contours.png", or_img)
             
         for cnt in contours:
@@ -883,17 +883,17 @@ class identify:
             contArea = cv2.contourArea(cnt)   # Area covered by the shape
             ratio = w / h    # Calculate width to height ratio of contour
             
-            # Wenn Kamera auf Bild zeigt: contArea > 400 and contArea < 900 and ratio > 0.5 and ratio < 1.5
+            # Wenn Kamera auf picture zeigt: contArea > 400 and contArea < 900 and ratio > 0.5 and ratio < 1.5
             #if contArea > 200 and contArea < 900 and ratio > 0.5 and ratio < 1.5 and (x != 0 and y != 0 and x+w != 64 and y+h != 40):
             if ((contArea > 90 and contArea < 900 and ratio > 0.5 and ratio < 1.5) or ( contArea > 35 and ratio > 0.95 and ratio < 1.05)) : #sand (x != 0 and y != 0 and x+w != 64):  # y+h != 40)
                 if debug:
-                    print("Bild x;y: " + str(x) + ";" + str(y) + "  w;h: " + str(w) + ";" + str(h))
-                    print("Flaeche: " + str(contArea))
-                    print("w/h Verhaeltnis: " + str(ratio))
+                    print("picture x;y: " + str(x) + ";" + str(y) + "  w;h: " + str(w) + ";" + str(h))
+                    print("contArea: " + str(contArea))
+                    print("w/h ratio: " + str(ratio))
                     pass
                     
                 colours:list = self.countColour(o2_img)
-                print("Farben auf Kamera: " + str(colours))
+                print("colours on carmera: " + str(colours))
                 if colours == [0,0,0,0]: return ""
                 
                 timeNew = com.timeLeft
@@ -901,11 +901,11 @@ class identify:
             else:
                 if debug:
                     pass
-                    print("Nichts")
-                    print("Bild x;y: " + str(x) + ";" + str(y) + "  w;h: " + str(w) + ";" + str(h))
-                    print("Flaeche: " + str(contArea))
-                    print("w/h Verhaeltnis: " + str(ratio))
-                    print("Nichts2")
+                    print("Nothing")
+                    print("picture x;y: " + str(x) + ";" + str(y) + "  w;h: " + str(w) + ";" + str(h))
+                    print("contArea: " + str(contArea))
+                    print("w/h ratio: " + str(ratio))
+                    print("Nothing2")
         timeNew = com.timeLeft
         return []
     
@@ -939,23 +939,23 @@ class identify:
     
     def getsign(self, colours:list) -> str:
         
-        teil_a:(teil | None) = karte.getTeil(int(move.tiles_x_direction()), int(move.tiles_z_direction()))
-        if (teil_a == None): 
-            print("Koordinate unbekannt!!!")
+        tile_a:(tile | None) = map.getTile(int(move.tiles_x_direction()), int(move.tiles_z_direction()))
+        if (tile_a == None): 
+            print("coordinate unknown!!!")
         else:
-            if teil_a.victims != "":     
+            if tile_a.victims != "":     
                 return ""
 
         #rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
         if cam_c: #and round(rangeImage[1152] ,3) < 0.5: 
             img_c = self.getImage(cam_c)
-            abst = self.abstand_c(img_c) 
+            abst = self.distance_c(img_c) 
         if cam_l : #and round(rangeImage[1024] ,3) < 0.5: 
             img_l = self.getImage(cam_l)
-            abst = self.abstand_l(img_l)
+            abst = self.distance_l(img_l)
         if cam_r: # and round(rangeImage[1280] ,3) < 0.5:
             img_r = self.getImage(cam_r)
-            abst = self.abstand_r(img_r)
+            abst = self.distance_r(img_r)
 
         if debug: 
             print(abst)
@@ -978,7 +978,7 @@ class identify:
             pass
         
         if (count_black == 0 and count_white == 0 and count_red == 0 and count_orange == 0):
-            return ""   # Keine Pixel erkannt. Wahrscheinlich von Wand weggedreht
+            return ""   # Keine Pixel erkannt. Wahrscheinlich von wall weggedreht
 
             ## TODO TODO TODO
             ##      Hier noch die anderen Kameras auf Farbe testen
@@ -1012,7 +1012,7 @@ class identify:
         elif (int(count_orange == 0)) and (int(count_red == 0)) and (int(count_black < 10)) and (60 < int(count_white) < 300) : 
             com.sendPos("P")
         else: 
-            print("Nicht erkennbar")
+            print("not visible ")
             pass
 
         if count_white > 0 and count_black > 0:
@@ -1032,9 +1032,9 @@ class identify:
             mask:cv2.Mat = cv2.inRange(img_crop, lower, upper)
             count = cv2.countNonZero(mask)
 
-            # Schwarz und Weiß vergleichen. Vorsicht: Blau/Grau (Wand/Himmer) nicht mit zählen
+            # Schwarz und Weiß vergleichen. Vorsicht: Blau/Grau (wall/Himmer) nicht mit zählen
 
-            # Mittleres Drittel in 3 Teile teilen (besser: 3 4x4 Bereiche)
+            # Mittleres Drittel in 3 tilee tileen (besser: 3 4x4 Bereiche)
 
             # H Nur Mitte 
             # S Mitte, Oben und Unten
@@ -1048,7 +1048,7 @@ class identify:
         return "U"
         
     def scanImageOld(self, img_side:str):
-        print("Bild auf Seite: " + str(img_side))
+        print("picture on page: " + str(img_side))
         move.stop()
         move.delay(30)
         
@@ -1060,7 +1060,7 @@ class identify:
             robot.step(timeStep)
             move.delay(1000)
             if(not self.scanSide(img_c, "c")):         # Wenn nicht 1px weiß in der Mitte
-                #das move raus und schauen,dass das mithilfe der Lidarwerten vergleichen
+                #das move raus und schauen,dass das mithilfe der Lidarvalueen vergleichen
                 if self.scanWhite(self.crop_pos(img_c, 6, 20)):      # Weiß left mitte
                     #move.turn_left()
                     j = 0
@@ -1093,7 +1093,7 @@ class identify:
             robot.step(timeStep)
             move.delay(1000)
             if(not self.scanSide(img_r, "r")):         # Wenn nicht 1px weiß in der Mitte
-                # das move raus und schauen, dass das mithilfe der Lidarwerte vergleicht
+                # das move raus und schauen, dass das mithilfe der Lidarvaluee vergleicht
                 if self.scanWhite(self.crop_pos(img_r, 6, 20)):      # Weiß left mitte
                     #move.turn_left()
                     j = 0
@@ -1126,7 +1126,7 @@ class identify:
             robot.step(timeStep)
             move.delay(1000)
             if(not self.scanSide(img_l, "l")):         # Wenn nicht 1px weiß in der Mitte
-                # das move raus und schauen, dass das mithilfe der Lidarwerte vergleicht
+                # das move raus und schauen, dass das mithilfe der Lidarvaluee vergleicht
                 if self.scanWhite(self.crop_pos(img_l, 6, 20)):      # Weiß left mitte
                     #move.turn_left()
                     j = 0
@@ -1153,16 +1153,16 @@ class identify:
         
 
 
-class teil: 
+class tile: 
     x:int = 0
     z:int = 0
     besuche:int = 0
     start:bool = False
-    loch = False
-    wandRechts = False
-    wandLinks = False 
-    wandOben = False
-    wandUnten = False 
+    hole = False
+    wallRight = False
+    wallLeft = False 
+    wallFront = False
+    wallbehind = False 
     swamp = False
     checkpoint = False
     connectionTile = 0
@@ -1179,310 +1179,12 @@ class teil:
 
     def __eq__(self, __o: object) -> bool:
         try:
-            #__o:teil = __o
+            #__o:tile = __o
             ##print("Vergleiche: " + str(self.x) + ":" + str(self.y) + " - " + str(__o.x) + ":" + str(__o.y))
             return (self.x, self.z) == (__o.x, __o.z)
         except AttributeError:
             return NotImplemented
-        
-class map:
-    # Y ist eigentlich Z
     
-    tiles: list = []
-    startingTile:teil
-    map: np.ndarray = []
-    groeßtesX:int
-    groeßtesY:int
-    kleinstesX:int
-    kleinstesY:int
-    letztesX:int         # speichert die Koordinaten vom letzten Feld zwischen
-    letztesY:int
-    
-    def __init__(self) -> None:
-        self.letztesX = move.tiles_x_direction()  
-        self.letztesY = move.tiles_z_direction()
-        self.kleinstesX = move.tiles_x_direction()    
-        self.kleinstesY = move.tiles_z_direction()
-        self.groeßtesX = move.tiles_x_direction()    
-        self.groeßtesY = move.tiles_z_direction()
-        self.startingTile = self.neuesTeil(True)
-        
-
-    def getTeil(self, x:int, y:int) -> (teil | None):
-        t = teil(x, y)
-        for a in self.tiles:
-            if a == t:
-                return a
-        return None
-
-    def richtung(self, x: int, y: int) -> int:
-        #print(str(x) + " " + str(y) + " " + str(self.letztesX) + " " + str(self.letztesY))
-
-        if(y < self.letztesY and x == self.letztesX):
-
-            #print("wir sind nach oben gefahren")
-            return 10
-            # das, was der Roboter front sieht, muss nicht verschoben werden
-
-        elif(y > self.letztesY and x == self.letztesX):
-
-            #print("wir sind nach unten gefahren")
-            return -10
-            # das, was der Roboter front sieht, muss um zwei nach right oder left verschoben werden
-    
-        elif(x < self.letztesX and y == self.letztesY):  
-        
-           #print("wir sind nach left gefahren")
-           return 20
-            # das, was der Roboter jetzt front sieht, muss um einen nach left geschoben werden
-            
-        elif(x > self.letztesX and y == self.letztesY):
-
-            #print("wir sind nach right gefahren")
-            return -20
-            # das, was der Roboter front sieht, muss um einen nach right verschoben werden
-        return 0
-    
-    def ueberpruefeFeld(self, x:int, y:int):
-        #print("Checking Position: " + str(x) + " - " + str(y))
-        # startDrehung = rotationsSensorRight.getValue()
-        if(x == self.letztesX and y == self.letztesY):
-            return
-
-        if(teil(x, y) in self.tiles):
-            ##print("Schon in der Tiles-Liste")
-            return 
-        self.neuesTeil(False)
-
-        # Damit auch bei bekannten Feldern die Variablen noch stimmen?
-        self.letztesX:int = move.tiles_x_direction()  
-        self.letztesY:int = move.tiles_z_direction()
-        
-        
-        # drehe einmal im Kreis (in der Mitte des Feldes)
-    
-    def lochHinzufügen(self):
-        #Richtung usw. Loch ist immer ein Feld vor dem Roboter
-        # Vielleicht etwas schwer zu bestimmen
-        pass
-
-    def neuesTeil(self, startingTile: bool):   
-        #move.drive_forward()
-        #if move.delay(500):
-        #    return
-
-        #print(str(move.tiles_ x_direction()) + " - " + str(move.tiles_ z_direction()) + " wurde erkannt")
-        richtung:int = self.richtung(move.tiles_x_direction(),  move.tiles_z_direction())
-        self.letztesX:int = move.tiles_x_direction()    
-        self.letztesY:int = move.tiles_z_direction()
-        tile = teil(self.letztesX, self.letztesY)
-        if tile in self.tiles:  
-            #print("In Listes")
-            return None
-        self.tiles.append(tile)
-        """
-        for i in [-2,-1,0]:   # ,1    # hintere Sensoren ignorieren
-            if(zonen.corner()[i+2] == 2):
-                #print("Richtung: " + str(richtung) + " Wert i: " + str(i))
-                stelle:int = richtung + i #self.verschiebenBerechnen(richtung, i)
-                if (stelle == 8) or (stelle == -11) or (stelle == 21) or (stelle == -20):
-                    #print("Wand right")
-                    tile.wandRechts = True
-                elif (stelle == 9) or (stelle == -12) or (stelle == 20) or (stelle == -19):
-                    #print("Wand left")
-                    tile.wandLinks = True
-                elif (stelle == 10) or (stelle == -9) or (stelle == 18) or (stelle == -21):
-                    #print("Wand Oben")
-                    tile.wandOben = True
-                elif (stelle == 11) or (stelle == -10) or (stelle == 19) or (stelle == -22):
-                    #print("Wand Unten")
-                    tile.wandUnten = True
-        """            
-            # Bilder sind auch richtungsabhängig
-        """
-        if zonen.recognize(r, g,b ) == 1:
-            tile.loch = True
-        if zonen.recognize(r, g, b) == 2:
-            tile.swamp = True
-        if zonen.recognize(r, g, b) == 3:
-            tile.connectionTile = 7
-        if zonen.recognize(r, g, b) == 4:
-            tile.connectionTile = 8
-        if zonen.recognize(r, g, b) == 6:
-            tile.connectionTile = 9
-        if(startingTile): tile.start = True
-        #if zonen.recognize(r, g, b) == 7:
-        #    tile.connectionTile
-
-        #punkteStandAktuell 
-        #if (punkteStandAktuell - punktestandBevor) == 10:
-        #    tile.checkpoint == True
-        """
-        if tile.x > self.groeßtesX:
-            self.groeßtesX = tile.x
-        if tile.x < self.kleinstesX:
-            self.kleinstesX = tile.x
-        if tile.z < self.kleinstesY:
-            self.kleinstesY = tile.z
-        if tile.z > self.groeßtesY:
-            self.groeßtesY = tile.z
-        
-        """
-        for i in range(3):
-            move.ninetydegrees_right()
-        
-        """
-        #move.drive_back()
-        #move.delay(500)
-        #print("Verlasse neuesTeil")
-        return tile
-        pass 
-    
-
-    def verschiebenBerechnen(self, richtung: int, seite: int) ->int:
-        wert = richtung + seite
-        if wert == -3:
-            return 1
-        if wert == 2:
-            return -2
-        if wert == -4:
-            return 0
-        return wert
-
-    def stelleImArrayBerechnen(self, cord:int, kleinste:int)->int:
-        return ((cord- kleinste)*4) 
-
-   # def speichern(self, karte:np.ndarray):
-    #    np.savetxt(imagePath + "karte.txt", karte, fmt="%s") # sep=";")
-
-    def uebersetzung(self):
-        move.stop()
-        robot.step(timeStep)
-        #self.map:list = []    
-
-        arrayX:int = self.stelleImArrayBerechnen(self.groeßtesX +1, self.kleinstesX) +1
-        arrayY:int = self.stelleImArrayBerechnen(self.groeßtesY +1, self.kleinstesY) +1
-        self.map:np.ndarray = np.zeros((arrayY,arrayX), int)     # Besser so?
-        #print("X: " + str(arrayX) + " - Y: " + str(arrayY))
-        #for i in range(self.stelleImArrayBerechnen(self.groeßtesX +1, self.kleinstesX) -1):
-        #    y:list = []
-        #    for j in range(self.stelleImArrayBerechnen(self.groeßtesY +1, self.kleinstesY) -1):
-        #        y.append(0)
-        #    self.map.append(y)
-        
-
-        # Stört bei Tests erst
-        #for i in range(len(self.map)):  #Vorher außen 1 schreiben. Wenn Fehlerhaft wird es wahrscheinlich überschrieben
-        #    i -= 1
-        #    self.map[i][0] = 1
-        #    self.map[i][len(self.map)-1]
-
-
-        #print(self.map[0][0])
-
-        t:teil
-        for t in self.tiles:
-            xStelle = self.stelleImArrayBerechnen((t.x), self.kleinstesX)
-            yStelle = self.stelleImArrayBerechnen((t.y), self.kleinstesY) 
-            ##print(str(t.x) + ":" + str(t.y) + " - " + str(xStelle) + ":" + str(yStelle))
-            #robot.step(timeStep)
-            if t.start:
-                self.map[yStelle + 1][xStelle + 1] = 5
-                self.map[yStelle + 1][xStelle + 2] = 0
-                self.map[yStelle + 1][xStelle + 3] = 5
-                self.map[yStelle + 2][xStelle + 1] = 0
-                self.map[yStelle + 2][xStelle + 2] = 0
-                self.map[yStelle + 2][xStelle + 3] = 0
-                self.map[yStelle + 3][xStelle + 1] = 5
-                self.map[yStelle + 3][xStelle + 2] = 0
-                self.map[yStelle + 3][xStelle + 3] = 5
-            if t.wandOben or t.wandLinks:
-                self.map[yStelle][xStelle] = 1
-                if t.wandLinks:
-                    self.map[yStelle + 1] [xStelle] = 1
-                    self.map[yStelle + 2] [xStelle] = 1
-                    self.map[yStelle + 3] [xStelle] = 1
-                if t.wandOben:
-                    self.map[yStelle] [xStelle + 1] = 1
-                    self.map[yStelle] [xStelle + 2] = 1
-                    self.map[yStelle] [xStelle + 3] = 1
-            if t.wandRechts or t.wandUnten:
-                self.map[yStelle + 4][xStelle + 4] = 1
-                if t.wandUnten:
-                        self.map[yStelle + 4][xStelle + 1] = 1
-                        self.map[yStelle + 4][xStelle + 2] = 1
-                        self.map[yStelle + 4][xStelle + 3] = 1
-                if t.wandRechts:
-                        self.map[yStelle + 1][xStelle + 4] = 1
-                        self.map[yStelle + 2][xStelle + 4] = 1
-                        self.map[yStelle + 3][xStelle + 4] = 1                       
-            if t.loch:
-                self.map[yStelle + 1][xStelle + 1] = 2
-                self.map[yStelle + 1][xStelle + 2] = 0
-                self.map[yStelle + 1][xStelle + 3] = 2
-                self.map[yStelle + 2][xStelle + 1] = 0
-                self.map[yStelle + 2][xStelle + 2] = 0
-                self.map[yStelle + 2][xStelle + 3] = 0
-                self.map[yStelle + 3][xStelle + 1] = 2
-                self.map[yStelle + 3][xStelle + 2] = 0
-                self.map[yStelle + 3][xStelle + 3] = 2
-            if t.swamp:
-                self.map[yStelle + 1][xStelle + 1] = 3
-                self.map[yStelle + 1][xStelle + 2] = 0
-                self.map[yStelle + 1][xStelle + 3] = 3
-                self.map[yStelle + 2][xStelle + 1] = 0
-                self.map[yStelle + 2][xStelle + 2] = 0
-                self.map[yStelle + 2][xStelle + 3] = 0
-                self.map[yStelle + 3][xStelle + 1] = 3
-                self.map[yStelle + 3][xStelle + 2] = 0
-                self.map[yStelle + 3][xStelle + 3] = 3
-            if t.connectionTile == 7:
-                self.map[yStelle + 1][xStelle + 1] = 6
-                self.map[yStelle + 1][xStelle + 2] = 0
-                self.map[yStelle + 1][xStelle + 3] = 6
-                self.map[yStelle + 2][xStelle + 1] = 0
-                self.map[yStelle + 2][xStelle + 2] = 0
-                self.map[yStelle + 2][xStelle + 3] = 0
-                self.map[yStelle + 3][xStelle + 1] = 6
-                self.map[yStelle + 3][xStelle + 2] = 0
-                self.map[yStelle + 3][xStelle + 3] = 6
-            if t.connectionTile == 8:
-                self.map[yStelle + 1][xStelle + 1] = 7
-                self.map[yStelle + 1][xStelle + 2] = 0
-                self.map[yStelle + 1][xStelle + 3] = 7
-                self.map[yStelle + 2][xStelle + 1] = 0
-                self.map[yStelle + 2][xStelle + 2] = 0
-                self.map[yStelle + 2][xStelle + 3] = 0
-                self.map[yStelle + 3][xStelle + 1] = 7
-                self.map[yStelle + 3][xStelle + 2] = 0
-                self.map[yStelle + 3][xStelle + 3] = 7
-            if t.connectionTile == 9:
-                self.map[yStelle + 1][xStelle + 1] = 8
-                self.map[yStelle + 1][xStelle + 2] = 0
-                self.map[yStelle + 1][xStelle + 3] = 8
-                self.map[yStelle + 2][xStelle + 1] = 0
-                self.map[yStelle + 2][xStelle + 2] = 0
-                self.map[yStelle + 2][xStelle + 3] = 0
-                self.map[yStelle + 3][xStelle + 1] = 8
-                self.map[yStelle + 3][xStelle + 2] = 0
-                self.map[yStelle + 3][xStelle + 3] = 8
-            
-            if t.connectionTile == 10:
-                self.map[yStelle + 1][xStelle + 1] = 9
-                self.map[yStelle + 1][xStelle + 2] = 0
-                self.map[yStelle + 1][xStelle + 3] = 9
-                self.map[yStelle + 2][xStelle + 1] = 0
-                self.map[yStelle + 2][xStelle + 2] = 0
-                self.map[yStelle + 2][xStelle + 3] = 0
-                self.map[yStelle + 3][xStelle + 1] = 9
-                self.map[yStelle + 3][xStelle + 2] = 0
-                self.map[yStelle + 3][xStelle + 3] = 9
-                
-
-        #print(self.map)
-        #com.sendMap(self.map)
-        #for x in self.map:
-        #    #print(str(self.map[x]))
 class comunication:
     mapSend = False
     rec = None
@@ -1501,7 +1203,7 @@ class comunication:
         self.maxTime = self.timeLeft
     
     def sendPos(self, victimType:str):
-        a:(teil | None) = karte.getTeil(int(move.tiles_x_direction()), int(move.tiles_z_direction()))
+        a:(tile | None) = map.getTile(int(move.tiles_x_direction()), int(move.tiles_z_direction()))
         if (a == None):
             #print("Koordinate unbekannt!!!")
             pass
@@ -1591,9 +1293,9 @@ class comunication:
             self.sendEnd()
             return 
         #print("Beende die Runde")
-        karte.uebersetzung()
-        #if saveMap: karte.speichern(karte.map)
-        self.sendMap(karte.map)
+        map.translate()
+        #if saveMap: map.speichern(map.map)
+        self.sendMap(map.map)
         self.mapSend = True
         self.sendEnd()
         robot.step(timeStep)
@@ -1603,126 +1305,126 @@ class map:
     # Y ist eigentlich Z
     
     tiles: list = []
-    startingTile:teil
+    startingTile:tile
     map: np.ndarray = []
-    groeßtesX:int
-    groeßtesY:int
+    biggestX:int
+    biggestY:int
     kleinstesX:int
-    kleinstesY:int
-    letztesX:int         # speichert die Koordinaten vom letzten Feld zwischen
-    letztesY:int
+    smallestY:int
+    lastX:int         # speichert die Koordinaten vom letzten Feld zwischen
+    lastY:int
     
     def __init__(self) -> None:
-        self.letztesX = move.tiles_x_direction()  
-        self.letztesY = move.tiles_z_direction()
+        self.lastX = move.tiles_x_direction()  
+        self.lastY = move.tiles_z_direction()
         self.kleinstesX = move.tiles_x_direction()    
-        self.kleinstesY = move.tiles_z_direction()
-        self.groeßtesX = move.tiles_x_direction()    
-        self.groeßtesY = move.tiles_z_direction()
-        self.startingTile = self.neuesTeil(True)
+        self.smallestY = move.tiles_z_direction()
+        self.biggestX = move.tiles_x_direction()    
+        self.biggestY = move.tiles_z_direction()
+        self.startingTile = self.newtile(True)
         
 
-    def getTeil(self, x:int, y:int) -> (teil | None):
-        t = teil(x, y)
+    def getTile(self, x:int, y:int) -> (tile | None):
+        t = tile(x, y)
         for a in self.tiles:
             if a == t:
                 return a
         return None
 
-    def richtung(self, x: int, y: int) -> int:
-        #print(str(x) + " " + str(y) + " " + str(self.letztesX) + " " + str(self.letztesY))
+    def direction(self, x: int, y: int) -> int:
+        #print(str(x) + " " + str(y) + " " + str(self.lastX) + " " + str(self.lastY))
 
-        if(y < self.letztesY and x == self.letztesX):
+        if(y < self.lastY and x == self.lastX):
 
             #print("wir sind nach oben gefahren")
             return 10
             # das, was der Roboter front sieht, muss nicht verschoben werden
 
-        elif(y > self.letztesY and x == self.letztesX):
+        elif(y > self.lastY and x == self.lastX):
 
             #print("wir sind nach unten gefahren")
             return -10
             # das, was der Roboter front sieht, muss um zwei nach right oder left verschoben werden
     
-        elif(x < self.letztesX and y == self.letztesY):  
+        elif(x < self.lastX and y == self.lastY):  
         
            #print("wir sind nach left gefahren")
            return 20
             # das, was der Roboter jetzt front sieht, muss um einen nach left geschoben werden
             
-        elif(x > self.letztesX and y == self.letztesY):
+        elif(x > self.lastX and y == self.lastY):
 
             #print("wir sind nach right gefahren")
             return -20
             # das, was der Roboter front sieht, muss um einen nach right verschoben werden
         return 0
     
-    def ueberpruefeFeld(self, x:int, y:int):
+    def checkfield(self, x:int, y:int):
         #print("Checking Position: " + str(x) + " - " + str(y))
         # startDrehung = rotationsSensorRight.getValue()
-        if(x == self.letztesX and y == self.letztesY):
-            #richtung:int = self.richtung(move.tiles_ x_direction(),  move.tiles_ z_direction())
-            #nav.anzahlFelderVonHier(1, richtung)
+        if(x == self.lastX and y == self.lastY):
+            #direction:int = self.direction(move.tiles_ x_direction(),  move.tiles_ z_direction())
+            #nav.numberoftiles(1, direction)
             return
 
-        if(teil(x, y) in self.tiles):
+        if(tile(x, y) in self.tiles):
             ##print("Schon in der Tiles-Liste")
             return 
-        self.neuesTeil(False)
+        self.newtile(False)
 
-        # Damit auch bei bekannten Feldern die Variablen noch stimmen?
-        self.letztesX:int = move.tiles_x_direction()  
-        self.letztesY:int = move.tiles_z_direction()
+        # Damit auch bei bekannten tilesn die Variablen noch stimmen?
+        self.lastX:int = move.tiles_x_direction()  
+        self.lastY:int = move.tiles_z_direction()
         
         
         # drehe einmal im Kreis (in der Mitte des Feldes)
     
-    def lochHinzufügen(self):
-        #Richtung usw. Loch ist immer ein Feld vor dem Roboter
+    def holeadding(self):
+        #direction usw. hole ist immer ein Feld vor dem Roboter
         # Vielleicht etwas schwer zu bestimmen
         pass
 
-    def neuesTeil(self, startingTile: bool):   
+    def newtile(self, startingTile: bool):   
         #move.drive_forward()
         #if move.delay(500):
         #    return
 
         #print(str(move.tiles_ x_direction()) + " - " + str(move.tiles_ z_direction()) + " wurde erkannt")
-        richtung:int = self.richtung(move.tiles_x_direction(),  move.tiles_z_direction())
-        self.letztesX:int = move.tiles_x_direction()    
-        self.letztesY:int = move.tiles_z_direction()
-        tile = teil(self.letztesX, self.letztesY)
+        direction:int = self.direction(move.tiles_x_direction(),  move.tiles_z_direction())
+        self.lastX:int = move.tiles_x_direction()    
+        self.lastY:int = move.tiles_z_direction()
+        tile = tile(self.lastX, self.lastY)
         if tile in self.tiles:  
             #print("In Listes")
             return None
         self.tiles.append(tile)
-        #if ((richtung == 10 or richtung == -10) and self.letztesX == nav.anfangsX) or ((richtung == 20 or richtung == -20) and self.letztesY == nav.anfangsZ):
-         #   nav.anzahlFelderVonHier(0, richtung)
+        #if ((direction == 10 or direction == -10) and self.lastX == nav.beginX) or ((direction == 20 or direction == -20) and self.lastY == nav.beginZ):
+         #   nav.numberoftiles(0, direction)
         #else:
-         #   nav.anzahlFelderVonHier(1, richtung)
+         #   nav.numberoftiles(1, direction)
 
         """
         for i in [-2,-1,0]:   # ,1    # hintere Sensoren ignorieren
             if(zonen.corner()[i+2] == 2):
-                #print("Richtung: " + str(richtung) + " Wert i: " + str(i))
-                stelle:int = richtung + i #self.verschiebenBerechnen(richtung, i)
+                #print("direction: " + str(direction) + " value i: " + str(i))
+                stelle:int = direction + i #self.moveCalculate(direction, i)
                 if (stelle == 8) or (stelle == -11) or (stelle == 21) or (stelle == -20):
-                    #print("Wand right")
-                    tile.wandRechts = True
+                    #print("wall right")
+                    tile.wallRight = True
                 elif (stelle == 9) or (stelle == -12) or (stelle == 20) or (stelle == -19):
-                    #print("Wand left")
-                    tile.wandLinks = True
+                    #print("wall left")
+                    tile.wallLeft = True
                 elif (stelle == 10) or (stelle == -9) or (stelle == 18) or (stelle == -21):
-                    #print("Wand Oben")
-                    tile.wandOben = True
+                    #print("wall Oben")
+                    tile.wallFront = True
                 elif (stelle == 11) or (stelle == -10) or (stelle == 19) or (stelle == -22):
-                    #print("Wand Unten")
-                    tile.wandUnten = True
+                    #print("wall Unten")
+                    tile.wallbehind = True
         """            
-            # Bilder sind auch richtungsabhängig
+            # Bilder sind auch directionsabhängig
         """
         if zonen.recognize(r, g,b ) == 1:
-            tile.loch = True
+            tile.hole = True
         if zonen.recognize(r, g, b) == 2:
             tile.swamp = True
         if zonen.recognize(r, g, b) == 3:
@@ -1739,14 +1441,14 @@ class map:
         #if (punkteStandAktuell - punktestandBevor) == 10:
         #    tile.checkpoint == True
         """
-        if tile.x > self.groeßtesX:
-            self.groeßtesX = tile.x
-        if tile.x < self.kleinstesX:
-            self.kleinstesX = tile.x
-        if tile.z < self.kleinstesY:
-            self.kleinstesY = tile.z
-        if tile.z > self.groeßtesY:
-            self.groeßtesY = tile.z
+        if tile.x > self.biggestX:
+            self.biggestX = tile.x
+        if tile.x < self.smallestX:
+            self.smallestX = tile.x
+        if tile.z < self.smallestY:
+            self.smallestY = tile.z
+        if tile.z > self.biggestY:
+            self.biggestY = tile.z
         
         """
         for i in range(3):
@@ -1755,39 +1457,39 @@ class map:
         """
         #move.drive_back()
         #move.delay(500)
-        #print("Verlasse neuesTeil")
+        #print("Verlasse newtile")
         return tile
         pass 
     
 
-    def verschiebenBerechnen(self, richtung: int, seite: int) ->int:
-        wert = richtung + seite
-        if wert == -3:
+    def moveCalculate(self, direction: int, seite: int) ->int:
+        value = direction + seite
+        if value == -3:
             return 1
-        if wert == 2:
+        if value == 2:
             return -2
-        if wert == -4:
+        if value == -4:
             return 0
-        return wert
+        return value
 
-    def stelleImArrayBerechnen(self, cord:int, kleinste:int)->int:
+    def pointinArraycalculate(self, cord:int, kleinste:int)->int:
         return ((cord- kleinste)*4) 
 
-    #def speichern(self, karte:np.ndarray):
-     #   np.savetxt(imagePath + "karte.txt", karte, fmt="%s") # sep=";")
+    #def speichern(self, map:np.ndarray):
+     #   np.savetxt(imagePath + "map.txt", map, fmt="%s") # sep=";")
 
-    def uebersetzung(self):
+    def translate(self):
         move.stop()
         robot.step(timeStep)
         #self.map:list = []    
 
-        arrayX:int = self.stelleImArrayBerechnen(self.groeßtesX +1, self.kleinstesX) +1
-        arrayY:int = self.stelleImArrayBerechnen(self.groeßtesY +1, self.kleinstesY) +1
+        arrayX:int = self.pointinArraycalculate(self.biggestX +1, self.smallestX) +1
+        arrayY:int = self.pointinArraycalculate(self.biggestY +1, self.smallestY) +1
         self.map:np.ndarray = np.zeros((arrayY,arrayX), int)     # Besser so?
         #print("X: " + str(arrayX) + " - Y: " + str(arrayY))
-        #for i in range(self.stelleImArrayBerechnen(self.groeßtesX +1, self.kleinstesX) -1):
+        #for i in range(self.pointinArraycalculate(self.biggestX +1, self.smallestX) -1):
         #    y:list = []
-        #    for j in range(self.stelleImArrayBerechnen(self.groeßtesY +1, self.kleinstesY) -1):
+        #    for j in range(self.pointinArraycalculate(self.biggestY +1, self.smallestY) -1):
         #        y.append(0)
         #    self.map.append(y)
         
@@ -1801,103 +1503,103 @@ class map:
 
         #print(self.map[0][0])
 
-        t:teil
+        t:tile
         for t in self.tiles:
-            xStelle = self.stelleImArrayBerechnen((t.x), self.kleinstesX)
-            yStelle = self.stelleImArrayBerechnen((t.y), self.kleinstesY) 
-            ##print(str(t.x) + ":" + str(t.y) + " - " + str(xStelle) + ":" + str(yStelle))
+            xPosition = self.pointinArraycalculate((t.x), self.smallestX)
+            yPosition = self.pointinArraycalculate((t.y), self.smallestY) 
+            ##print(str(t.x) + ":" + str(t.y) + " - " + str(xPosition) + ":" + str(yPosition))
             #robot.step(timeStep)
             if t.start:
-                self.map[yStelle + 1][xStelle + 1] = 5
-                self.map[yStelle + 1][xStelle + 2] = 0
-                self.map[yStelle + 1][xStelle + 3] = 5
-                self.map[yStelle + 2][xStelle + 1] = 0
-                self.map[yStelle + 2][xStelle + 2] = 0
-                self.map[yStelle + 2][xStelle + 3] = 0
-                self.map[yStelle + 3][xStelle + 1] = 5
-                self.map[yStelle + 3][xStelle + 2] = 0
-                self.map[yStelle + 3][xStelle + 3] = 5
-            if t.wandOben or t.wandLinks:
-                self.map[yStelle][xStelle] = 1
-                if t.wandLinks:
-                    self.map[yStelle + 1] [xStelle] = 1
-                    self.map[yStelle + 2] [xStelle] = 1
-                    self.map[yStelle + 3] [xStelle] = 1
-                if t.wandOben:
-                    self.map[yStelle] [xStelle + 1] = 1
-                    self.map[yStelle] [xStelle + 2] = 1
-                    self.map[yStelle] [xStelle + 3] = 1
-            if t.wandRechts or t.wandUnten:
-                self.map[yStelle + 4][xStelle + 4] = 1
-                if t.wandUnten:
-                        self.map[yStelle + 4][xStelle + 1] = 1
-                        self.map[yStelle + 4][xStelle + 2] = 1
-                        self.map[yStelle + 4][xStelle + 3] = 1
-                if t.wandRechts:
-                        self.map[yStelle + 1][xStelle + 4] = 1
-                        self.map[yStelle + 2][xStelle + 4] = 1
-                        self.map[yStelle + 3][xStelle + 4] = 1                       
-            if t.loch:
-                self.map[yStelle + 1][xStelle + 1] = 2
-                self.map[yStelle + 1][xStelle + 2] = 0
-                self.map[yStelle + 1][xStelle + 3] = 2
-                self.map[yStelle + 2][xStelle + 1] = 0
-                self.map[yStelle + 2][xStelle + 2] = 0
-                self.map[yStelle + 2][xStelle + 3] = 0
-                self.map[yStelle + 3][xStelle + 1] = 2
-                self.map[yStelle + 3][xStelle + 2] = 0
-                self.map[yStelle + 3][xStelle + 3] = 2
+                self.map[yPosition + 1][xPosition + 1] = 5
+                self.map[yPosition + 1][xPosition + 2] = 0
+                self.map[yPosition + 1][xPosition + 3] = 5
+                self.map[yPosition + 2][xPosition + 1] = 0
+                self.map[yPosition + 2][xPosition + 2] = 0
+                self.map[yPosition + 2][xPosition + 3] = 0
+                self.map[yPosition + 3][xPosition + 1] = 5
+                self.map[yPosition + 3][xPosition + 2] = 0
+                self.map[yPosition + 3][xPosition + 3] = 5
+            if t.wallFront or t.wallLeft:
+                self.map[yPosition][xPosition] = 1
+                if t.wallLeft:
+                    self.map[yPosition + 1] [xPosition] = 1
+                    self.map[yPosition + 2] [xPosition] = 1
+                    self.map[yPosition + 3] [xPosition] = 1
+                if t.wallFront:
+                    self.map[yPosition] [xPosition + 1] = 1
+                    self.map[yPosition] [xPosition + 2] = 1
+                    self.map[yPosition] [xPosition + 3] = 1
+            if t.wallRight or t.wallbehind:
+                self.map[yPosition + 4][xPosition + 4] = 1
+                if t.wallbehind:
+                        self.map[yPosition + 4][xPosition + 1] = 1
+                        self.map[yPosition + 4][xPosition + 2] = 1
+                        self.map[yPosition + 4][xPosition + 3] = 1
+                if t.wallRight:
+                        self.map[yPosition + 1][xPosition + 4] = 1
+                        self.map[yPosition + 2][xPosition + 4] = 1
+                        self.map[yPosition + 3][xPosition + 4] = 1                       
+            if t.hole:
+                self.map[yPosition + 1][xPosition + 1] = 2
+                self.map[yPosition + 1][xPosition + 2] = 0
+                self.map[yPosition + 1][xPosition + 3] = 2
+                self.map[yPosition + 2][xPosition + 1] = 0
+                self.map[yPosition + 2][xPosition + 2] = 0
+                self.map[yPosition + 2][xPosition + 3] = 0
+                self.map[yPosition + 3][xPosition + 1] = 2
+                self.map[yPosition + 3][xPosition + 2] = 0
+                self.map[yPosition + 3][xPosition + 3] = 2
             if t.swamp:
-                self.map[yStelle + 1][xStelle + 1] = 3
-                self.map[yStelle + 1][xStelle + 2] = 0
-                self.map[yStelle + 1][xStelle + 3] = 3
-                self.map[yStelle + 2][xStelle + 1] = 0
-                self.map[yStelle + 2][xStelle + 2] = 0
-                self.map[yStelle + 2][xStelle + 3] = 0
-                self.map[yStelle + 3][xStelle + 1] = 3
-                self.map[yStelle + 3][xStelle + 2] = 0
-                self.map[yStelle + 3][xStelle + 3] = 3
+                self.map[yPosition + 1][xPosition + 1] = 3
+                self.map[yPosition + 1][xPosition + 2] = 0
+                self.map[yPosition + 1][xPosition + 3] = 3
+                self.map[yPosition + 2][xPosition + 1] = 0
+                self.map[yPosition + 2][xPosition + 2] = 0
+                self.map[yPosition + 2][xPosition + 3] = 0
+                self.map[yPosition + 3][xPosition + 1] = 3
+                self.map[yPosition + 3][xPosition + 2] = 0
+                self.map[yPosition + 3][xPosition + 3] = 3
             if t.connectionTile == 7:
-                self.map[yStelle + 1][xStelle + 1] = 6
-                self.map[yStelle + 1][xStelle + 2] = 0
-                self.map[yStelle + 1][xStelle + 3] = 6
-                self.map[yStelle + 2][xStelle + 1] = 0
-                self.map[yStelle + 2][xStelle + 2] = 0
-                self.map[yStelle + 2][xStelle + 3] = 0
-                self.map[yStelle + 3][xStelle + 1] = 6
-                self.map[yStelle + 3][xStelle + 2] = 0
-                self.map[yStelle + 3][xStelle + 3] = 6
+                self.map[yPosition + 1][xPosition + 1] = 6
+                self.map[yPosition + 1][xPosition + 2] = 0
+                self.map[yPosition + 1][xPosition + 3] = 6
+                self.map[yPosition + 2][xPosition + 1] = 0
+                self.map[yPosition + 2][xPosition + 2] = 0
+                self.map[yPosition + 2][xPosition + 3] = 0
+                self.map[yPosition + 3][xPosition + 1] = 6
+                self.map[yPosition + 3][xPosition + 2] = 0
+                self.map[yPosition + 3][xPosition + 3] = 6
             if t.connectionTile == 8:
-                self.map[yStelle + 1][xStelle + 1] = 7
-                self.map[yStelle + 1][xStelle + 2] = 0
-                self.map[yStelle + 1][xStelle + 3] = 7
-                self.map[yStelle + 2][xStelle + 1] = 0
-                self.map[yStelle + 2][xStelle + 2] = 0
-                self.map[yStelle + 2][xStelle + 3] = 0
-                self.map[yStelle + 3][xStelle + 1] = 7
-                self.map[yStelle + 3][xStelle + 2] = 0
-                self.map[yStelle + 3][xStelle + 3] = 7
+                self.map[yPosition + 1][xPosition + 1] = 7
+                self.map[yPosition + 1][xPosition + 2] = 0
+                self.map[yPosition + 1][xPosition + 3] = 7
+                self.map[yPosition + 2][xPosition + 1] = 0
+                self.map[yPosition + 2][xPosition + 2] = 0
+                self.map[yPosition + 2][xPosition + 3] = 0
+                self.map[yPosition + 3][xPosition + 1] = 7
+                self.map[yPosition + 3][xPosition + 2] = 0
+                self.map[yPosition + 3][xPosition + 3] = 7
             if t.connectionTile == 9:
-                self.map[yStelle + 1][xStelle + 1] = 8
-                self.map[yStelle + 1][xStelle + 2] = 0
-                self.map[yStelle + 1][xStelle + 3] = 8
-                self.map[yStelle + 2][xStelle + 1] = 0
-                self.map[yStelle + 2][xStelle + 2] = 0
-                self.map[yStelle + 2][xStelle + 3] = 0
-                self.map[yStelle + 3][xStelle + 1] = 8
-                self.map[yStelle + 3][xStelle + 2] = 0
-                self.map[yStelle + 3][xStelle + 3] = 8
+                self.map[yPosition + 1][xPosition + 1] = 8
+                self.map[yPosition + 1][xPosition + 2] = 0
+                self.map[yPosition + 1][xPosition + 3] = 8
+                self.map[yPosition + 2][xPosition + 1] = 0
+                self.map[yPosition + 2][xPosition + 2] = 0
+                self.map[yPosition + 2][xPosition + 3] = 0
+                self.map[yPosition + 3][xPosition + 1] = 8
+                self.map[yPosition + 3][xPosition + 2] = 0
+                self.map[yPosition + 3][xPosition + 3] = 8
             
             if t.connectionTile == 10:
-                self.map[yStelle + 1][xStelle + 1] = 9
-                self.map[yStelle + 1][xStelle + 2] = 0
-                self.map[yStelle + 1][xStelle + 3] = 9
-                self.map[yStelle + 2][xStelle + 1] = 0
-                self.map[yStelle + 2][xStelle + 2] = 0
-                self.map[yStelle + 2][xStelle + 3] = 0
-                self.map[yStelle + 3][xStelle + 1] = 9
-                self.map[yStelle + 3][xStelle + 2] = 0
-                self.map[yStelle + 3][xStelle + 3] = 9
+                self.map[yPosition + 1][xPosition + 1] = 9
+                self.map[yPosition + 1][xPosition + 2] = 0
+                self.map[yPosition + 1][xPosition + 3] = 9
+                self.map[yPosition + 2][xPosition + 1] = 0
+                self.map[yPosition + 2][xPosition + 2] = 0
+                self.map[yPosition + 2][xPosition + 3] = 0
+                self.map[yPosition + 3][xPosition + 1] = 9
+                self.map[yPosition + 3][xPosition + 2] = 0
+                self.map[yPosition + 3][xPosition + 3] = 9
                 
 
         #print(self.map)
@@ -1907,546 +1609,546 @@ class map:
     '''
     
 class navigation:
-    teilX = 0
-    teilZ = 0
-    groeßeRaumAktuell = 1
-    anteilGesehen = 0
-    geseheneTiles:list = []
-    besuchteTiles:list = []
-    unbekannteTiles:list = []
+    tileX = 0
+    tileZ = 0
+    sizeroomcurrent = 1
+    antileGesehen = 0
+    seetiles:list = []
+    visitTiles:list = []
+    unknownTiles:list = []
     tilesRaum1: list = []
     tilesRaum2: list = []
     tilesRaum3: list = []
     letzterRaum = 0
-    anfangsX = 0
-    anfangsZ = 0
+    beginX = 0
+    beginZ = 0
 
     def __init__(self, x:int, z:int) -> None:
-        #self.teilX = 0
-        #self.teilZ = 0
-        self.anfangsX = x
-        self.anfangsZ = z
+        #self.tileX = 0
+        #self.tileZ = 0
+        self.beginX = x
+        self.beginZ = z
         
-        #print("AnfangsX: " + str(self.anfangsX) + " anfangsZ: " + str(self.anfangsZ))
-        # self.groeßeRaumAktuell = [self.teilX,self.teilZ]
-        # self.flaecheraumAktuell = self.groeßeRaumAktuell[0] * self.groeßeRaumAktuell[1]
+        #print("beginX: " + str(self.anfangsX) + " beginZ: " + str(self.beginZ))
+        # self.sizeroomcurrent = [self.tileX,self.tileZ]
+        # self.sizeroomcurrent = self.sizeroomcurrent[0] * self.sizeroomcurrent[1]
     
-    def anzahlFelderVonHier(self, case:int, richtung:int):   
-        jetztX = move.tiles_ x_direction()
-        jetztZ = move.tiles_ z_direction()
-        #print("case: " + str(case) + " richtung: " + str(richtung))
+    def numberoftiles(self, case:int, direction:int):   
+        nowX = move.tiles_ x_direction()
+        nowZ = move.tiles_ z_direction()
+        #print("case: " + str(case) + " direction: " + str(direction))
         if case == 0:
             if recognize.corner()[0] != 9 and recognize.corner()[1] == 9:
-                #print("right Wand, left nicht")
+                #print("right wall, left nicht")
                 if rangeImage[1024] != float('inf'):
-                    self.groeßeRaumAktuell = self.groeßeRaumAktuell + int((round(rangeImage[1024], 3) / lidarFeldlaenge))
+                    self.sizeroomcurrent = self.sizeroomcurrent + int((round(rangeImage[1024], 3) / lidartilelength))
                 else: 
-                    #print("Unendlich viel Abstand zur naechsten Wand")
-                    #self.groeßeRaumAktuell = self.groeßeRaumAktuell + int(round(maxAbstandLidar), 3 / lidarFeldlaenge)
-                    self.groeßeRaumAktuell = self.groeßeRaumAktuell + 7
-                #print("neu dazu gekommene Felder: " + str(int((round(rangeImage[1024], 3) / lidarFeldlaenge))))
-                if richtung == 10 or richtung == -10: 
+                    #print("Unendlich viel Abstand zur naechsten wall")
+                    #self.sizeroomcurrent = self.sizeroomcurrent + int(round(maxdistanceLidar), 3 / lidartilelength)
+                    self.sizeroomcurrent = self.sizeroomcurrent + 7
+                #print("neu dazu gekommene tiles: " + str(int((round(rangeImage[1024], 3) / lidartilelength))))
+                if direction == 10 or direction == -10: 
                     if rangeImage[1024] != float('inf'):
-                        c = int((round(rangeImage[1024], 3) / lidarFeldlaenge))
+                        c = int((round(rangeImage[1024], 3) / lidartilelength))
                     else:
                         c = 7
                     for i in range(c):
                         if i != 0:
-                            t = teil((jetztX - i), jetztZ)
-                            self.geseheneTiles.append(t)
+                            t = tile((nowX - i), nowZ)
+                            self.seetiles.append(t)
                     #print("Moving onn")
                 
-                elif richtung == 20 or richtung == -20:
+                elif direction == 20 or direction == -20:
                     if rangeImage[1024] != float('inf'):
-                        c = int((round(rangeImage[1024], 3) / lidarFeldlaenge))
+                        c = int((round(rangeImage[1024], 3) / lidartilelength))
                     else:
                         c = 7
                     for i in range(c):
                         if i != 0:
-                            t = teil(jetztX, jetztZ + i)
-                            self.geseheneTiles.append(t)
+                            t = tile(nowX, nowZ + i)
+                            self.seetiles.append(t)
             
             elif recognize.corner()[1] != 9 and recognize.corner()[0] == 9:
-                self.groeßeRaumAktuell = self.groeßeRaumAktuell + int((round(rangeImage[1280], 3) / lidarFeldlaenge))
-                #print("neu dazu gekommene Felder: " + str(int((round(rangeImage[1280], 3) / lidarFeldlaenge))))
-                if richtung == 10 or richtung == -10: 
+                self.sizeroomcurrent = self.sizeroomcurrent + int((round(rangeImage[1280], 3) / lidartilelength))
+                #print("neu dazu gekommene tiles: " + str(int((round(rangeImage[1280], 3) / lidartilelength))))
+                if direction == 10 or direction == -10: 
                     if rangeImage[1280] != float ('inf'):
-                        c = int((round(rangeImage[1280], 3) / lidarFeldlaenge))
+                        c = int((round(rangeImage[1280], 3) / lidartilelength))
                     else:
                         c = 7
                     for i in range(c):
                         if i != 0:
-                            t = teil(jetztX + i, jetztZ)
-                            self.geseheneTiles.append(t)
+                            t = tile(nowX + i, nowZ)
+                            self.seetiles.append(t)
                 
-                elif richtung == 20 or richtung == -20:
+                elif direction == 20 or direction == -20:
                     if rangeImage[1280] !=  float('inf'):
-                        c = int((round(rangeImage[1280], 3) / lidarFeldlaenge))
+                        c = int((round(rangeImage[1280], 3) / lidartilelength))
                     else:
                         c = 7
                     for i in range(c):
                         if i != 0:
-                            t = teil(jetztX, jetztZ + i)
-                            self.geseheneTiles.append(t)
+                            t = tile(nowX, nowZ + i)
+                            self.seetiles.append(t)
             
             elif recognize.corner()[0] == 9 and recognize.corner()[1] == 9:
-                self.groeßeRaumAktuell = self.groeßeRaumAktuell + int(((round(rangeImage[1024], 3) / lidarFeldlaenge)) + int((round(rangeImage[1280], 3) / lidarFeldlaenge)))
-                #print("neu dazu gekommene Felder: " + str(int((round(rangeImage[1024], 3) / lidarFeldlaenge))))
-                if richtung == 10 or richtung == -10:
+                self.sizeroomcurrent = self.sizeroomcurrent + int(((round(rangeImage[1024], 3) / lidartilelength)) + int((round(rangeImage[1280], 3) / lidartilelength)))
+                #print("neu dazu gekommene tiles: " + str(int((round(rangeImage[1024], 3) / lidartilelength))))
+                if direction == 10 or direction == -10:
                     if rangeImage[1024] != float('inf'):
-                        c = int((round(rangeImage[1024], 3) / lidarFeldlaenge))
+                        c = int((round(rangeImage[1024], 3) / lidartilelength))
                     else:
                         c = 7
                     for i in range(c):
                         if i != 0:
-                            t = teil(jetztX - i, jetztZ)
-                            self.geseheneTiles.append(t)
+                            t = tile(nowX - i, nowZ)
+                            self.seetiles.append(t)
                     if rangeImage[1280] != float ('inf'):
-                        d = int((round(rangeImage[1280], 3) / lidarFeldlaenge))
+                        d = int((round(rangeImage[1280], 3) / lidartilelength))
                     else:
                         d = 7
                     for i in range(d):
                         if i != 0:
-                            t = teil(jetztX + i, jetztZ)
-                            self.geseheneTiles.append(t)
+                            t = tile(nowX + i, nowZ)
+                            self.seetiles.append(t)
         
         elif case == 1:
             
-            t = teil(jetztX, jetztZ)
-            if t not in self.geseheneTiles:
-                self.groeßeRaumAktuell  += 1
+            t = tile(nowX, nowZ)
+            if t not in self.seetiles:
+                self.sizeroomcurrent  += 1
                 #print("Wir haben dieses Feld noch nicht gesehen")
             if recognize.corner()[0] != 9 and recognize.corner()[1] == 9:
-                if richtung == 10:
-                    c = length_hint(self.geseheneTiles)
+                if direction == 10:
+                    c = length_hint(self.seetiles)
                     if rangeImage[1024] != float('inf'):
-                        d = int(round(rangeImage[1024], 3) / lidarFeldlaenge)
+                        d = int(round(rangeImage[1024], 3) / lidartilelength)
                     else:
                         d = 7
                     for i in range(d):
-                        hilfsteil = teil((jetztX - i + 1), jetztZ)
-                        if hilfsteil not in self.geseheneTiles:
-                            self.groeßeRaumAktuell += 1
-                            self.geseheneTiles.append(hilfsteil)
-                            #print("Dieses Feld wurde zu gesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
+                        hilfstile = tile((nowX - i + 1), nowZ)
+                        if hilfstile not in self.seetiles:
+                            self.sizeroomcurrent += 1
+                            self.seetiles.append(hilfstile)
+                            #print("Dieses Feld wurde zu gesehen tiles hinzugefuegt: " + str(hilfstile.x) + " " + str(hilfstile.z))
     
-                if richtung == - 10:
-                    c = length_hint(self.geseheneTiles)
+                if direction == - 10:
+                    c = length_hint(self.seetiles)
                     if rangeImage[1024] != float('inf'):
-                        d = int(round(rangeImage[1024], 3) / lidarFeldlaenge)
+                        d = int(round(rangeImage[1024], 3) / lidartilelength)
                     else:
                         d = 7
                     for i in range(d):
-                        hilfsteil = teil((jetztX + i + 1), jetztZ)
-                        if hilfsteil not in self.geseheneTiles:
-                            self.groeßeRaumAktuell += 1
-                            self.geseheneTiles.append(hilfsteil)
-                            #print("Dieses Feld wurde zu gesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
+                        hilfstile = tile((nowX + i + 1), nowZ)
+                        if hilfstile not in self.seetiles:
+                            self.sizeroomcurrent += 1
+                            self.seetiles.append(hilfstile)
+                            #print("Dieses Feld wurde zu gesehen tiles hinzugefuegt: " + str(hilfstile.x) + " " + str(hilfstile.z))
     
                
-                if richtung == 20:
-                    c = length_hint(self.geseheneTiles)
+                if direction == 20:
+                    c = length_hint(self.seetiles)
                     if rangeImage[1024] != float('inf'):
-                        d = int(round(rangeImage[1024], 3) / lidarFeldlaenge)
+                        d = int(round(rangeImage[1024], 3) / lidartilelength)
                     else:
                         d = 7
                     for i in range(d):
-                        hilfsteil = teil(jetztX, jetztZ - (i + 1))
-                        if hilfsteil not in self.geseheneTiles:
-                            self.groeßeRaumAktuell += 1
-                            self.geseheneTiles.append(hilfsteil)
-                            #print("Dieses Feld wurde zu gesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
+                        hilfstile = tile(nowX, nowZ - (i + 1))
+                        if hilfstile not in self.seetiles:
+                            self.sizeroomcurrent += 1
+                            self.seetiles.append(hilfstile)
+                            #print("Dieses Feld wurde zu gesehen tiles hinzugefuegt: " + str(hilfstile.x) + " " + str(hilfstile.z))
     
-                if richtung == - 20:
-                    c = length_hint(self.geseheneTiles)
+                if direction == - 20:
+                    c = length_hint(self.seetiles)
                     if rangeImage[1024] != float('inf'):
-                        d = int(round(rangeImage[1024], 3) / lidarFeldlaenge)
+                        d = int(round(rangeImage[1024], 3) / lidartilelength)
                     else:
                         d = 7
                     for i in range(d):
-                        hilfsteil = teil(jetztX, jetztZ + (i + 1))
-                        if hilfsteil not in self.geseheneTiles:
-                            self.groeßeRaumAktuell += 1
-                            self.geseheneTiles.append(hilfsteil)
-                            #print("Dieses Feld wurde zu gesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
+                        hilfstile = tile(nowX, nowZ + (i + 1))
+                        if hilfstile not in self.seetiles:
+                            self.sizeroomcurrent += 1
+                            self.seetiles.append(hilfstile)
+                            #print("Dieses Feld wurde zu gesehen tiles hinzugefuegt: " + str(hilfstile.x) + " " + str(hilfstile.z))
     
            
             if recognize.corner()[1] != 9 and recognize.corner()[0] == 9:
-                if richtung == 10:
-                    c = length_hint(self.geseheneTiles)
+                if direction == 10:
+                    c = length_hint(self.seetiles)
                     if rangeImage[1024] != float('inf'):
-                        d = int(round(rangeImage[1024], 3) / lidarFeldlaenge)
+                        d = int(round(rangeImage[1024], 3) / lidartilelength)
                     else:
                         d = 7
                     for i in range(d):
-                        hilfsteil = teil((jetztX + i + 1), jetztZ)
-                        if hilfsteil not in self.geseheneTiles:
-                            self.groeßeRaumAktuell += 1
-                            self.geseheneTiles.append(hilfsteil)
-                            #print("Dieses Feld wurde zu gesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
+                        hilfstile = tile((nowX + i + 1), nowZ)
+                        if hilfstile not in self.seetiles:
+                            self.sizeroomcurrent += 1
+                            self.seetiles.append(hilfstile)
+                            #print("Dieses Feld wurde zu gesehen tiles hinzugefuegt: " + str(hilfstile.x) + " " + str(hilfstile.z))
     
     
-                if richtung == - 10:
-                    c = length_hint(self.geseheneTiles)
+                if direction == - 10:
+                    c = length_hint(self.seetiles)
                     if rangeImage[1024] != float('inf'):
-                        d = int(round(rangeImage[1024], 3) / lidarFeldlaenge)
+                        d = int(round(rangeImage[1024], 3) / lidartilelength)
                     else:
                         d = 7
                     for i in range(d):
-                        hilfsteil = teil((jetztX - i + 1), jetztZ)
-                        if hilfsteil not in self.geseheneTiles:
-                            self.groeßeRaumAktuell += 1
-                            self.geseheneTiles.append(hilfsteil)
-                            #print("Dieses Feld wurde zu gesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
+                        hilfstile = tile((nowX - i + 1), nowZ)
+                        if hilfstile not in self.seetiles:
+                            self.sizeroomcurrent += 1
+                            self.seetiles.append(hilfstile)
+                            #print("Dieses Feld wurde zu gesehen tiles hinzugefuegt: " + str(hilfstile.x) + " " + str(hilfstile.z))
     
                
-                if richtung == 20:
-                    c = length_hint(self.geseheneTiles)
+                if direction == 20:
+                    c = length_hint(self.seetiles)
                     if rangeImage[1024] != float('inf'):
-                        d = int(round(rangeImage[1024], 3) / lidarFeldlaenge)
+                        d = int(round(rangeImage[1024], 3) / lidartilelength)
                     else:
                         d = 7
                     for i in range(d):
-                        hilfsteil = teil(jetztX, jetztZ + (i + 1))
-                        if hilfsteil not in self.geseheneTiles:
-                            self.groeßeRaumAktuell += 1
-                            self.geseheneTiles.append(hilfsteil)
-                            #print("Dieses Feld wurde zu gesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
+                        hilfstile = tile(nowX, nowZ + (i + 1))
+                        if hilfstile not in self.seetiles:
+                            self.sizeroomcurrent += 1
+                            self.seetiles.append(hilfstile)
+                            #print("Dieses Feld wurde zu gesehen tiles hinzugefuegt: " + str(hilfstile.x) + " " + str(hilfstile.z))
     
-                if richtung == - 20:
-                    c = length_hint(self.geseheneTiles)
+                if direction == - 20:
+                    c = length_hint(self.seetiles)
                     if rangeImage[1024] != float('inf'):
-                        d = int(round(rangeImage[1024], 3) / lidarFeldlaenge)
+                        d = int(round(rangeImage[1024], 3) / lidartilelength)
                     else:
                         d = 7
                     for i in range(d):
-                        hilfsteil = teil(jetztX, jetztZ - (i + 1))
-                        if hilfsteil not in self.geseheneTiles:
-                            self.groeßeRaumAktuell += 1
-                            self.geseheneTiles.append(hilfsteil)
-                            #print("Dieses Feld wurde zu gesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
+                        hilfstile = tile(nowX, nowZ - (i + 1))
+                        if hilfstile not in self.seetiles:
+                            self.sizeroomcurrent += 1
+                            self.seetiles.append(hilfstile)
+                            #print("Dieses Feld wurde zu gesehen tiles hinzugefuegt: " + str(hilfstile.x) + " " + str(hilfstile.z))
     
             
             if recognize.corner()[1] == 9 and recognize.corner()[0] == 9:
-                if richtung == 10:
-                    c = length_hint(self.geseheneTiles)
+                if direction == 10:
+                    c = length_hint(self.seetiles)
                     if rangeImage[1024] != float('inf'):
-                        d = int(round(rangeImage[1024], 3) / lidarFeldlaenge)
+                        d = int(round(rangeImage[1024], 3) / lidartilelength)
                     else:
                         d = 7
                     if rangeImage[1280] != float('inf'):
-                        e = int(round(rangeImage[1280], 3) / lidarFeldlaenge)
+                        e = int(round(rangeImage[1280], 3) / lidartilelength)
                     else:
                         e = 7
                     for i in range(d):
-                        hilfsteil = teil((jetztX - (i + 1)), jetztZ)
-                        if hilfsteil not in self.geseheneTiles:
-                            self.groeßeRaumAktuell += 1
-                            self.geseheneTiles.append(hilfsteil)
-                            #print("Dieses Feld wurde zu gesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
+                        hilfstile = tile((nowX - (i + 1)), nowZ)
+                        if hilfstile not in self.seetiles:
+                            self.sizeroomcurrent += 1
+                            self.seetiles.append(hilfstile)
+                            #print("Dieses Feld wurde zu gesehen tiles hinzugefuegt: " + str(hilfstile.x) + " " + str(hilfstile.z))
     
                     for i in range(e):
-                        hilfsteil = teil((jetztX + (i + 1)), jetztZ)
-                        if hilfsteil not in self.geseheneTiles:
-                            self.groeßeRaumAktuell += 1
-                            self.geseheneTiles.append(hilfsteil)
-                            #print("Dieses Feld wurde zu gesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
+                        hilfstile = tile((nowX + (i + 1)), nowZ)
+                        if hilfstile not in self.seetiles:
+                            self.sizeroomcurrent += 1
+                            self.seetiles.append(hilfstile)
+                            #print("Dieses Feld wurde zu gesehen tiles hinzugefuegt: " + str(hilfstile.x) + " " + str(hilfstile.z))
     
     
-                if richtung == - 10:
-                    c = length_hint(self.geseheneTiles)
+                if direction == - 10:
+                    c = length_hint(self.seetiles)
                     if rangeImage[1024] != float('inf'):
-                        d = int(round(rangeImage[1024], 3) / lidarFeldlaenge)
+                        d = int(round(rangeImage[1024], 3) / lidartilelength)
                     else:
                         d = 7
                     if rangeImage[1280] != float('inf'):
-                        e = int(round(rangeImage[1280], 3) / lidarFeldlaenge)
+                        e = int(round(rangeImage[1280], 3) / lidartilelength)
                     else:
                         e = 7
-                    d = int(round(rangeImage[1024], 3) / lidarFeldlaenge)
-                    e = int(round(rangeImage[1280], 3) / lidarFeldlaenge)
+                    d = int(round(rangeImage[1024], 3) / lidartilelength)
+                    e = int(round(rangeImage[1280], 3) / lidartilelength)
                     for i in range(d):
-                        hilfsteil = teil((jetztX + (i + 1)), jetztZ)
-                        if hilfsteil not in self.geseheneTiles:
-                            self.groeßeRaumAktuell += 1
-                            self.geseheneTiles.append(hilfsteil)
-                            #print("Dieses Feld wurde zu gesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
+                        hilfstile = tile((nowX + (i + 1)), nowZ)
+                        if hilfstile not in self.seetiles:
+                            self.sizeroomcurrent += 1
+                            self.seetiles.append(hilfstile)
+                            #print("Dieses Feld wurde zu gesehen tiles hinzugefuegt: " + str(hilfstile.x) + " " + str(hilfstile.z))
     
                     for i in range(e):
-                        hilfsteil = teil((jetztX - (i + 1)), jetztZ)
-                        if hilfsteil not in self.geseheneTiles:
-                            self.groeßeRaumAktuell += 1
-                            self.geseheneTiles.append(hilfsteil)
-                            #print("Dieses Feld wurde zu gesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
+                        hilfstile = tile((nowX - (i + 1)), nowZ)
+                        if hilfstile not in self.seetiles:
+                            self.sizeroomcurrent += 1
+                            self.seetiles.append(hilfstile)
+                            #print("Dieses Feld wurde zu gesehen tiles hinzugefuegt: " + str(hilfstile.x) + " " + str(hilfstile.z))
     
                
-                if richtung == 20:
-                    c = length_hint(self.geseheneTiles)
+                if direction == 20:
+                    c = length_hint(self.seetiles)
                     if rangeImage[1024] != float('inf'):
-                        d = int(round(rangeImage[1024], 3) / lidarFeldlaenge)
+                        d = int(round(rangeImage[1024], 3) / lidartilelength)
                     else:
                         d = 7
                     if rangeImage[1280] != float('inf'):
-                        e = int(round(rangeImage[1280], 3) / lidarFeldlaenge)
+                        e = int(round(rangeImage[1280], 3) / lidartilelength)
                     else:
                         e = 7
                     for i in range(d):
-                        hilfsteil = teil(jetztX, jetztZ - (i + 1))
-                        if hilfsteil not in self.geseheneTiles:
-                            self.groeßeRaumAktuell += 1
-                            self.geseheneTiles.append(hilfsteil)
-                            #print("Dieses Feld wurde zu gesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
+                        hilfstile = tile(nowX, nowZ - (i + 1))
+                        if hilfstile not in self.seetiles:
+                            self.sizeroomcurrent += 1
+                            self.seetiles.append(hilfstile)
+                            #print("Dieses Feld wurde zu gesehen tiles hinzugefuegt: " + str(hilfstile.x) + " " + str(hilfstile.z))
     
                     for i in range(e):
-                        hilfsteil = teil((jetztX + (i + 1)), jetztZ)
-                        if hilfsteil not in self.geseheneTiles:
-                            self.groeßeRaumAktuell += 1
-                            self.geseheneTiles.append(hilfsteil)
-                            #print("Dieses Feld wurde zu gesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
+                        hilfstile = tile((nowX + (i + 1)), nowZ)
+                        if hilfstile not in self.seetiles:
+                            self.sizeroomcurrent += 1
+                            self.seetiles.append(hilfstile)
+                            #print("Dieses Feld wurde zu gesehen tiles hinzugefuegt: " + str(hilfstile.x) + " " + str(hilfstile.z))
     
-                if richtung == - 20:
-                    c = length_hint(self.geseheneTiles)
+                if direction == - 20:
+                    c = length_hint(self.seetiles)
                     if rangeImage[1024] != float('inf'):
-                        d = int(round(rangeImage[1024], 3) / lidarFeldlaenge)
+                        d = int(round(rangeImage[1024], 3) / lidartilelength)
                     else:
                         d = 7
                     if rangeImage[1280] != float('inf'):
-                        e = int(round(rangeImage[1280], 3) / lidarFeldlaenge)
+                        e = int(round(rangeImage[1280], 3) / lidartilelength)
                     else:
                         e = 7
                     for i in range(d):
-                        hilfsteil = teil(jetztX, jetztZ + (i + 1))
-                        if hilfsteil not in self.geseheneTiles:
-                            self.groeßeRaumAktuell += 1
-                            self.geseheneTiles.append(hilfsteil)
-                            #print("Dieses Feld wurde zu gesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
+                        hilfstile = tile(nowX, nowZ + (i + 1))
+                        if hilfstile not in self.seetiles:
+                            self.sizeroomcurrent += 1
+                            self.seetiles.append(hilfstile)
+                            #print("Dieses Feld wurde zu gesehen tiles hinzugefuegt: " + str(hilfstile.x) + " " + str(hilfstile.z))
     
                     for i in range(e):
-                        hilfsteil = teil(jetztX, jetztZ - (i + 1))
-                        if hilfsteil not in self.geseheneTiles:
-                            self.groeßeRaumAktuell += 1
-                            self.geseheneTiles.append(hilfsteil)
-                            #print("Dieses Feld wurde zu gesehen Felder hinzugefuegt: " + str(hilfsteil.x) + " " + str(hilfsteil.z))
+                        hilfstile = tile(nowX, nowZ - (i + 1))
+                        if hilfstile not in self.seetiles:
+                            self.sizeroomcurrent += 1
+                            self.seetiles.append(hilfstile)
+                            #print("Dieses Feld wurde zu gesehen tiles hinzugefuegt: " + str(hilfstile.x) + " " + str(hilfstile.z))
     
             
-            #print("GroeßeRaumaktuell: " + str(self.groeßeRaumAktuell))
+            #print("sizeroomcurrent: " + str(self.sizeroomcurrent))
            
 
     
-    def aktuelleFelderInRaumFuellen(self, tilesInMap:list):
-        # hier soll die tiles Liste der Map in die Liste der besuchtenTiles reinkommen, die der Methode gesehenAnteilRaum uebergeben werden soll
+    def currenttileintheroom(self, tilesInMap:list):
+        # hier soll die tiles Liste der Map in die Liste der besuchtenTiles reinkommen, die der Methode gesehenAntileRaum uebergeben werden soll
         c = length_hint(tilesInMap)
         for i in range(c):
-            self.besuchteTiles.append(tilesInMap[i])
-            #print("Besuchtes Feld: x: " + str(self.besuchteTiles[i].x) + " z: " + str(self.besuchteTiles[i].z) )
+            self.visitTiles.append(tilesInMap[i])
+            #print("Besuchtes Feld: x: " + str(self.visitTiles[i].x) + " z: " + str(self.visitTiles[i].z) )
         #if self.letzterRaum == 3:
-        #    d = length_hint(self.besuchteTiles)
+        #    d = length_hint(self.visitTiles)
             #for i in range(d):
-               # if self.besuchteTiles[i] == :
-                     # Stellen aendern sch ja, also beim ersten Raum nicht, aber nach dem zweiten Raum sind ja die Felder in der besuchtenTiles Liste verrutscht? Auf jeden Fall die gleichen Felder aus der besuchtenTiles lIste
-    def gesehenenAnteilRaum(self, x:int, z:int, listeFelder:list) -> float:
-        self.groeßeRaumAktuell += anzahlStartFelder
-        #print("number Felder im Raum: " + str(self.groeßeRaumAktuell))
-        self.aktuelleFelderInRaumFuellen(listeFelder)
-        c = length_hint(self.besuchteTiles)
-        self.anteilGesehen = c / self.groeßeRaumAktuell
-        return round(self.anteilGesehen, 2)
+               # if self.visitTiles[i] == :
+                     # Stellen aendern sch ja, also beim ersten Raum nicht, aber nach dem zweiten Raum sind ja die tiles in der besuchtenTiles Liste verrutscht? Auf jeden Fall die gleichen tiles aus der besuchtenTiles lIste
+    def currentportionroom(self, x:int, z:int, listetiles:list) -> float:
+        self.sizeroomcurrent += numberofstartingtile
+        #print("number tiles im Raum: " + str(self.sizeroomcurrent))
+        self.currenttileintheroom(listetiles)
+        c = length_hint(self.visitTiles)
+        self.antileGesehen = c / self.sizeroomcurrent
+        return round(self.antileGesehen, 2)
        
-    def ungeseheneFelderInRaumBesuchen(self, tilesInMaps:list):
+    def unknowntilesinroomvisit(self, tilesInMaps:list):
         
-        c = length_hint(self.geseheneTiles)
+        c = length_hint(self.seetiles)
         for i in range(c):
-            if self.geseheneTiles[i] not in self.besuchteTiles:
-                self.unbekannteTiles.append(self.geseheneTiles[i])
+            if self.seetiles[i] not in self.visitTiles:
+                self.unknownTiles.append(self.seetiles[i])
         
-        d = length_hint(self.unbekannteTiles)
+        d = length_hint(self.unknownTiles)
         for i in range(d):
             #print("Fahre zu unbekanntem Feld Nr. " + str(i))
-            move.fahreZuFeld(self.unbekannteTiles[i].x, self.unbekannteTiles[i].z)
+            move.fahreZuFeld(self.unknownTiles[i].x, self.unknownTiles[i].z)
         """
-        xAnzahl = self.groeßeRaumAktuell[0] + 1
-        zAnzahl = self.groeßeRaumAktuell[1] + 1
+        xAnzahl = self.sizeroomcurrent[0] + 1
+        zAnzahl = self.sizeroomcurrent[1] + 1
         #print("xAnzahl: " + str(xAnzahl) + " zAnzahl: " + str(zAnzahl))
         d = length_hint(tilesInMaps)
-        #print("Besuchte Felder:")
+        #print("Besuchte tiles:")
         for i in range(d):
             #print(str(tilesInMaps[i].x) + " " + str(tilesInMaps[i].z))
         for i in range(xAnzahl):
             for g in range(zAnzahl):
-                if teil(i, g) not in tilesInMaps:
-                    if (i==0 and g ==0) or (i == self.anfangsX and i == self.anfangsZ):
+                if tile(i, g) not in tilesInMaps:
+                    if (i==0 and g ==0) or (i == self.beginX and i == self.beginZ):
                         pass
                     else:
                         #print("wir kennen das Feld mit x " + str(i) + " und z " + str(g) + " nicht")
-                        self.unbekannteTiles.append(teil(i, g))
-        c = length_hint(self.unbekannteTiles)
+                        self.unknownTiles.append(tile(i, g))
+        c = length_hint(self.unknownTiles)
         for i in range(c):
             #print("Auf zu neuen Ufern!")
-            move.fahreZuFeld(self.unbekannteTiles[i].x, self.unbekannteTiles[i].z)
+            move.fahreZuFeld(self.unknownTiles[i].x, self.unknownTiles[i].z)
         """
         
 
-    def neuerRaumBetreten(self, connectiontile: int):
-        c = length_hint(nav.besuchteTiles)
+    def visitofnewroom(self, connectiontile: int):
+        c = length_hint(nav.visitTiles)
         if connectiontile == 3:
             for i in range(c):
-                self.tilesRaum1.append(self.besuchteTiles[i])
+                self.tilesRaum1.append(self.visitTiles[i])
         elif connectiontile == 4:
             for i in range(c):
-                self.tilesRaum2.append(self.besuchteTiles[i])
+                self.tilesRaum2.append(self.visitTiles[i])
         elif connectiontile == 6:
             for i in range(c):
-                self.tilesRaum3.append(self.besuchteTiles[i])
-        self.teilX = 0
-        self.teilZ = 0
-        self.besuchteTiles = []
-        self.flaecheraumAktuell = 0
+                self.tilesRaum3.append(self.visitTiles[i])
+        self.tileX = 0
+        self.tileZ = 0
+        self.visitTiles = []
+        self.sizeroomcurrent = 0
         self.groeßeRaumAktuell = []
         letzterRaum = connectiontile
 
 
-    def inWelcheRichtungFahren(richtung:int, wohin:int) -> list:
+    def driveofdirection(direction:int, wohin:int) -> list:
 
         # 40: wir muessen nach left fahren
         # 50: wir muesse nach unten fahren
         # 60: wir muessen nach oben fahren 
         # 70: wir muesssen nach right fahren
 
-        #print("Roboter ist nach " + str(richtung) + "gefahren. Er soll nach: " + str(wohin))
-        if richtung == 10 and wohin == 1:
+        #print("Roboter ist nach " + str(direction) + "gefahren. Er soll nach: " + str(wohin))
+        if direction == 10 and wohin == 1:
             return 40   
-        elif richtung == 20 and wohin == 1:
+        elif direction == 20 and wohin == 1:
             return 50
-        elif richtung == -20 and wohin == 1:
+        elif direction == -20 and wohin == 1:
             return 60
-        elif richtung == - 10 and wohin == 1:
+        elif direction == - 10 and wohin == 1:
             return 70   
-        if richtung == 10 and wohin == 2:
+        if direction == 10 and wohin == 2:
             return 70
-        elif richtung == -10 and wohin == 2:
+        elif direction == -10 and wohin == 2:
             return 40
-        elif richtung == 20 and wohin == 2:
+        elif direction == 20 and wohin == 2:
             return 60
-        elif richtung == -20 and wohin == 2:
+        elif direction == -20 and wohin == 2:
             return 50
-        if richtung == 10 and wohin == 0:
+        if direction == 10 and wohin == 0:
             return 60
-        elif richtung == -10 and wohin == 0:
+        elif direction == -10 and wohin == 0:
             return 50  
-        elif richtung == 20 and wohin == 0:
+        elif direction == 20 and wohin == 0:
             return 40    
-        if richtung == -20 and wohin == 0:
+        if direction == -20 and wohin == 0:
             return 70      
         else:
             return 0      
 
-    def richtungMeisteUnbekannteFelder(self, xj:int, zj:int)    -> list:
+    def directionmostunknowntiles(self, xj:int, zj:int)    -> list:
         
         # c = length_hint(tilesMap)
-        ungeseheneTeileRechts = 0
-        ungeseheneTeileLinks = 0
-        ungeseheneTeilefront = 0
+        ungesehenetileeRechts = 0
+        ungesehenetileeLinks = 0
+        ungesehenetileefront = 0
 
-        richtung = map.richtung(karte, xj, zj)
+        direction = map.direction(map, xj, zj)
 
         if rangeImage[1280] == float('inf'):
-            #d = int(round(lidar.getMaxRange(), 3) / lidarFeldlaenge)
+            #d = int(round(lidar.getMaxRange(), 3) / lidartilelength)
             d = 7
         else:
-            d = int(round(rangeImage[1280], 3) / lidarFeldlaenge)
+            d = int(round(rangeImage[1280], 3) / lidartilelength)
 
         if rangeImage[1024] == float('inf'):
-            #e = int(round(lidar.getMaxRange(), 3) / lidarFeldlaenge)
+            #e = int(round(lidar.getMaxRange(), 3) / lidartilelength)
             e = 7
         else:
-            e = int(round(rangeImage[1024], 3) / lidarFeldlaenge)
+            e = int(round(rangeImage[1024], 3) / lidartilelength)
         #print(str(float(rangeImage[1152])))
         if str(float(rangeImage[1152])) == str(float('inf')) and str(float(rangeImage[1153] ))== str(float('inf')):
-            #f = int(round(lidar.getMaxRange(), 3) / lidarFeldlaenge)
+            #f = int(round(lidar.getMaxRange(), 3) / lidartilelength)
             f = 7
         else:
-            f = int(round(rangeImage[1152], 3) / lidarFeldlaenge)
+            f = int(round(rangeImage[1152], 3) / lidartilelength)
 
         
         
         
-        if richtung == 10:  # nach oben gefahren
+        if direction == 10:  # nach oben gefahren
             for i in range(d):
-                hilfsteil = teil((xj+ i + 1), zj)
-                if hilfsteil not in self.geseheneTiles:
-                    ungeseheneTeileRechts += 1
+                hilfstile = tile((xj+ i + 1), zj)
+                if hilfstile not in self.seetiles:
+                    ungesehenetileeRechts += 1
         
             for i in range(e):
-                    hilfsteil = teil(((xj - (i + 1))), zj)
-                    if hilfsteil not in self.geseheneTiles:
-                        ungeseheneTeileLinks += 1
+                    hilfstile = tile(((xj - (i + 1))), zj)
+                    if hilfstile not in self.seetiles:
+                        ungesehenetileeLinks += 1
                         
             for i in range(f):
-                    hilfsteil = teil(xj, (zj + (i + 1)))
-                    if hilfsteil not in self.geseheneTiles:
-                        ungeseheneTeilefront += 1
-            #print("nach oben, ungeseheneTeile right: " + str(ungeseheneTeileRechts) + " left: " + str(ungeseheneTeileLinks) + " front: " + str(ungeseheneTeilefront))
+                    hilfstile = tile(xj, (zj + (i + 1)))
+                    if hilfstile not in self.seetiles:
+                        ungesehenetileefront += 1
+            #print("nach oben, ungesehenetilee right: " + str(ungesehenetileeRechts) + " left: " + str(ungesehenetileeLinks) + " front: " + str(ungesehenetileefront))
                         
             
-        elif richtung == -10:    # nach unten gefahren
+        elif direction == -10:    # nach unten gefahren
             for i in range(d):
-                hilfsteil = teil((xj-( i + 1)), zj)
-                if hilfsteil not in self.geseheneTiles:
-                    ungeseheneTeileRechts += 1
+                hilfstile = tile((xj-( i + 1)), zj)
+                if hilfstile not in self.seetiles:
+                    ungesehenetileeRechts += 1
                     
             for i in range(e):
-                hilfsteil = teil((xj + ( i + 1)), zj)
-                if hilfsteil not in self.geseheneTiles:
-                    ungeseheneTeileLinks += 1
+                hilfstile = tile((xj + ( i + 1)), zj)
+                if hilfstile not in self.seetiles:
+                    ungesehenetileeLinks += 1
             for i in range(f):
-                hilfsteil = teil(xj, (zj - (i + 1)))
-                if hilfsteil not in self.geseheneTiles:
-                    ungeseheneTeilefront += 1
-            #print("nach unten, ungeseheneTeile right: " + str(ungeseheneTeileRechts) + " left: " + str(ungeseheneTeileLinks) + " front: " + str(ungeseheneTeilefront))
+                hilfstile = tile(xj, (zj - (i + 1)))
+                if hilfstile not in self.seetiles:
+                    ungesehenetileefront += 1
+            #print("nach unten, ungesehenetilee right: " + str(ungesehenetileeRechts) + " left: " + str(ungesehenetileeLinks) + " front: " + str(ungesehenetileefront))
             
-        elif richtung == 20:    # nach left gefahren, also right ist oben aus Karte
+        elif direction == 20:    # nach left gefahren, also right ist oben aus map
             for i in range(d):
-                hilfsteil = teil(xj, (zj + (i + 1)))
-                if hilfsteil not in self.geseheneTiles:
-                    ungeseheneTeileRechts += 1
+                hilfstile = tile(xj, (zj + (i + 1)))
+                if hilfstile not in self.seetiles:
+                    ungesehenetileeRechts += 1
                         
             for i in range(e):
-                hilfsteil = teil(xj, (zj - (i + 1)))
-                if hilfsteil not in self.geseheneTiles:
-                    ungeseheneTeileLinks += 1
+                hilfstile = tile(xj, (zj - (i + 1)))
+                if hilfstile not in self.seetiles:
+                    ungesehenetileeLinks += 1
                         
             for i in range(f):
-                hilfsteil = teil((xj - (i + 1)), zj)
-                if hilfsteil not in self.geseheneTiles:
-                    ungeseheneTeilefront += 1
-            #print("nach left, ungeseheneTeile right: " + str(ungeseheneTeileRechts) + " left: " + str(ungeseheneTeileLinks) + " front: " + str(ungeseheneTeilefront))
+                hilfstile = tile((xj - (i + 1)), zj)
+                if hilfstile not in self.seetiles:
+                    ungesehenetileefront += 1
+            #print("nach left, ungesehenetilee right: " + str(ungesehenetileeRechts) + " left: " + str(ungesehenetileeLinks) + " front: " + str(ungesehenetileefront))
             
-        elif richtung == -20:    # nach right gefahren, also right ist unten aus Karte
+        elif direction == -20:    # nach right gefahren, also right ist unten aus map
             for i in range(d):
-                hilfsteil = teil(xj, (zj - (i + 1)))
-                if hilfsteil not in self.geseheneTiles:
-                    ungeseheneTeileRechts += 1
+                hilfstile = tile(xj, (zj - (i + 1)))
+                if hilfstile not in self.seetiles:
+                    ungesehenetileeRechts += 1
                         
             for i in range(e):
-                hilfsteil = teil(xj, (zj + (i + 1)))
-                if hilfsteil not in self.geseheneTiles:
-                    ungeseheneTeileLinks += 1
+                hilfstile = tile(xj, (zj + (i + 1)))
+                if hilfstile not in self.seetiles:
+                    ungesehenetileeLinks += 1
             for i in range(f):
-                hilfsteil = teil((xj + (i +1)), zj)
-                if hilfsteil not in self.geseheneTiles:
-                    ungeseheneTeilefront += 1
-            #print("nach right, ungeseheneTeile right: " + str(ungeseheneTeileRechts) + " left: " + str(ungeseheneTeileLinks) + " front: " + str(ungeseheneTeilefront))
+                hilfstile = tile((xj + (i +1)), zj)
+                if hilfstile not in self.seetiles:
+                    ungesehenetileefront += 1
+            #print("nach right, ungesehenetilee right: " + str(ungesehenetileeRechts) + " left: " + str(ungesehenetileeLinks) + " front: " + str(ungesehenetileefront))
             
     
-        if ungeseheneTeileLinks > ungeseheneTeileRechts and ungeseheneTeileLinks > ungeseheneTeilefront:
-            #print("groeßte Richtung left")
-            return [2, ungeseheneTeileLinks]
-        elif ungeseheneTeileRechts > ungeseheneTeileLinks and ungeseheneTeileRechts > ungeseheneTeilefront:
-            #print("groeßte Richtung right")
-            return [1, ungeseheneTeileRechts]
+        if ungesehenetileeLinks > ungesehenetileeRechts and ungesehenetileeLinks > ungesehenetileefront:
+            #print("groeßte direction left")
+            return [2, ungesehenetileeLinks]
+        elif ungesehenetileeRechts > ungesehenetileeLinks and ungesehenetileeRechts > ungesehenetileefront:
+            #print("groeßte direction right")
+            return [1, ungesehenetileeRechts]
         else:
-            #print("groeßte Richtung front")
-            return [3, ungeseheneTeilefront]
+            #print("groeßte direction front")
+            return [3, ungesehenetileefront]
 '''
         
 
@@ -2455,7 +2157,7 @@ class navigation:
 
 
 counter:int = 0
-karte:map = map()
+map:map = map()
 image = colorSensor.getImage()  
 img_l = cam_l.getImage()
 img_c = cam_c.getImage()
@@ -2473,21 +2175,21 @@ cam = identify()
 
 com = comunication()
 '''
-#print("jetzt werden die startfelder gemessen: ")
+#print("jetzt werden die starttiles gemessen: ")
 if recognize.corner()[0] != 9 and recognize.corner()[1] == 9:
     if rangeImage[1024] != float('inf') and rangeImage[1025] != float('inf'):
-        anzahlStartFelder = int(round(rangeImage[1024], 3) / lidarFeldlaenge)
+        numberofstartingtile = int(round(rangeImage[1024], 3) / lidartilelength)
     else:
-        anzahlStartFelder = 7
+        numberofstartingtile = 7
 elif recognize.corner()[1] != 9 and recognize.corner()[0] == 9:
     if rangeImage[1280] != float('inf') and rangeImage[1281] != float('inf'):
-        anzahlStartFelder = int(round(rangeImage[1280], 3) / lidarFeldlaenge)
+        numberofstartingtile = int(round(rangeImage[1280], 3) / lidartilelength)
     else:
-        anzahlStartFelder = 7
+        numberofstartingtile = 7
 elif recognize.corner()[0] == 9 and recognize.corner()[1] == 9:
     if rangeImage[1024] != float('inf') and rangeImage[1025] != float('inf') and rangeImage[1280] != float('inf') and rangeImage[1281] != float('inf'):
-        anzahlStartFelder = int((round(rangeImage[1024], 3) / lidarFeldlaenge)) + int((round(rangeImage[1280], 3) / lidarFeldlaenge))
-#print("AnzahlStartfelder: " + str(anzahlStartFelder))
+        numberofstartingtile = int((round(rangeImage[1024], 3) / lidartilelength)) + int((round(rangeImage[1280], 3) / lidartilelength))
+#print("numberofstartingtile: " + str(numberofstartingtile))
 
 '''
 
@@ -2517,24 +2219,24 @@ while robot.step(timeStep) != -1:
     print("LIDAR: left:" + str(round(rangeImage[1024],3)) + "front " + str(round(rangeImage[1152],3)) + " right:" + str(round(rangeImage[1280],3)) + "behind" + str(round(rangeImage[1408],3)) )
    # #print("start:" +str(start))
     ##print("Distance:" + str(usfront.getValue()))
-    #aktuellesX = move.tiles_ x_direction()
-    #aktuellesZ = move.tiles_ z_direction()
-    teil_a:(teil | None) = karte.getTeil(int(move.tiles_x_direction()), int(move.tiles_z_direction()))
+    #currentX = move.tiles_ x_direction()
+    #currentZ = move.tiles_ z_direction()
+    tile_a:(tile | None) = map.getTile(int(move.tiles_x_direction()), int(move.tiles_z_direction()))
     timeLeft = com.timeLeft
-    #karte:map = map()
+    #map:map = map()
     #print( "left:" + str(recognize.corner()[1]))
     #print("right:" + str(recognize.corner()[0]))
     #print("corner front: " + str(recognize.corner()[2]))
     # #print("int inf: " + int(rangeImage[1152]))
     #print("float inf: "+ str(float(rangeImage[1152])))
 
-    ##print("richtung gefahren: " + str(karte.richtung(aktuellesX, aktuellesZ)))
+    ##print("direction gefahren: " + str(map.direction(currentX, currentZ)))
     ##print(" jetzt nach neuer Funktion fahren")
     #print("der Spaß beginnt")
     
-    #karte.ueberpruefeFeld(aktuellesX, aktuellesX)
+    #map.checkfield(currentX, currentX)
 
-    #move.fahr_max(aktuellesX, aktuellesZ, karte.richtung(aktuellesX, aktuellesZ), nav.richtungMeisteUnbekannteFelder(aktuellesX, aktuellesZ))    # in fahr max soll die Richtung der meisten unbekannten Feldern und die Richtung, in die wir gefahren sind, verwendet erden. Dazu werden diese beiden Funktionen als Parameter uebergeben. 
+    #move.fahr_max(currentX, currentZ, map.direction(currentX, currentZ), nav.directionmostunknowntiles(currentX, currentZ))    # in fahr max soll die direction der meisten unbekannten tilesn und die direction, in die wir gefahren sind, verwendet erden. Dazu werden diese beiden Funktionen als Parameter uebergeben. 
 
     ##print("fertisch")
     
@@ -2546,23 +2248,23 @@ while robot.step(timeStep) != -1:
     #    nav.lochUmfahren()
     #    #print("Hier koennte Ihre Werbung stehen")
     if recognize.floor(r, g, b ) != 0 and recognize.floor(r,g, b) != 1 and recognize.floor (r, g, b) != 2:
-        if round(nav.gesehenenAnteilRaum(aktuellesX, aktuellesZ, karte.tiles), 2) < 0.8:
+        if round(nav.currentportionroom(currentX, currentZ, map.tiles), 2) < 0.8:
             allowEnter = False
             move.stop()
             #print("Stoppppppp")
-            nav.ungeseheneFelderInRaumBesuchen(karte.tiles)
-            # mit der Map arbeiten und zu ungesehenen Feldern fahren
+            nav.unknowntilesinroomvisit(map.tiles)
+            # mit der Map arbeiten und zu ungesehenen tilesn fahren
         else:
             allowEnter = True
             raum = recognize.floor(r, g, b)
-            nav.neuerRaumBetreten(raum)
+            nav.visitofnewroom(raum)
     """
 
     
-    if (timeNew - timeLeft >= 10) and robot.step(timeStep) != 1 and ((teil_a != None and teil_a.number < 3) or teil_a == None):
-        if teil_a != None:
-            teil_a.number += 1
-            #print("number ueberschritten")
+    if (timeNew - timeLeft >= 10) and robot.step(timeStep) != 1 and ((tile_a != None and tile_a.number < 3) or tile_a == None):
+        if tile_a != None:
+            tile_a.number += 1
+            #print("number exceeded")
     
     if recognize.floor(r, g, b) == 3 or recognize.floor(r,g, b) == 4:
         move.stop()
@@ -2572,8 +2274,8 @@ while robot.step(timeStep) != -1:
             rangeImage = lidar.getRangeImage(); 
         move.drive_forward()
         move.delay(50)
-        ht = teil(move.tiles_x_direction(), move.tiles_z_direction())
-        if ht in karte.tiles:
+        ht = tile(move.tiles_x_direction(), move.tiles_z_direction())
+        if ht in map.tiles:
             move.stop()
             move.ninetydegrees_right()
             move.ninetydegrees_right()
@@ -2586,10 +2288,10 @@ while robot.step(timeStep) != -1:
     #com.receive()
     #com.sendGameInfo()
 
-    letztesX = move.tiles_ x_direction()
-    letztesY = move.tiles_ z_direction()
+    lastX = move.tiles_ x_direction()
+    lastY = move.tiles_ z_direction()
    # recognize.printUmgebung(recognize.corner())
-    karte.ueberpruefeFeld(letztesX, letztesY)   # Weder runden noch verschieben an dieser Stelle
+    map.checkfield(lastX, lastY)   # Weder runden noch verschieben an dieser Stelle
     
     com.receive()
     com.sendGameInfo()
@@ -2598,26 +2300,26 @@ while robot.step(timeStep) != -1:
       #      #print(str(r) + str(g) + str(b))
         ##print("Position X: " + str(int(move.tiles_ x_direction())) + "; Position Z: " + str(int(move.tiles_ z_direction())))
         ##print("Umgebung: " + str(zonen.corner()))
-        ##print("letztesY: " + str(letztesY) + "letztesX: " + str(letztesX) + str(gpsX) + str(gpsY))
+        ##print("lastY: " + str(lastY) + "lastX: " + str(lastX) + str(gpsX) + str(gpsY))
         ##print(round(usfrontRechts_0.getValue(), 2),round(usHalbfrontRechts_1.getValue(), 2),round(usRechts_2.getValue(), 2),round(usHintenRechts_3.getValue(), 2), round(usHintenLinks_4.getValue(), 2),  round(usLinks_5.getValue(), 2),round(usHalbfrontLinks_6.getValue(), 2),round(usfrontLinks_7.getValue(), 2))
     '''
     if collectImages:   
-        if (teil_a == None): # or teil_b == None):
+        if (tile_a == None): # or tile_b == None):
             pass
-            print("Koordinate unbekannt!!!")
+            print("coordinate unknown!!!")
         else:
-            if teil_a.victims == "" and teil_a.besuche <= 3: # and teil_b.victims == "":    
+            if tile_a.victims == "" and tile_a.besuche <= 3: # and tile_b.victims == "":    
                 img_side = cam.check()
                 if img_side != "":  # and debug:
-                    teil_a.besuche += 1
-                    print("Bild gefunden auf Seite: " +str(img_side))
+                    tile_a.besuche += 1
+                    print("picture on site: " +str(img_side))
                     timeNew = com.timeLeft
             elif debug: 
-                print("Bereits Bild an dieser Stelle gefunden: " + str(teil_a.victims) + ":" + str(teil_a.besuche)) # Doch mit Punkten arbeiten?
+                print("Already found a picture on the site: " + str(tile_a.victims) + ":" + str(tile_a.besuche)) 
 
     
     com.receive()
     com.sendGameInfo
-    identify.Bild()
+    identify.picture()
     move.fahr_max()
 
