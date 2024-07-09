@@ -2511,10 +2511,17 @@ print("anfanfsX: " + str(letztesX) + "anfangsZ: " + str(letztesZ))
 
 
 while bewegen.kästchen_x_Richtung() == letztesX and bewegen.kästchen_z_Richtung() == letztesZ:
+    print("auf Startfeld")
     rangeImage = lidar.getRangeImage() # Step 4: Retrieve the range image
             #print("vornelinks:" + str(round(rangeImage[1110],3)) + " vorne rechts:" + str(round(rangeImage[1194],3)) + " halbvornerechts:" + str(round(rangeImage[1238],3)) + " rechts:" + str(round(rangeImage[1280],3)))
             # lochumfahren
-
+    if round(rangeImage[1260],3) > round(rangeImage[1300],3):
+        bewegen.drehe_rechts()
+    elif round(rangeImage[1260],3) < round(rangeImage[1300],3):
+        bewegen.drehe_links()
+    else:
+        bewegen.fahre_vorwaerts()
+print("startfeld verlassen")
 
 neuesX = bewegen.kästchen_x_Richtung()
 neuesZ = bewegen.kästchen_z_Richtung()
