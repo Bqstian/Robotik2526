@@ -2516,16 +2516,14 @@ while bewegen.kästchen_x_Richtung() == letztesX and bewegen.kästchen_z_Richtun
     rangeImage = lidar.getRangeImage() # Step 4: Retrieve the range image
             #print("vornelinks:" + str(round(rangeImage[1110],3)) + " vorne rechts:" + str(round(rangeImage[1194],3)) + " halbvornerechts:" + str(round(rangeImage[1238],3)) + " rechts:" + str(round(rangeImage[1280],3)))
             # lochumfahren
-    if (round(rangeImage[1260],3) > round(rangeImage[1300],3)) or round(rangeImage[1260],3) > 0.06 or round(rangeImage[1300],3) >= 0.06:
-        print("Wilhelms Kopf weiter von Wand weg als sein Fuß oder eine min. eine Seite Wilhelms weiter als 0.06 von rechter Wand entfernt")
+    if round(rangeImage[1260],3) > 0.06 or round(rangeImage[1300],3) > 0.06:
+        print(" min. eine Seite Wilhelms weiter als 0.06 von rechter Wand entfernt")
         bewegen.drehe_rechts()
         print("rechts gedreht")
-        bewegen.fahre_vorwaerts()
-    elif round(rangeImage[1260],3) < round(rangeImage[1300],3) or round(rangeImage[1260],3) < 0.05 or round(rangeImage[1300],3) <= 0.05:
-        print("Wilhelms Kopf naeher an Wand als sein Fuß oder eine min. eine Seite Wilhelms weniger als 0.05 von rechter Wand entfernt")
+    elif round(rangeImage[1260],3) < 0.05 or round(rangeImage[1300],3) < 0.05:
+        print("min. eine Seite Wilhelms weniger als 0.05 von rechter Wand entfernt")
         bewegen.drehe_links()
         print("links gedreht")
-        bewegen.fahre_vorwaerts()
     else:
         bewegen.fahre_vorwaerts()
 print("startfeld verlassen")
