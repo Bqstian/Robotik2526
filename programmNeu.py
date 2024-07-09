@@ -219,7 +219,7 @@ while robot.step(timeStep) != -1:
 
     groeßte_richtung()
 
-    
+    print("Abstand links: 1388: " + str(round(rangeImage[1388],3)) + " 1428: " + str(round(rangeImage[1428], 3)))
 
     print(max)
 
