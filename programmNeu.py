@@ -2509,10 +2509,12 @@ letztesX = bewegen.kästchen_x_Richtung()
 letztesZ = bewegen.kästchen_z_Richtung()
 print("anfanfsX: " + str(letztesX) + "anfangsZ: " + str(letztesZ))
 
-print("fahre vorwaerts")
-bewegen.fahre_vorwaerts()
-bewegen.delay(400)
-print("vorbei")
+
+while bewegen.kästchen_x_Richtung() == letztesX and bewegen.kästchen_z_Richtung() == letztesZ:
+    rangeImage = lidar.getRangeImage() # Step 4: Retrieve the range image
+            #print("vornelinks:" + str(round(rangeImage[1110],3)) + " vorne rechts:" + str(round(rangeImage[1194],3)) + " halbvornerechts:" + str(round(rangeImage[1238],3)) + " rechts:" + str(round(rangeImage[1280],3)))
+            # lochumfahren
+
 
 neuesX = bewegen.kästchen_x_Richtung()
 neuesZ = bewegen.kästchen_z_Richtung()
@@ -2520,7 +2522,7 @@ neuesZ = bewegen.kästchen_z_Richtung()
 rotationRight = rotationsSensorRechts.getValue()
 rotationLeft = rotationsSensorLinks.getValue()
 
-print("NeuesX: " + str(neuesX) + " neues Z: " + str(neuesZ))
+print("rehts gehalten am Anfang")
 
 if abs(neuesX) > abs(letztesX) and neuesZ == letztesZ:
 
@@ -2644,7 +2646,10 @@ while robot.step(timeStep) != -1:
                         timeNew = com.timeLeft
                 elif debug: 
                     print("Bereits Bild an dieser Stelle gefunden: " + str(teil_a.victims) + ":" + str(teil_a.besuche)) # Doch mit Punkten arbeiten?
-        if erkennen.floor() == 3 or erkennen.floor() == 4 or erkennen.floor() == 5 or erkennen.floor() == 6 or erkennen.floor() == 7 or erkennen.floor() == 9:
+        red = colorSensor.imageGetRed(image, 1, 0, 0)
+        green = colorSensor.imageGetGreen(image, 1, 0, 0)
+        blue = colorSensor.imageGetBlue(image, 1, 0, 0)
+        if erkennen.floor(red, green, blue) == 3 or erkennen.floor(red, green, blue) == 4 or erkennen.floor(red, green, blue) == 5 or erkennen.floor(red, green, blue) == 6 or erkennen.floor(red, green, blue) == 7 or erkennen.floor(red, green, blue) == 9:
             
             conx = bewegen.kästchen_x_Richtung()
             conZ = bewegen.kästchen_z_Richtung()
