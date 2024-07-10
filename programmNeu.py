@@ -2463,7 +2463,6 @@ class navigation:
 
 
 
-bewegen.stoppen()
 conX:int = 0
 conZint = 0
 karte:map = map()
@@ -2510,22 +2509,36 @@ letztesX = bewegen.kästchen_x_Richtung()
 letztesZ = bewegen.kästchen_z_Richtung()
 print("anfanfsX: " + str(letztesX) + "anfangsZ: " + str(letztesZ))
 
-
-while bewegen.kästchen_x_Richtung() == letztesX and bewegen.kästchen_z_Richtung() == letztesZ:
-    print("auf Startfeld")
-    rangeImage = lidar.getRangeImage() # Step 4: Retrieve the range image
+rangeImage = lidar.getRangeImage() # Step 4: Retrieve the range image
             #print("vornelinks:" + str(round(rangeImage[1110],3)) + " vorne rechts:" + str(round(rangeImage[1194],3)) + " halbvornerechts:" + str(round(rangeImage[1238],3)) + " rechts:" + str(round(rangeImage[1280],3)))
             # lochumfahren
-    if round(rangeImage[1260],3) > 0.06 or round(rangeImage[1300],3) > 0.06:
-        print(" min. eine Seite Wilhelms weiter als 0.06 von rechter Wand entfernt")
+print("1260: " + str(round(rangeImage[1260],3)) + " 1300: " + str(round(rangeImage[1300],3)))
+    
+if erkennen.ecke()[0] == 9:
+    print("naechste rechte Wand weit weg")
+    bewegen.stoppen()
+    bewegen.fahre_zurueck()
+    bewegen.delay(300)
+    print("zurueck gefahren")
+    bewegen.neunzigGradDrehung_rechts_norm()
+    print("wand angenaehert")
+    print("1260: " + str(round(rangeImage[1260],3)) + " 1300: " + str(round(rangeImage[1300],3)))
+    
+
+else:
+    while (round(rangeImage[1260],3) != round(rangeImage[1300],3)) and round(rangeImage[1260],3) >= 0.06 and robot.step(timeStep) != -1:
         bewegen.drehe_rechts()
-        print("rechts gedreht")
-    elif round(rangeImage[1260],3) < 0.05 or round(rangeImage[1300],3) < 0.05:
-        print("min. eine Seite Wilhelms weniger als 0.05 von rechter Wand entfernt")
-        bewegen.drehe_links()
-        print("links gedreht")
-    else:
-        bewegen.fahre_vorwaerts()
+        print("ausgleichen nach rechts")
+        rangeImage = lidar.getRangeImage()
+
+
+x = round(gps.getValues()[0], 3)
+z = round(gps.getValues()[1], 3)
+
+while bewegen.kästchen_x_Richtung() == letztesX and bewegen.kästchen_z_Richtung() == letztesZ and robot.step(timeStep) != -1:
+    print("auf Startfeld")
+    bewegen.fahre_vorwaerts()
+
 print("startfeld verlassen")
 
 
@@ -2644,7 +2657,7 @@ while robot.step(timeStep) != -1:
             rotationLeft = newRotaLeft
         
 
-        print("richtung: " + str(richtung))
+        #print("richtung: " + str(richtung))
 
         if collectImages:   
             if (teil_a == None): # or teil_b == None):
@@ -2668,8 +2681,43 @@ while robot.step(timeStep) != -1:
             conZ = bewegen.kästchen_z_Richtung()
         
         rangeImage = lidar.getRangeImage() # Step 4: Retrieve the range image
-        #print("vornelinks:" + str(round(rangeImage[1110],3)) + " vorne rechts:" + str(round(rangeImage[1194],3)) + " halbvornerechts:" + str(round(rangeImage[1238],3)) + " rechts:" + str(round(rangeImage[1280],3)))
-        # lochumfahren
+            #print("vornelinks:" + str(round(rangeImage[1110],3)) + " vorne rechts:" + str(round(rangeImage[1194],3)) + " halbvornerechts:" + str(round(rangeImage[1238],3)) + " rechts:" + str(round(rangeImage[1280],3)))
+            # lochumfahren
+
+        if round(rangeImage[1260],3) != round(rangeImage[1300],3):
+            print("nicht gleich großer Abstand")
+            if round(rangeImage[1260],3) > round(rangeImage[1300],3):
+                print("vorne mehr abstad als hinten")
+                while (round(rangeImage[1260],3) != round(rangeImage[1300],3)) or round(rangeImage[1260],3) > 0.05:
+                    print("korrigiere nach rechts")
+                    bewegen.drehe_rechts()
+                    rangeImage = lidar.getRangeImage()
+                print("entweder gleich groß oder vorne zu nah an Wand")
+            if round(rangeImage[1260],3) < round(rangeImage[1300],3):
+                print("vorne weniger abstad als hinten")
+                while (round(rangeImage[1260],3) != round(rangeImage[1300],3)) or round(rangeImage[1260],3) > 0.06:
+                    print("korrigiere nach links")
+                    bewegen.drehe_links()
+                    rangeImage = lidar.getRangeImage()
+                print("entweder gleich groß oder vorne zu weit weg von Wand")
+        
+        print("hoffentlich korrigiert")
+        rangeImage = lidar.getRangeImage()
+        if erkennen.ecke()[2]!= 9:
+            if erkennen.ecke()[0] != 9:
+                bewegen.neunzigGradDrehung_links_norm()
+                rangeImage = lidar.getRangeImage()
+                while robot.step(timeStep) != 1 and erkennen.ecke()[0]!= 9:
+                    bewegen.fahre_vorwaerts()
+                    rangeImage = lidar.getRangeImage()
+                bewegen.fahre_vorwaerts()
+                bewegen.delay(100)
+        
+        bewegen.fahre_vorwaerts()
+    
+        """
+    else:
+        bewegen.fahre_vorwaerts()
         if round(rangeImage[1280],3) > 0.083: #rechts
             bewegen.drehe_rechts()          # TODO: Not more dann 2 rotations
             print("rechts")
@@ -2696,15 +2744,15 @@ while robot.step(timeStep) != -1:
             #letztesX = bewegen.kästchen_x_Richtung()
             #letztesY = bewegen.kästchen_z_Richtung()
             #print("letzte Werte " + str(letztesX) + str(letztesY))
-        
+        """
         aktuellesX = bewegen.kästchen_x_Richtung()
         aktuellesZ = bewegen.kästchen_z_Richtung()
-        print("aktuelle Koordinaten: X: " + str(aktuellesX) + " Z: " + str(aktuellesZ))
+        #print("aktuelle Koordinaten: X: " + str(aktuellesX) + " Z: " + str(aktuellesZ))
         
         if aktuellesX == letztesX and aktuellesZ == letztesZ:
             print("wir haben das anfangsfeld erreicht")
             break
-
+    """
     else:
     
         if collectImages:   
@@ -2721,8 +2769,9 @@ while robot.step(timeStep) != -1:
                 elif debug: 
                     print("Bereits Bild an dieser Stelle gefunden: " + str(teil_a.victims) + ":" + str(teil_a.besuche)) # Doch mit Punkten arbeiten?
 
-        
+    
         com.receive()
         com.sendGameInfo
         #identify.Bild()
         #bewegen.fahr_max()
+    """
