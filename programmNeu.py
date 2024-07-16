@@ -435,7 +435,9 @@ class bewegen():
             bewegen.klein_links()
         if (round(rangeImage[1024] ,3)) < 0.045: 
             #print("links wand und correct")
-            bewegen.klein_rechts()
+            bewegen.klein_rechts()    
+
+
     
     '''
 
@@ -1913,6 +1915,124 @@ class map:
         #com.sendMap(self.map)
         #for x in self.map:
         #    #print(str(self.map[x]))
+    def ersteRunde(self, teil_a: teil):
+        
+        while robot.step(timeStep) != 1 and erkennen.floor(r, g, b) != 1:
+            print("in der whiiiiiiiile schleife")
+
+            if collectImages:   
+                if (teil_a == None): # or teil_b == None):
+                    pass
+                    print("Koordinate unbekannt!!!")
+                else:
+                    if teil_a.victims == "" and teil_a.besuche <= 3: # and teil_b.victims == "":    
+                        img_side = cam.check()
+                        if img_side != "":  # and debug:
+                            teil_a.besuche += 1
+                            print("Bild gefunden auf Seite: " +str(img_side))
+                            timeNew = com.timeLeft
+                    elif debug: 
+                        print("Bereits Bild an dieser Stelle gefunden: " + str(teil_a.victims) + ":" + str(teil_a.besuche)) # Doch mit Punkten arbeiten?
+            red = colorSensor.imageGetRed(image, 1, 0, 0)
+            green = colorSensor.imageGetGreen(image, 1, 0, 0)
+            blue = colorSensor.imageGetBlue(image, 1, 0, 0)
+            if erkennen.floor(red, green, blue) == 3 or erkennen.floor(red, green, blue) == 4 or erkennen.floor(red, green, blue) == 5 or erkennen.floor(red, green, blue) == 6 or erkennen.floor(red, green, blue) == 7 or erkennen.floor(red, green, blue) == 9:
+                
+                conx = bewegen.kästchen_x_Richtung()
+                conZ = bewegen.kästchen_z_Richtung()
+        
+            rangeImage = lidar.getRangeImage() # Step 4: Retrieve the range image
+                    #print("vornelinks:" + str(round(rangeImage[1110],3)) + " vorne rechts:" + str(round(rangeImage[1194],3)) + " halbvornerechts:" + str(round(rangeImage[1238],3)) + " rechts:" + str(round(rangeImage[1280],3)))
+                    # lochumfahren
+
+            print("1260: " + str(round(rangeImage[1260],3)) + " 1300: " + str(round(rangeImage[1300],3)))
+            
+                
+            if round(rangeImage[1260],3) != round(rangeImage[1300],3):
+                print("nicht gleich großer Abstand")
+                if round(rangeImage[1260],3) > round(rangeImage[1300],3):
+                    print("vorne mehr abstad als hinten")
+                    while (round(rangeImage[1260],3) != round(rangeImage[1300],3)) or round(rangeImage[1260],3) > 0.05 and robot.step(timeStep) != 1:
+                        print("korrigiere nach rechts")
+                        bewegen.drehe_rechts()
+                        rangeImage = lidar.getRangeImage()
+                    print("entweder gleich groß oder vorne zu nah an Wand")
+                if round(rangeImage[1260],3) < round(rangeImage[1300],3):
+                    print("vorne weniger abstad als hinten")
+                    while (round(rangeImage[1260],3) != round(rangeImage[1300],3)) or round(rangeImage[1260],3) > 0.06 and robot.step(timeStep) != 1:
+                        print("korrigiere nach links")
+                        bewegen.drehe_links()
+                        rangeImage = lidar.getRangeImage()
+                    print("entweder gleich groß oder vorne zu weit weg von Wand")
+            
+            if round(rangeImage[1260], 3) >= 0.06:
+                print("vorne zu viel abstand")
+                while robot.step(timeStep) != 1 and round(rangeImage[1260], 3) >= 0.06:
+                    bewegen.drehe_rechts()
+                    rangeImage = lidar.getRangeImage() 
+            elif round(rangeImage[1260], 3) <= 0.05:
+                print("vorne zu wenig abstand")
+                while robot.step(timeStep) != 1 and round(rangeImage[1260], 3) <= 0.05:
+                    bewegen.drehe_links()
+                    rangeImage = lidar.getRangeImage() 
+                
+            print("hoffentlich korrigiert")
+            rangeImage = lidar.getRangeImage()
+            if erkennen.ecke()[2]!= 2:
+                print("vorne wand")
+                if erkennen.ecke()[0] != 9:
+                    print("rechts wand, jz links drehen")
+                    bewegen.neunzigGradDrehung_links_norm()
+                    rangeImage = lidar.getRangeImage()
+                    while robot.step(timeStep) != 1 and erkennen.ecke()[0]!= 9:
+                        print("abenteuerliche while schleife")
+                        bewegen.fahre_vorwaerts()
+                        rangeImage = lidar.getRangeImage()
+                    bewegen.fahre_vorwaerts()
+                    bewegen.delay(100)
+            print ("keine wand vorne")    
+            bewegen.fahre_vorwaerts()
+            bewegen.delay(500)
+            
+            """
+            else:
+                bewegen.fahre_vorwaerts()
+                if round(rangeImage[1280],3) > 0.083: #rechts
+                    bewegen.drehe_rechts()          # TODO: Not more dann 2 rotations
+                    print("rechts")
+                elif round(rangeImage[1280],3) < 0.073 and round(rangeImage[1088],3) > 0.181: #rechts und vornelinks
+                    bewegen.fahre_links()
+                    print("rechts und vornelinks")
+                elif round(rangeImage[1152] ,3) < 0.69: #vornelinks und vornerechts
+                    bewegen.drehe_rechts()
+                    print("vornelinks und vornerechts")
+                #elif usVorneRechts_0.getValue()< 0.1 and usHalbVorneRechts_1.getValue()<0.1:
+                #    bewegen.fahre_zurueck()
+                #    bewegen.neunzigGradDrehung_links_norm()
+                elif round(rangeImage[1152],3) < 0.069 and round(rangeImage[1216],3) > 0.1: #vornerechts und halbvornerechts
+                    bewegen.drehe_rechts()
+                #elif usHalbVorneRechts_1.getValue() < 0.1 and round(rangeImage[1280],3) < 0.027 and usHalbVorneLinks_6.getValue() < 0.02 and usVorneLinks_7.getValue() < 0.1:
+                    #print("wir bleiben stecken")
+                    #bewegen.stoppen()
+                    #bewegen.neunzigGradDrehung_links_norm()
+                else:
+                    bewegen.fahre_vorwaerts()
+                    #letztesX = bewegen.kästchen_x_Richtung()
+                    #letztesY = bewegen.kästchen_z_Richtung()
+                    #print("letzte Werte " + str(letztesX) + str(letztesY))
+                    #letztesX = bewegen.kästchen_x_Richtung()
+                    #letztesY = bewegen.kästchen_z_Richtung()
+                    #print("letzte Werte " + str(letztesX) + str(letztesY))
+                """
+            
+            aktuellesX = bewegen.kästchen_x_Richtung()
+            aktuellesZ = bewegen.kästchen_z_Richtung()
+            print("aktuelle Koordinaten: X: " + str(aktuellesX) + " Z: " + str(aktuellesZ))
+                
+            if aktuellesX == letztesX and aktuellesZ == letztesZ:
+                print("wir haben das anfangsfeld erreicht")
+                # break
+    
     '''
     
 class navigation:
@@ -2633,10 +2753,12 @@ while robot.step(timeStep) != -1:
             nav.neuerRaumBetreten(raum)
     """
 
+    print("while schleife geentered")
     
-    while robot.step(timeStep) != 1:
         
-        print("nicht auf dem starting tile")
+    print("nicht auf dem starting tile")
+
+    """
 
         newRotaRight = rotationsSensorRechts.getValue()
         newRotaLeft = rotationsSensorLinks.getValue()
@@ -2658,100 +2780,11 @@ while robot.step(timeStep) != -1:
         
 
         #print("richtung: " + str(richtung))
-
-        if collectImages:   
-            if (teil_a == None): # or teil_b == None):
-                pass
-                print("Koordinate unbekannt!!!")
-            else:
-                if teil_a.victims == "" and teil_a.besuche <= 3: # and teil_b.victims == "":    
-                    img_side = cam.check()
-                    if img_side != "":  # and debug:
-                        teil_a.besuche += 1
-                        print("Bild gefunden auf Seite: " +str(img_side))
-                        timeNew = com.timeLeft
-                elif debug: 
-                    print("Bereits Bild an dieser Stelle gefunden: " + str(teil_a.victims) + ":" + str(teil_a.besuche)) # Doch mit Punkten arbeiten?
-        red = colorSensor.imageGetRed(image, 1, 0, 0)
-        green = colorSensor.imageGetGreen(image, 1, 0, 0)
-        blue = colorSensor.imageGetBlue(image, 1, 0, 0)
-        if erkennen.floor(red, green, blue) == 3 or erkennen.floor(red, green, blue) == 4 or erkennen.floor(red, green, blue) == 5 or erkennen.floor(red, green, blue) == 6 or erkennen.floor(red, green, blue) == 7 or erkennen.floor(red, green, blue) == 9:
-            
-            conx = bewegen.kästchen_x_Richtung()
-            conZ = bewegen.kästchen_z_Richtung()
-        
-        rangeImage = lidar.getRangeImage() # Step 4: Retrieve the range image
-            #print("vornelinks:" + str(round(rangeImage[1110],3)) + " vorne rechts:" + str(round(rangeImage[1194],3)) + " halbvornerechts:" + str(round(rangeImage[1238],3)) + " rechts:" + str(round(rangeImage[1280],3)))
-            # lochumfahren
-
-        if round(rangeImage[1260],3) != round(rangeImage[1300],3):
-            print("nicht gleich großer Abstand")
-            if round(rangeImage[1260],3) > round(rangeImage[1300],3):
-                print("vorne mehr abstad als hinten")
-                while (round(rangeImage[1260],3) != round(rangeImage[1300],3)) or round(rangeImage[1260],3) > 0.05:
-                    print("korrigiere nach rechts")
-                    bewegen.drehe_rechts()
-                    rangeImage = lidar.getRangeImage()
-                print("entweder gleich groß oder vorne zu nah an Wand")
-            if round(rangeImage[1260],3) < round(rangeImage[1300],3):
-                print("vorne weniger abstad als hinten")
-                while (round(rangeImage[1260],3) != round(rangeImage[1300],3)) or round(rangeImage[1260],3) > 0.06:
-                    print("korrigiere nach links")
-                    bewegen.drehe_links()
-                    rangeImage = lidar.getRangeImage()
-                print("entweder gleich groß oder vorne zu weit weg von Wand")
-        
-        print("hoffentlich korrigiert")
-        rangeImage = lidar.getRangeImage()
-        if erkennen.ecke()[2]!= 9:
-            if erkennen.ecke()[0] != 9:
-                bewegen.neunzigGradDrehung_links_norm()
-                rangeImage = lidar.getRangeImage()
-                while robot.step(timeStep) != 1 and erkennen.ecke()[0]!= 9:
-                    bewegen.fahre_vorwaerts()
-                    rangeImage = lidar.getRangeImage()
-                bewegen.fahre_vorwaerts()
-                bewegen.delay(100)
-        
-        bewegen.fahre_vorwaerts()
+    """
+    karte.ersteRunde(teil_a)   
     
-        """
-    else:
-        bewegen.fahre_vorwaerts()
-        if round(rangeImage[1280],3) > 0.083: #rechts
-            bewegen.drehe_rechts()          # TODO: Not more dann 2 rotations
-            print("rechts")
-        elif round(rangeImage[1280],3) < 0.073 and round(rangeImage[1088],3) > 0.181: #rechts und vornelinks
-            bewegen.fahre_links()
-            print("rechts und vornelinks")
-        elif round(rangeImage[1152] ,3) < 0.69: #vornelinks und vornerechts
-            bewegen.drehe_rechts()
-            print("vornelinks und vornerechts")
-        #elif usVorneRechts_0.getValue()< 0.1 and usHalbVorneRechts_1.getValue()<0.1:
-        #    bewegen.fahre_zurueck()
-        #    bewegen.neunzigGradDrehung_links_norm()
-        elif round(rangeImage[1152],3) < 0.069 and round(rangeImage[1216],3) > 0.1: #vornerechts und halbvornerechts
-            bewegen.drehe_rechts()
-        #elif usHalbVorneRechts_1.getValue() < 0.1 and round(rangeImage[1280],3) < 0.027 and usHalbVorneLinks_6.getValue() < 0.02 and usVorneLinks_7.getValue() < 0.1:
-            #print("wir bleiben stecken")
-            #bewegen.stoppen()
-            #bewegen.neunzigGradDrehung_links_norm()
-        else:
-            bewegen.fahre_vorwaerts()
-            #letztesX = bewegen.kästchen_x_Richtung()
-            #letztesY = bewegen.kästchen_z_Richtung()
-            #print("letzte Werte " + str(letztesX) + str(letztesY))
-            #letztesX = bewegen.kästchen_x_Richtung()
-            #letztesY = bewegen.kästchen_z_Richtung()
-            #print("letzte Werte " + str(letztesX) + str(letztesY))
-        """
-        aktuellesX = bewegen.kästchen_x_Richtung()
-        aktuellesZ = bewegen.kästchen_z_Richtung()
-        #print("aktuelle Koordinaten: X: " + str(aktuellesX) + " Z: " + str(aktuellesZ))
-        
-        if aktuellesX == letztesX and aktuellesZ == letztesZ:
-            print("wir haben das anfangsfeld erreicht")
-            break
+    print("erste runde vorbei hihi") 
+            
     """
     else:
     
