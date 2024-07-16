@@ -118,7 +118,8 @@ class erkennen():
         #4: Lilafarbene Flaeche, Verbindung Flaeche 2 und 3 
         #6: Rot Flaeche, Verbindung Flaeche 3 und 4 
         #7: Gruene Flaeche, Verbindung Flaeche 4 und 1 
-        #8: Checkpoints
+        #8: Gelbe Flaeche, Verbinung Flaeche 1 und 3
+        #9: Checkpoints
     
         if (r >= 180 and r <= 255) and (g >= 180 and g <= 255) and (b >= 180 and b <= 255):
             return 0
@@ -134,8 +135,10 @@ class erkennen():
             return 6
         elif (r >= 30 and r <= 55) and (g >= 240) and ( b >= 30 and b <= 55):
             return 7
+        elif (r >= 245 and r <= 255) and (g >= 245 and g<= 255) and (b>= 50 and b<= 70): 
+            return 8  
         elif (r >= 45 and r <= 90) and (g >= 70 and g <= 90) and (b >= 80 and b <= 110):
-            return 8
+            return 9
         
         
     # 9: Abstand mindestens eine Feldlaenge
@@ -146,6 +149,7 @@ class erkennen():
     # return: rechts, links, vorne, 
     def ecke() -> 'list[int]':
         vorne, hinten, rechts, links = (0,) *4
+        rangeImage = lidar.getRangeImage(); 
         #Ausgabe von Werten rechts
         if ((round(rangeImage[1280] ,3)) >= 0.154):
             rechts = 9 
@@ -161,7 +165,7 @@ class erkennen():
             links = 9 
         elif ((round(rangeImage[1024] ,3)) >= 0.0981 and  (round(rangeImage[1024] ,3)) <= 0.153):
             links = 1 
-        elif ((round(rangeImage[1024] ,3))  <= 0.98):
+        elif ((round(rangeImage[1024] ,3))  <= 0.098):
             links = 2
         else: 
             links = 5 
@@ -171,7 +175,7 @@ class erkennen():
             vorne = 9 
         elif ((round(rangeImage[1152] ,3)) >= 0.0981 and  (round(rangeImage[1152] ,3)) <= 0.153):
             vorne = 1 
-        elif ((round(rangeImage[1152] ,3)) <= 0.98):
+        elif ((round(rangeImage[1152] ,3)) <= 0.098):
             vorne = 2
         else: 
             vorne = 5 
@@ -181,7 +185,7 @@ class erkennen():
             hinten = 9 
         elif ((round(rangeImage[1408] ,3)) >= 0.0981 and  (round(rangeImage[1408] ,3)) <= 0.153):
             hinten = 1 
-        elif ((round(rangeImage[1408] ,3))  <= 0.98):
+        elif ((round(rangeImage[1408] ,3))  <= 0.098):
             hinten = 2
         else: 
             hinten = 5 
@@ -211,15 +215,10 @@ class erkennen():
             #print("halbwand rechts vorne")
             return 1
         
-    def floorloch() -> int:
-        image = colorSensor.getImage()            
-        r = colorSensor.imageGetRed(image, 1, 0, 0)
-        g = colorSensor.imageGetGreen(image, 1, 0, 0)
-        b = colorSensor.imageGetBlue(image, 1, 0, 0) 
-
-        if ((r < 50) and (g < 50) and (b < 50)):    
-            print("loch colour")
-            return 1
+    def floorloch(): 
+        if usVorne.getValue() > 0.65: 
+            print("Loch weit vorne")
+            return 1 
         
 
 class bewegen(): 
@@ -608,28 +607,56 @@ class umfahren:
         if  erkennen.floor(r,g,b) == 1:
             print("Loch")
             print(str(r) + str(g) + str(b) )
-            print("Distance:" + str(usVorne.getValue()))
+            #print("Distance:" + str(usVorne.getValue()))
             bewegen.fahre_zurueck()
             bewegen.delay(150)
 
-            if erkennen.aussen_groesste_Richtung() == 3:
+            if erkennen.ecke()[0] != 9 and erkennen.ecke()[1] != 9:
                 print("Loch-SACKGASSE: Umdrehen (doppelrechts)")
                 bewegen.neunzigGradDrehung_rechts()
                 bewegen.neunzigGradDrehung_rechts()
                 bewegen.fahre_vorwaerts()
 
-            elif erkennen.aussen_groesste_Richtung() == 4:
+            elif erkennen.ecke()[0] != 9:
                 print("Loch nach links umfahren")
                 bewegen.neunzigGradDrehung_links()
                 bewegen.fahre_vorwaerts()
-
-            else:
+            
+            elif erkennen.ecke()[1] != 9: 
                 print("Loch nach rechts umfahren")
                 bewegen.neunzigGradDrehung_rechts()
                 bewegen.fahre_vorwaerts()
 
-            return True
-        
+            else:
+                print("Loch umfahren")
+                bewegen.neunzigGradDrehung_rechts()
+                bewegen.fahre_vorwaerts()
+
+        if erkennen.floorloch() == 1 :  
+            print("Loch")
+            while usVorne.getValue() > 0.55 and robot.step(timeStep) != -1: 
+                bewegen.fahre_vorwaerts() 
+            bewegen.stoppen()
+            print(erkennen.ecke()[0])
+            print(erkennen.ecke()[1])
+
+            if erkennen.ecke()[0] != 9 and erkennen.ecke()[1] != 9:
+                print("Loch-SACKGASSE: Umdrehen (doppelrechts)")
+                bewegen.neunzigGradDrehung_rechts()
+                bewegen.neunzigGradDrehung_rechts()
+                bewegen.fahre_vorwaerts()
+
+            elif erkennen.ecke()[0] != 9:
+                print("Loch nach links umfahren")
+                bewegen.neunzigGradDrehung_links()
+                bewegen.fahre_vorwaerts()
+            
+            elif erkennen.ecke()[1] != 9: 
+                print("Loch nach rechts umfahren")
+                bewegen.neunzigGradDrehung_rechts()
+                bewegen.fahre_vorwaerts() 
+
+            
     def halbwand():
         #print("hw_abfrage")
         if erkennen.halbwand_erk() == 1:
@@ -2527,10 +2554,10 @@ while robot.step(timeStep) != -1:
     g = colorSensor.imageGetGreen(image, 1, 0, 0)
     b = colorSensor.imageGetBlue(image, 1, 0, 0)
 
-    print (str(r)+ str(g)+ str(b))
+    print ("r" + str(r) + "g" + str(g) + "b" + str(b)) 
     rangeImage = lidar.getRangeImage()  # Step 4: Retrieve the range image
     ##print(" LIDAR: " + str(len(rangeImage)) + " ", end='')
-    #print("LIDAR: links:" + str(round(rangeImage[1024],3)) + "vorne " + str(round(rangeImage[1152],3)) + " rechts:" + str(round(rangeImage[1280],3)) + "hinten" + str(round(rangeImage[1408],3)) )
+    print("LIDAR: links:" + str(round(rangeImage[1024],3)) + "vorne " + str(round(rangeImage[1152],3)) + " rechts:" + str(round(rangeImage[1280],3)) + "hinten" + str(round(rangeImage[1408],3)) )
    # #print("start:" +str(start))
     print("Distance:" + str(usVorne.getValue()))
     #aktuellesX = bewegen.kästchen_x_Richtung()
@@ -2538,9 +2565,9 @@ while robot.step(timeStep) != -1:
     teil_a:(teil | None) = karte.getTeil(int(bewegen.kästchen_x_Richtung()), int(bewegen.kästchen_z_Richtung()))
     timeLeft = com.timeLeft
     #karte:map = map()
-    #print( "Links:" + str(erkennen.ecke()[1]))
-    #print("Rechts:" + str(erkennen.ecke()[0]))
-    #print("ecke vorne: " + str(erkennen.ecke()[2]))
+    print( "Links:" + str(erkennen.ecke()[1]))
+    print("Rechts:" + str(erkennen.ecke()[0]))
+    print("ecke vorne: " + str(erkennen.ecke()[2]))
     # #print("int inf: " + int(rangeImage[1152]))
     #print("float inf: "+ str(float(rangeImage[1152])))
 
@@ -2573,7 +2600,7 @@ while robot.step(timeStep) != -1:
             raum = erkennen.floor(r, g, b)
             nav.neuerRaumBetreten(raum)
     """
-
+    '''
     
     if (timeNew - timeLeft >= 10) and robot.step(timeStep) != 1 and ((teil_a != None and teil_a.anzahl < 3) or teil_a == None):
         if teil_a != None:
@@ -2596,7 +2623,7 @@ while robot.step(timeStep) != -1:
             bewegen.fahre_vorwaerts()
             bewegen.delay(60)
     
-    
+    '''
     
     '''
     #com.receive()
@@ -2617,6 +2644,7 @@ while robot.step(timeStep) != -1:
         ##print("letztesY: " + str(letztesY) + "letztesX: " + str(letztesX) + str(gpsX) + str(gpsY))
         ##print(round(usVorneRechts_0.getValue(), 2),round(usHalbVorneRechts_1.getValue(), 2),round(usRechts_2.getValue(), 2),round(usHintenRechts_3.getValue(), 2), round(usHintenLinks_4.getValue(), 2),  round(usLinks_5.getValue(), 2),round(usHalbVorneLinks_6.getValue(), 2),round(usVorneLinks_7.getValue(), 2))
     '''
+    '''
     if collectImages == True:   
         if (teil_a == None): # or teil_b == None):
             pass
@@ -2630,10 +2658,11 @@ while robot.step(timeStep) != -1:
                     timeNew = com.timeLeft
             elif debug: 
                 print("Bereits Bild an dieser Stelle gefunden: " + str(teil_a.victims) + ":" + str(teil_a.besuche)) # Doch mit Punkten arbeiten?
-
+    '''
     
-    com.receive()
-    com.sendGameInfo
+    #com.receive()
+    #com.sendGameInfo
     #identify.Bild()
-    bewegen.fahr_max()
-    
+    bewegen.fahre_vorwaerts()
+    erkennen.floorloch()
+    umfahren.loch()
