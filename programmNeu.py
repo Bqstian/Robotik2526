@@ -376,6 +376,7 @@ class bewegen():
             break 
         if  erkennen.groeßte_richtung() == 4: 
             bewegen.neunzigGradDrehung_links()
+            
             #bewegen.correctlinks()
         elif erkennen.groeßte_richtung() == 2: 
             bewegen.neunzigGradDrehung_rechts()
@@ -2510,8 +2511,33 @@ elif erkennen.ecke()[0] == 9 and erkennen.ecke()[1] == 9:
 timeNew = com.timeLeft
 counter:int = 0
 
-timeNew = com.timeLeft
-counter:int = 0
+letztesX = bewegen.kästchen_x_Richtung()
+letztesZ = bewegen.kästchen_z_Richtung()
+
+bewegen.fahre_vorwaerts()
+bewegen.delay(250)
+
+neuesX = bewegen.kästchen_x_Richtung()
+neuesZ = bewegen.kästchen_z_Richtung()
+
+if abs(neuesX) > abs(letztesX) and neuesZ == letztesZ:
+
+    print("Links")
+    richtung = 1
+elif abs(neuesX) < abs(letztesX) and neuesZ == letztesZ:
+
+    print("Rechts")
+    richtung = 3
+
+elif abs(neuesZ) < abs(letztesZ) and neuesX == letztesX:
+
+    print("Unten")
+    richtung = 2
+
+elif abs(neuesZ) > abs(letztesZ) and neuesX == letztesX:
+
+    print("Oben")
+    richtung = 4
 
 
 while robot.step(timeStep) != -1:
@@ -2632,8 +2658,8 @@ while robot.step(timeStep) != -1:
                 print("Bereits Bild an dieser Stelle gefunden: " + str(teil_a.victims) + ":" + str(teil_a.besuche)) # Doch mit Punkten arbeiten?
 
     
-    com.receive()
-    com.sendGameInfo
+    #com.receive()
+    #com.sendGameInfo
     #identify.Bild()
     bewegen.fahr_max()
     
