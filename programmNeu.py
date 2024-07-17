@@ -1920,6 +1920,10 @@ class map:
         while robot.step(timeStep) != 1 and erkennen.floor(r, g, b) != 1:
             print("in der whiiiiiiiile schleife")
 
+            
+            if erkennen.floor(r, g, b) != 0 and erkennen.floor(r, g, b) != 2 and erkennen.floor(r, g, b) != 8:
+                umfahren.loch()
+
             if collectImages:   
                 if (teil_a == None): # or teil_b == None):
                     pass
