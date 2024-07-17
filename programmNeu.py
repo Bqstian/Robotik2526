@@ -293,6 +293,7 @@ class bewegen():
         robot.step(timeStep)
         print(gps.getValues()[0])
         hilf = (gps.getValues()[0]) / (kästchen)   # vorher: ((gps.getValues()[0]) -(startwertgpsx)) / (kästchen)
+        print(str(hilf))
         return int(hilf)
     def kästchen_z_Richtung() -> int:
         kästchen = 0.11 
@@ -358,7 +359,7 @@ class bewegen():
         bewegen.stoppen()
 
     
-    def fahr_max(xK:int, zK:int, richtung:int, wohin:list):    #-> int:
+    def fahr_max(xK:int, zK:int, richtung:int):    #-> int:
         print(" bin in fahre max")
         rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
         print("LIDAR : " + str(round(rangeImage[1152])))
@@ -371,7 +372,7 @@ class bewegen():
         # groeßterAbstand = erkennen.groeßte_richtung() 
         #if (xK - karte.letztesX) == 0.11 or (zK - karte.letztesY) == 0.11:
         #    print("mitte Feld, jetzt richtung messen")
-        navigation.richtungMeisteUnbekannteFelder(nav, xK, zK) == 2#:    # wenn links die meisten unbekannte Felder sind
+        #navigation.richtungMeisteUnbekannteFelder(nav, xK, zK) == 2#:    # wenn links die meisten unbekannte Felder sind
         """    bewegen.neunzigGradDrehung_links()
             wohin = 1
             bewegen.felderInXRichtung(xK, zK, richtung, wohin)  # es wird die Richtung verwendet, in die wir gerade gefahren sind, z.B. sind wirgerade nach rechts gefahren und er sieht, dass er links die meisten Felder hat, die er noch nicht kennt dann faehrt er eine bestimte anzahl an Feldern nach oben. 
@@ -747,14 +748,14 @@ class map:
 
         #if self.letztesY < 0:
         
-        if(abs(y) > abs(self.letztesY) and x == self.letztesX):
+        if(y > self.letztesY):
 
             print("wir sind nach oben gefahren")
             self.letztesY = y
             self.letzteRichtung = "oben"
             return 10
             
-        elif(abs(y) < abs(self.letztesY) and x == self.letztesX):
+        elif(y < self.letztesY):
 
             print("wir sind nach unten gefahren")
             self.letztesY = y
@@ -762,7 +763,7 @@ class map:
             return -10
                 # das, was der Roboter vorne sieht, muss nicht verschoben werden
 
-        if(abs(x) < abs(self.letztesX) and y == self.letztesY):  
+        if(x < self.letztesX):  
         
             print("wir sind nach links gefahren")
             self.letztesX = x
@@ -770,7 +771,7 @@ class map:
             return 20
             # das, was der Roboter jetzt vorne sieht, muss um einen nach links geschoben werden
             
-        elif(abs(x) > abs(self.letztesX) and y == self.letztesY):
+        elif(x > self.letztesX):
 
             print("wir sind nach rechts gefahren")
             self.letztesX = x
@@ -795,8 +796,8 @@ class map:
         self.neuesTeil(False)
 
         # Damit auch bei bekannten Feldern die Variablen noch stimmen?
-        self.letztesX:int = bewegen.kästchen_x_Richtung()  
-        self.letztesY:int = bewegen.kästchen_z_Richtung()
+        #self.letztesX:int = bewegen.kästchen_x_Richtung()  
+        #self.letztesY:int = bewegen.kästchen_z_Richtung()
         
         
         # drehe einmal im Kreis (in der Mitte des Feldes)
@@ -813,8 +814,8 @@ class map:
 
         print(str(bewegen.kästchen_x_Richtung()) + " - " + str(bewegen.kästchen_z_Richtung()) + " wurde erkannt")
         richtung:int = self.richtung(bewegen.kästchen_x_Richtung(),  bewegen.kästchen_z_Richtung())
-        self.letztesX:int = bewegen.kästchen_x_Richtung()    
-        self.letztesY:int = bewegen.kästchen_z_Richtung()
+        #self.letztesX:int = bewegen.kästchen_x_Richtung()    
+        #self.letztesY:int = bewegen.kästchen_z_Richtung()
         tile = teil(self.letztesX, self.letztesY)
         if tile in self.tiles:  
             print("In Listes")
@@ -1464,13 +1465,15 @@ class navigation:
         else:
             return 0      
 
+
     def richtungMeisteUnbekannteFelder(self, xj:int, zj:int)    -> list:
         # c = length_hint(tilesMap)
         ungeseheneTeileRechts = 0
         ungeseheneTeileLinks = 0
         ungeseheneTeileVorne = 0
 
-        richtung = map.richtung(karte, xj, zj)
+        #richtung = map.richtung(karte, xj, zj)#Problem
+        #auskommentiert 17.07.2024
         
         if rangeImage[1280] == float('inf'):
             #d = int(round(lidar.getMaxRange(), 3) / lidarFeldlaenge)
@@ -1643,9 +1646,10 @@ while robot.step(timeStep) != -1:
     #print(" jetzt nach neuer Funktion fahren")
     #print("der Spaß beginnt")
     
-    karte.ueberpruefeFeld(aktuellesX, aktuellesX)
+    #karte.ueberpruefeFeld(aktuellesX, aktuellesX)
 
-    bewegen.fahr_max(aktuellesX, aktuellesZ, karte.richtung(aktuellesX, aktuellesZ), nav.richtungMeisteUnbekannteFelder(aktuellesX, aktuellesZ))    # in fahr max soll die Richtung der meisten unbekannten Feldern und die Richtung, in die wir gefahren sind, verwendet erden. Dazu werden diese beiden Funktionen als Parameter uebergeben. 
+    #bewegen.fahr_max(aktuellesX, aktuellesZ, karte.richtung(aktuellesX, aktuellesZ))    # in fahr max soll die Richtung der meisten unbekannten Feldern und die Richtung, in die wir gefahren sind, verwendet erden. Dazu werden diese beiden Funktionen als Parameter uebergeben. 
+    #auskommentiert 17.07.2024 
 
     #print("fertisch")
     
