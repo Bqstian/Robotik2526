@@ -743,7 +743,9 @@ class map:
                 return a
         return None
 
-    def richtung(self, x: int, y: int) -> int:
+    def richtung(self) -> int:
+        x:int = bewegen.kästchen_x_Richtung()
+        y:int = bewegen.kästchen_z_Richtung()  
         print(str(x) + " " + str(y) + " " + str(self.letztesX) + " " + str(self.letztesY))
 
         #if self.letztesY < 0:
@@ -813,7 +815,7 @@ class map:
         #    return
 
         print(str(bewegen.kästchen_x_Richtung()) + " - " + str(bewegen.kästchen_z_Richtung()) + " wurde erkannt")
-        richtung:int = self.richtung(bewegen.kästchen_x_Richtung(),  bewegen.kästchen_z_Richtung())
+        richtung:int = self.richtung()
         #self.letztesX:int = bewegen.kästchen_x_Richtung()    
         #self.letztesY:int = bewegen.kästchen_z_Richtung()
         tile = teil(self.letztesX, self.letztesY)
@@ -1646,7 +1648,7 @@ while robot.step(timeStep) != -1:
     #print(" jetzt nach neuer Funktion fahren")
     #print("der Spaß beginnt")
     
-    #karte.ueberpruefeFeld(aktuellesX, aktuellesX)
+    karte.ueberpruefeFeld(aktuellesX, aktuellesX)
 
     #bewegen.fahr_max(aktuellesX, aktuellesZ, karte.richtung(aktuellesX, aktuellesZ))    # in fahr max soll die Richtung der meisten unbekannten Feldern und die Richtung, in die wir gefahren sind, verwendet erden. Dazu werden diese beiden Funktionen als Parameter uebergeben. 
     #auskommentiert 17.07.2024 
