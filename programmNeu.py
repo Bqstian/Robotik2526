@@ -365,21 +365,39 @@ class bewegen():
         bewegen.stoppen()
 
     
-    def fahr_max() -> int : 
+    def fahr_max(r:int, xN:float, zN:float) -> int : 
         ##print(" bin in fahre max")
         #print(" bin in fahre max")
         #print(usVorne.getValue())
         abfrage.allgemein()
+        x = gps.getValues()[0]
+        z = gps.getValues()[1]
         while robot.step(timeStep) != -1 and  erkennen.groeßte_richtung():
+            if r == 1 or r == 3:
+                if z > zN:
+                    print("links oder rechts und jz links")
+                    bewegen.drehe_links()
+                if z < zN:
+                    print("nach links oder rechts und jz rechts")
+                    bewegen.drehe_rechts()
+            elif r == 2 or r == 4:
+                if x > xN:
+                    print("nach oben oder unten und jz links")
+                    bewegen.drehe_links()
+                if x < xN:
+                    print("nach oben oder unten und jz rechts")
+                    bewegen.drehe_rechts()
             bewegen.fahre_vorwaerts()
             abfrage.allgemein()
             break 
         if  erkennen.groeßte_richtung() == 4: 
             bewegen.neunzigGradDrehung_links()
-            
+            return 1
             #bewegen.correctlinks()
         elif erkennen.groeßte_richtung() == 2: 
             bewegen.neunzigGradDrehung_rechts()
+            return -1
+            
             #bewegen.correctrechts()
             
     
@@ -2472,6 +2490,7 @@ class navigation:
 
 
 counter:int = 0
+richtung:int = 0
 karte:map = map()
 image = colorSensor.getImage()  
 img_l = cam_l.getImage()
@@ -2661,5 +2680,17 @@ while robot.step(timeStep) != -1:
     #com.receive()
     #com.sendGameInfo
     #identify.Bild()
-    bewegen.fahr_max()
+    xNow = gps.getValues()[0]
+    zNow = gps.getValues()[1]
+    aendR = bewegen.fahr_max(richtung, xNow, zNow)
+    if aendR == 1 or aendR == -1:
+        richtung = richtung + aendR
+    if richtung == 5:
+        richtung = 1
+        print("turn: upward to left")
+    if richtung == 0:
+        richtung = 4
+        print("turn: left to upwards")
+
+    print("neue Richtung, pls work: " + str(richtung))
     
