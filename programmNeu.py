@@ -85,7 +85,8 @@ wheel2.setPosition(float("inf"))
 
 
 class erkennen():
-    rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
+
+    #rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
 
     ##print(str(len(rangeImage)) + " ", end='')
     
