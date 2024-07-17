@@ -220,6 +220,7 @@ class erkennen():
         if usVorne.getValue() > 0.65: 
             print("Loch weit vorne")
             return 1 
+
         
 
 class bewegen(): 
@@ -437,6 +438,24 @@ class bewegen():
             print("links wand und correct")
             bewegen.klein_rechts()
     
+    def abstand(): 
+        print("L: vl:" + str(round(rangeImage[1088],3)) + "hl:" + str(round(rangeImage[1472],3)) + "vr" + str(round(rangeImage[1216],3)) + "vl" + str(round(rangeImage[1344],3)))
+        #linke Seite
+        if ((round(rangeImage[1472],3)) - (round(rangeImage[1088],3))) > 0.45 and (erkennen.ecke()[1] != 9): # auf vorne überprüfen 
+            bewegen.klein_rechts() 
+        if ((round(rangeImage[1088],3)) - (round(rangeImage[1472]))) > 0.45 and (erkennen.ecke()[1] !=9): # auf hinten überprüfen 
+            bewegen.klein_links()
+        #rechte Seite 
+        if ((round(rangeImage[1216],3)) - (round(rangeImage[1344],3))) > 0.45 and (erkennen.ecke()[0] != 9): # auf hinten überprüfen 
+            bewegen.klein_rechts()
+        if ((round(rangeImage[1344],3)) - (round(rangeImage[1216],3))) > 0.45 and (erkennen.ecke()[0] != 9): # auf vorne überprüfen 
+            bewegen.klein_links()
+        else: 
+            pass 
+
+
+
+    
     '''
 
     def felderInXRichtung(xK:int, zK:int, richtung:int, wohin:list):
@@ -590,9 +609,8 @@ class bewegen():
         #       bewegen.fahreZuKoordinate_xrichtung_rechts()
         #       
         #   if Bild an der Seite:
-        #       Bilderkennung starten
+        #       Bilderkennung starten 
         #   
-
 
          
         
@@ -1130,6 +1148,10 @@ class identify:
             bewegen.delay(500)
 
         if img_side == "r": 
+            #bewegen.abstand()
+            #print("drehe")
+            print("L: vl:" + str(round(rangeImage[1088],3)) + "hl:" + str(round(rangeImage[1472],3)) + "vr" + str(round(rangeImage[1216],3)) + "vl" + str(round(rangeImage[1344],3)))
+            
             colours:list = self.countColour(self.getImage(cam_r))
             img_r = self.getImage(cam_r)
             #print("Farben auf Kamera 'R': " + str(colours))
@@ -1163,6 +1185,9 @@ class identify:
             bewegen.delay(500)
 
         if img_side == "l": 
+            #bewegen.abstand()
+            #print("drehe")
+            print("L: vl:" + str(round(rangeImage[1088],3)) + "hl:" + str(round(rangeImage[1472],3)) + "vr" + str(round(rangeImage[1216],3)) + "vl" + str(round(rangeImage[1344],3)))
             colours:list = self.countColour(self.getImage(cam_l))
             img_l = self.getImage(cam_l)
             #print("Farben auf Kamera 'C': " + str(colours))
@@ -2559,16 +2584,17 @@ while robot.step(timeStep) != -1:
     rangeImage = lidar.getRangeImage()  # Step 4: Retrieve the range image
     ##print(" LIDAR: " + str(len(rangeImage)) + " ", end='')
     print("LIDAR: links:" + str(round(rangeImage[1024],3)) + "vorne " + str(round(rangeImage[1152],3)) + " rechts:" + str(round(rangeImage[1280],3)) + "hinten" + str(round(rangeImage[1408],3)) )
-   # #print("start:" +str(start))
-    print("Distance:" + str(usVorne.getValue()))
+    print("L: vl:" + str(round(rangeImage[1088],3)) + "vh:" + str(round(rangeImage[1472],3)) + "vr" + str(round(rangeImage[1216],3)))
+    #print("start:" +str(start))
+    #print("Distance:" + str(usVorne.getValue()))
     #aktuellesX = bewegen.kästchen_x_Richtung()
     #aktuellesZ = bewegen.kästchen_z_Richtung()
     teil_a:(teil | None) = karte.getTeil(int(bewegen.kästchen_x_Richtung()), int(bewegen.kästchen_z_Richtung()))
     timeLeft = com.timeLeft
     #karte:map = map()
-    print( "Links:" + str(erkennen.ecke()[1]))
-    print("Rechts:" + str(erkennen.ecke()[0]))
-    print("ecke vorne: " + str(erkennen.ecke()[2]))
+    #print( "Links:" + str(erkennen.ecke()[1]))
+    #print("Rechts:" + str(erkennen.ecke()[0]))
+    #print("ecke vorne: " + str(erkennen.ecke()[2]))
     # #print("int inf: " + int(rangeImage[1152]))
     #print("float inf: "+ str(float(rangeImage[1152])))
 
@@ -2601,13 +2627,13 @@ while robot.step(timeStep) != -1:
             raum = erkennen.floor(r, g, b)
             nav.neuerRaumBetreten(raum)
     """
-    
+    '''
     
     if (timeNew - timeLeft >= 10) and robot.step(timeStep) != 1 and ((teil_a != None and teil_a.anzahl < 3) or teil_a == None):
         if teil_a != None:
             teil_a.anzahl += 1
             #print("anzahl ueberschritten")
-    
+    '''
     '''
     
     if erkennen.floor(r, g, b) == 3 or erkennen.floor(r,g, b) == 4:
@@ -2648,7 +2674,7 @@ while robot.step(timeStep) != -1:
         ##print("letztesY: " + str(letztesY) + "letztesX: " + str(letztesX) + str(gpsX) + str(gpsY))
         ##print(round(usVorneRechts_0.getValue(), 2),round(usHalbVorneRechts_1.getValue(), 2),round(usRechts_2.getValue(), 2),round(usHintenRechts_3.getValue(), 2), round(usHintenLinks_4.getValue(), 2),  round(usLinks_5.getValue(), 2),round(usHalbVorneLinks_6.getValue(), 2),round(usVorneLinks_7.getValue(), 2))
     '''
-    
+    '''
     if collectImages == True:   
         if (teil_a == None): # or teil_b == None):
             pass
@@ -2662,7 +2688,7 @@ while robot.step(timeStep) != -1:
                     timeNew = com.timeLeft
             elif debug: 
                 print("Bereits Bild an dieser Stelle gefunden: " + str(teil_a.victims) + ":" + str(teil_a.besuche)) # Doch mit Punkten arbeiten?
-
+    '''
     
     #com.receive()
     #com.sendGameInfo
@@ -2670,3 +2696,4 @@ while robot.step(timeStep) != -1:
     bewegen.fahr_max()
     #erkennen.floorloch()
     #umfahren.loch()
+    #bewegen.stoppen()
