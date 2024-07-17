@@ -95,7 +95,7 @@ class erkennen():
 
       #  #print("LIDAR: links:" + str(round(rangeImage[1024],3)) + " vornelinks:" + str(round(rangeImage[1088] , 3)) + " vorne:" + str(round(rangeImage[1152],3)) + " vornerechts:" + str(round(rangeImage[1216] ,3)) + " rechts:" + str(round(rangeImage[1280],3)) + "hintenrechts:" + str(round(rangeImage[1344],3)) + " hinten: " + str(round(rangeImage[1408],3)) + "hintenlinks" + str(round(rangeImage[1472],3)))
        # #print("Lidar: lv" + str(round(rangeImage[1184] ,3)) + " rv " + str(round(rangeImage[1120] ,3)))
-        if (round(rangeImage[1152], 3)) > 0.065 : # Wert vorher: 0.06 für vorne 
+        if (round(rangeImage[1152], 3)) > 0.061 : # Wert vorher: 0.06 für vorne 
         #    #print("vorne groeßte Richtung, if")
             return 1
         elif  (round(rangeImage[1024],3) > round(rangeImage[1280],3) and round(rangeImage[1024],3) > round(rangeImage[1152],3)):
@@ -106,7 +106,7 @@ class erkennen():
             return 2
         else:
            # #print("vorne groeßte Richtung")
-            return 1 
+            return 9
         # mithilfe des Lidars am Hindernis  / Halbwand vorbei fahren und Kurs halten, Nutzung von vorne lidar Werten (d.h.: zusätzliche werte für lidar)
     
     
@@ -209,10 +209,10 @@ class erkennen():
         rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
         #print(str(round(rangeImage[1119],3)) + str(round(rangeImage[1185],3)))
         if round(rangeImage[1119],3) < 0.05:
-            #print("halbwand links vorne")
+            print("halbwand links vorne")
             return 1
         elif round(rangeImage[1185],3) < 0.05:
-            #print("halbwand rechts vorne")
+            print("halbwand rechts vorne")
             return 1
         
     def floorloch(): 
@@ -369,7 +369,7 @@ class bewegen():
         #print(" bin in fahre max")
         #print(usVorne.getValue())
         abfrage.allgemein()
-        while robot.step(timeStep) != -1 and  erkennen.groeßte_richtung():
+        while robot.step(timeStep) != -1 and erkennen.groeßte_richtung() == 1:
             bewegen.fahre_vorwaerts()
             abfrage.allgemein()
             break 
@@ -430,10 +430,10 @@ class bewegen():
             
     def wand(): 
         if (round(rangeImage[1280] ,3)) < 0.045: 
-            #print("rechts wand und correct")
+            print("rechts wand und correct")
             bewegen.klein_links()
         if (round(rangeImage[1024] ,3)) < 0.045: 
-            #print("links wand und correct")
+            print("links wand und correct")
             bewegen.klein_rechts()
     
     '''
@@ -2600,12 +2600,14 @@ while robot.step(timeStep) != -1:
             raum = erkennen.floor(r, g, b)
             nav.neuerRaumBetreten(raum)
     """
-    '''
+    
     
     if (timeNew - timeLeft >= 10) and robot.step(timeStep) != 1 and ((teil_a != None and teil_a.anzahl < 3) or teil_a == None):
         if teil_a != None:
             teil_a.anzahl += 1
             #print("anzahl ueberschritten")
+    
+    '''
     
     if erkennen.floor(r, g, b) == 3 or erkennen.floor(r,g, b) == 4:
         bewegen.stoppen()
@@ -2622,8 +2624,9 @@ while robot.step(timeStep) != -1:
             bewegen.neunzigGradDrehung_rechts()
             bewegen.fahre_vorwaerts()
             bewegen.delay(60)
-    
     '''
+    
+    
     
     '''
     #com.receive()
@@ -2644,7 +2647,7 @@ while robot.step(timeStep) != -1:
         ##print("letztesY: " + str(letztesY) + "letztesX: " + str(letztesX) + str(gpsX) + str(gpsY))
         ##print(round(usVorneRechts_0.getValue(), 2),round(usHalbVorneRechts_1.getValue(), 2),round(usRechts_2.getValue(), 2),round(usHintenRechts_3.getValue(), 2), round(usHintenLinks_4.getValue(), 2),  round(usLinks_5.getValue(), 2),round(usHalbVorneLinks_6.getValue(), 2),round(usVorneLinks_7.getValue(), 2))
     '''
-    '''
+    
     if collectImages == True:   
         if (teil_a == None): # or teil_b == None):
             pass
@@ -2658,11 +2661,11 @@ while robot.step(timeStep) != -1:
                     timeNew = com.timeLeft
             elif debug: 
                 print("Bereits Bild an dieser Stelle gefunden: " + str(teil_a.victims) + ":" + str(teil_a.besuche)) # Doch mit Punkten arbeiten?
-    '''
+
     
     #com.receive()
     #com.sendGameInfo
-    #identify.Bild()
-    bewegen.fahre_vorwaerts()
-    erkennen.floorloch()
-    umfahren.loch()
+    identify.Bild()
+    bewegen.fahr_max()
+    #erkennen.floorloch()
+    #umfahren.loch()
