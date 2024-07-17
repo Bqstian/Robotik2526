@@ -291,11 +291,13 @@ class bewegen():
     def kästchen_x_Richtung() -> int:
         kästchen = 0.11
         robot.step(timeStep)
+        print(gps.getValues()[0])
         hilf = (gps.getValues()[0]) / (kästchen)   # vorher: ((gps.getValues()[0]) -(startwertgpsx)) / (kästchen)
         return int(hilf)
     def kästchen_z_Richtung() -> int:
         kästchen = 0.11 
         robot.step(timeStep)
+        print(gps.getValues()[0])
         hilf = (gps.getValues()[2]) / (kästchen) # vorher: ((gps.getValues()[2]) - (startwertgpsz)) / (kästchen)
         print(str(hilf))
         return int(hilf)
@@ -763,6 +765,7 @@ class map:
         if(abs(x) < abs(self.letztesX) and y == self.letztesY):  
         
             print("wir sind nach links gefahren")
+            self.letztesX = x
             self.letzteRichtung = "links"
             return 20
             # das, was der Roboter jetzt vorne sieht, muss um einen nach links geschoben werden
@@ -770,6 +773,7 @@ class map:
         elif(abs(x) > abs(self.letztesX) and y == self.letztesY):
 
             print("wir sind nach rechts gefahren")
+            self.letztesX = x
             self.letzteRichtung = "rechts"
             return -20
             # das, was der Roboter vorne sieht, muss um einen nach rechts verschoben werden
