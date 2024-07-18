@@ -298,15 +298,19 @@ class bewegen():
                 return None
         
     def kästchen_x_Richtung() -> int:
+        print(" :( ")
         kästchen = 0.11
         robot.step(timeStep)
         hilf = (gps.getValues()[0]) / (kästchen)   # vorher: ((gps.getValues()[0]) -(startwertgpsx)) / (kästchen)
+        print("raus aus kaestchen x")
         return int(hilf)
     def kästchen_z_Richtung() -> int:
+        print( ":/ ")
         kästchen = 0.11 
         robot.step(timeStep)
         hilf = (gps.getValues()[2]) / (kästchen) # vorher: ((gps.getValues()[2]) - (startwertgpsz)) / (kästchen)
         #print(str(hilf))
+        print("raus kaestchen z")
         return int(hilf)
     def fahreZuFeld(xKoordinate:int, zKoordinate:int):
         startwertX = bewegen.kästchen_x_Richtung()
@@ -369,18 +373,21 @@ class bewegen():
         ##print(" bin in fahre max")
         #print(" bin in fahre max")
         #print(usVorne.getValue())
-        abfrage.allgemein()
+        print("r: " + str(r))
+        newDir = abfrage.allgemein(r)
+        print("das ist jetzt dieRichtung nch der allgemeinen Abfrage: " + str(newDir))
+        
         x = gps.getValues()[0]
         z = gps.getValues()[1]
         while robot.step(timeStep) != -1 and  erkennen.groeßte_richtung():
-            if r == 1 or r == 3:
+            if newDir== 1 or newDir == 3:
                 if z > zN:
                     print("links oder rechts und jz links")
                     bewegen.drehe_links()
                 if z < zN:
                     print("nach links oder rechts und jz rechts")
                     bewegen.drehe_rechts()
-            elif r == 2 or r == 4:
+            elif newDir == 2 or newDir == 4:
                 if x > xN:
                     print("nach oben oder unten und jz links")
                     bewegen.drehe_links()
@@ -388,15 +395,24 @@ class bewegen():
                     print("nach oben oder unten und jz rechts")
                     bewegen.drehe_rechts()
             bewegen.fahre_vorwaerts()
-            abfrage.allgemein()
-            break 
+            return abfrage.allgemein(newDir)
         if  erkennen.groeßte_richtung() == 4: 
+            print("groeßte Richtung ist vier, was auch immer das heisst, wir drehen links")
             bewegen.neunzigGradDrehung_links()
-            return 1
-            #bewegen.correctlinks()
+            neueRi = newDir + 1
+            if neueRi == 5:
+                neueRi = 1
+                print("turn: upward to left")
+                #bewegen.correctlinks()
         elif erkennen.groeßte_richtung() == 2: 
+            print("groeßte Richtung 2, wir drehen jz rechts")
             bewegen.neunzigGradDrehung_rechts()
-            return -1
+            neueRi = newDir - 1
+            if neueRi == 0:
+                neueRi = 4
+                print("turn: left to upwards")
+        print("richtung nach der ganzen Dreherei " + str(neueRi))
+        return neueRi
             
             #bewegen.correctrechts()
             
@@ -618,11 +634,16 @@ class bewegen():
 
 
 class umfahren: 
-    def loch(): 
+    def loch(r:int) -> int:
         image = colorSensor.getImage()
         r = colorSensor.imageGetRed(image, 1, 0, 0)
         g = colorSensor.imageGetGreen(image, 1, 0, 0)
         b = colorSensor.imageGetBlue(image, 1, 0, 0) 
+
+        # 4: upwards
+        # 1: left
+        # 2: down
+        # 3: right
 
         if  erkennen.floor(r,g,b) == 1:
             print("Loch")
@@ -636,20 +657,33 @@ class umfahren:
                 bewegen.neunzigGradDrehung_rechts()
                 bewegen.neunzigGradDrehung_rechts()
                 bewegen.fahre_vorwaerts()
+                direction = r -2
+                if direction == 0:
+                    direction = 4
+                elif direction == -1:
+                    direction = 3
+                
 
             elif erkennen.aussen_groesste_Richtung() == 4:
                 print("Loch nach links umfahren")
                 bewegen.neunzigGradDrehung_links()
+                direction = r + 1
+                if direction == 5:
+                    direction = 1
                 bewegen.fahre_vorwaerts()
 
             else:
                 print("Loch nach rechts umfahren")
                 bewegen.neunzigGradDrehung_rechts()
+                direction = r - 1
+                if direction == 0:
+                    direction = 2
                 bewegen.fahre_vorwaerts()
 
-            return True
+            return direction
+        return r
         
-    def halbwand():
+    def halbwand(r:int) -> int:
         #print("hw_abfrage")
         if erkennen.halbwand_erk() == 1:
             """if erkennen.aussen_groesste_Richtung() == 3:
@@ -662,19 +696,28 @@ class umfahren:
             if erkennen.aussen_groesste_Richtung() == 4:
                 #print("halbwnad nach links umfahren")
                 bewegen.neunzigGradDrehung_links()
+                direction = r + 1
+                if direction == 5:
+                    direction = 1
+                return direction
                 #bewegen.correctlinks()
 
             else:
                 #print("halbwand nach rechts umfahren")
                 bewegen.neunzigGradDrehung_rechts()
+                direction = r - 1
+                if direction == 0:
+                    direction = 2
+                return direction
                 #bewegen.correctrechts()
-            return True
+        return r
 
 class abfrage: 
-    def allgemein():
-        umfahren.loch()
-        umfahren.halbwand()
+    def allgemein(ri:int)   -> int:
+        neueRi = umfahren.loch(ri)
+        fertig = umfahren.halbwand(neueRi)
         bewegen.wand()
+        return fertig
         #print("abfrage abgeschlossen")
 
 
@@ -1585,10 +1628,16 @@ class comunication:
         self.emi.send(map_evaluate_request)
     
     def receive(self) -> int:
+        print("in recieve")
         while self.rec.getQueueLength() > 0:
             data = self.rec.getBytes()
+            print("type: " + str(type(data)))
             if len(data) > 3:       # G:12      L:1
-                tup = struct.unpack('c f i', data)
+                print("data an stelle 0: " + str(data[0]))
+                print("data an stelle 1: " + str(data[1]))
+                print("data an stelle 2: " + str(data[2]))
+                robot.step(timeStep)
+                tup = struct.unpack('c f i i', data)
             else:
                 tup = struct.unpack('c', data)
             sign:str = tup[0].decode("utf-8")
@@ -1648,6 +1697,7 @@ class map:
     letztesY:int
     
     def __init__(self) -> None:
+        print(" konstruktor von map")
         self.letztesX = bewegen.kästchen_x_Richtung()  
         self.letztesY = bewegen.kästchen_z_Richtung()
         self.kleinstesX = bewegen.kästchen_x_Richtung()    
@@ -1658,10 +1708,15 @@ class map:
         
 
     def getTeil(self, x:int, y:int) -> (teil | None):
+        print("in getTeil")
         t = teil(x, y)
+        print("neues teil erstellt")
         for a in self.tiles:
+            print("in for schleife")
             if a == t:
+                print("a ist t")
                 return a
+            print("gleich wird none zurueckgegeben")
         return None
 
     def richtung(self, x: int, y: int) -> int:
@@ -2534,15 +2589,18 @@ letztesX = bewegen.kästchen_x_Richtung()
 letztesZ = bewegen.kästchen_z_Richtung()
 
 bewegen.fahre_vorwaerts()
-bewegen.delay(250)
+bewegen.delay(300)
 
 neuesX = bewegen.kästchen_x_Richtung()
 neuesZ = bewegen.kästchen_z_Richtung()
 
-if abs(neuesX) > abs(letztesX) and neuesZ == letztesZ:
+print("letztesX: " + str(letztesX) + " leztesZ: " + str(letztesZ) + " neuesX: " + str(neuesX) + " neuesZ: " + str(neuesZ))
 
+if abs(neuesX) > abs(letztesX) and neuesZ == letztesZ:
+    
     print("Links")
     richtung = 1
+
 elif abs(neuesX) < abs(letztesX) and neuesZ == letztesZ:
 
     print("Rechts")
@@ -2557,6 +2615,8 @@ elif abs(neuesZ) > abs(letztesZ) and neuesX == letztesX:
 
     print("Oben")
     richtung = 4
+
+print("is now going into the main loop")
 
 
 while robot.step(timeStep) != -1:
@@ -2578,10 +2638,13 @@ while robot.step(timeStep) != -1:
     #print("LIDAR: links:" + str(round(rangeImage[1024],3)) + "vorne " + str(round(rangeImage[1152],3)) + " rechts:" + str(round(rangeImage[1280],3)) + "hinten" + str(round(rangeImage[1408],3)) )
    # #print("start:" +str(start))
     print("Distance:" + str(usVorne.getValue()))
+    print(" -__- ")
     #aktuellesX = bewegen.kästchen_x_Richtung()
     #aktuellesZ = bewegen.kästchen_z_Richtung()
     teil_a:(teil | None) = karte.getTeil(int(bewegen.kästchen_x_Richtung()), int(bewegen.kästchen_z_Richtung()))
+    print("timeleft")
     timeLeft = com.timeLeft
+    print("***")
     #karte:map = map()
     #print( "Links:" + str(erkennen.ecke()[1]))
     #print("Rechts:" + str(erkennen.ecke()[0]))
@@ -2675,22 +2738,18 @@ while robot.step(timeStep) != -1:
                     timeNew = com.timeLeft
             elif debug: 
                 print("Bereits Bild an dieser Stelle gefunden: " + str(teil_a.victims) + ":" + str(teil_a.besuche)) # Doch mit Punkten arbeiten?
-
+    robot.step(timeStep)
+    com.sendGameInfo
+    print(" recieven jetzt")
+    com.receive()
+    print( "danach ")
     
-    #com.receive()
-    #com.sendGameInfo
     #identify.Bild()
     xNow = gps.getValues()[0]
     zNow = gps.getValues()[1]
+    print(" richtung vor fahrmax: " +str(richtung))
     aendR = bewegen.fahr_max(richtung, xNow, zNow)
-    if aendR == 1 or aendR == -1:
-        richtung = richtung + aendR
-    if richtung == 5:
-        richtung = 1
-        print("turn: upward to left")
-    if richtung == 0:
-        richtung = 4
-        print("turn: left to upwards")
+    
 
-    print("neue Richtung, pls work: " + str(richtung))
+    print("neue Richtung, pls work: " + str(aendR))
     
