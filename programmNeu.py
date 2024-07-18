@@ -209,10 +209,10 @@ class erkennen():
         #0.109
         rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
         #print(str(round(rangeImage[1119],3)) + str(round(rangeImage[1185],3)))
-        if round(rangeImage[1119],3) < 0.05:
+        if round(rangeImage[1088],3) < 0.05 and erkennen.ecke()[2] == 9:
             print("halbwand links vorne")
             return 1
-        elif round(rangeImage[1185],3) < 0.05:
+        elif round(rangeImage[1210],3) < 0.05 and erkennen.ecke()[2] == 9:
             print("halbwand rechts vorne")
             return 1
         
@@ -253,11 +253,11 @@ class bewegen():
         wheel1.setVelocity(6.0)    
         wheel2.setVelocity(3.0)
     def klein_rechts():
-        wheel1.setVelocity(5.5)
+        wheel1.setVelocity(5.6)
         wheel2.setVelocity(6.0)
     def klein_links():
         wheel1.setVelocity(6.0)
-        wheel2.setVelocity(5.5)
+        wheel2.setVelocity(5.6)
     
     def neunzigGradDrehung_rechts(): 
         startwert = rotationsSensorRechts.getValue() 
@@ -431,12 +431,29 @@ class bewegen():
                     #print("correct links links ")
             
     def wand(): 
-        if (round(rangeImage[1280] ,3)) < 0.045: 
-            print("rechts wand und correct")
+        '''
+        if (round(rangeImage[1024] ,3)) <= 0.046 and (round(rangeImage[1088],3)) < 0.46 and (round(rangeImage[1472],3)) > 0.05 and erkennen.ecke()[3] == 9:
+            print("links hinten wand und correct")
+            print("links")
             bewegen.klein_links()
-        if (round(rangeImage[1024] ,3)) < 0.045: 
-            print("links wand und correct")
+        #if (round(rangeImage[1024] ,3)) <= 0.046 and (round(rangeImage[1088],3)) > 0.05 and (round(rangeImage[1472],3)) < 0.46: 
+         #   print("links hinten wand und correct")
+          #  print("rechts")
+           # bewegen.klein_rechts()
+        if (round(rangeImage[1280],3)) <= 0.046 and (round(rangeImage[1216],3)) > 0.05 and (round(rangeImage[1344],3)) < 0.46 and erkennen.ecke()[3] == 9:
+            print("rechts vorne wand und correct")
+            print("links")
+            bewegen.klein_links()
+        #if (round(rangeImage[1280],3)) <= 0.046 and (round(rangeImage[1216],3)) < 0.46 and (round(rangeImage[1344],3)) < 0.5:
+         #   print("rechts hinten wand und correct")
+          #  print("rechts")
+           # bewegen.klein_rechts()
+        '''
+        if (round(rangeImage[1024],3)) <= 0.045:
             bewegen.klein_rechts()
+        if (round(rangeImage[1280],3)) <= 0.045: 
+            bewegen.klein_links()
+
     
     def abstand(): 
         print("L: vl:" + str(round(rangeImage[1088],3)) + "hl:" + str(round(rangeImage[1472],3)) + "vr" + str(round(rangeImage[1216],3)) + "vl" + str(round(rangeImage[1344],3)))
@@ -2590,7 +2607,7 @@ while robot.step(timeStep) != -1:
     rangeImage = lidar.getRangeImage()  # Step 4: Retrieve the range image
     ##print(" LIDAR: " + str(len(rangeImage)) + " ", end='')
     print("LIDAR: links:" + str(round(rangeImage[1024],3)) + "vorne " + str(round(rangeImage[1152],3)) + " rechts:" + str(round(rangeImage[1280],3)) + "hinten" + str(round(rangeImage[1408],3)) )
-    print("L: vl:" + str(round(rangeImage[1088],3)) + "vh:" + str(round(rangeImage[1472],3)) + "vr" + str(round(rangeImage[1216],3)))
+    print("L: vl:" + str(round(rangeImage[1088],3)) + " hl:" + str(round(rangeImage[1472],3)) + " vr" + str(round(rangeImage[1216],3)) + " hr" + str(round(rangeImage[1344],3)) )
     #print("start:" +str(start))
     #print("Distance:" + str(usVorne.getValue()))
     #aktuellesX = bewegen.kästchen_x_Richtung()
@@ -2698,7 +2715,7 @@ while robot.step(timeStep) != -1:
     
     #com.receive()
     #com.sendGameInfo
-    identify.Bild()
+    #identify.Bild()
     bewegen.fahr_max()
     #erkennen.floorloch()
     #umfahren.loch()
