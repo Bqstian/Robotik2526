@@ -119,6 +119,7 @@ class erkennen():
         #6: Rot Flaeche, Verbindung Flaeche 3 und 4 
         #7: Gruene Flaeche, Verbindung Flaeche 4 und 1 
         #8: Checkpoints
+        #9: Gelbe Flaeche, 1 und 3
     
         if (r >= 180 and r <= 255) and (g >= 180 and g <= 255) and (b >= 180 and b <= 255):
             return 0
@@ -136,6 +137,9 @@ class erkennen():
             return 7
         elif (r >= 45 and r <= 90) and (g >= 70 and g <= 90) and (b >= 80 and b <= 110):
             return 8
+        elif (r >= 245 and r <= 255) and (g >= 245 and g <= 255) and (b >= 50 and b <= 70):
+            return 9
+        
         
         
     # 9: Abstand mindestens eine Feldlaenge
@@ -298,19 +302,15 @@ class bewegen():
                 return None
         
     def kästchen_x_Richtung() -> int:
-        print(" :( ")
         kästchen = 0.11
         robot.step(timeStep)
         hilf = (gps.getValues()[0]) / (kästchen)   # vorher: ((gps.getValues()[0]) -(startwertgpsx)) / (kästchen)
-        print("raus aus kaestchen x")
         return int(hilf)
     def kästchen_z_Richtung() -> int:
-        print( ":/ ")
         kästchen = 0.11 
         robot.step(timeStep)
         hilf = (gps.getValues()[2]) / (kästchen) # vorher: ((gps.getValues()[2]) - (startwertgpsz)) / (kästchen)
         #print(str(hilf))
-        print("raus kaestchen z")
         return int(hilf)
     def fahreZuFeld(xKoordinate:int, zKoordinate:int):
         startwertX = bewegen.kästchen_x_Richtung()
@@ -1284,6 +1284,7 @@ class map:
         self.groeßtesX = bewegen.kästchen_x_Richtung()    
         self.groeßtesY = bewegen.kästchen_z_Richtung()
         self.startingTile = self.neuesTeil(True)
+        print("map objekt erstellt hihi")
         
 
     def getTeil(self, x:int, y:int) -> (teil | None):
@@ -1350,12 +1351,13 @@ class map:
         #    return
 
         #print(str(bewegen.kästchen_x_Richtung()) + " - " + str(bewegen.kästchen_z_Richtung()) + " wurde erkannt")
+        print("starting tile? " + str(startingTile))
         richtung:int = self.richtung(bewegen.kästchen_x_Richtung(),  bewegen.kästchen_z_Richtung())
         self.letztesX:int = bewegen.kästchen_x_Richtung()    
         self.letztesY:int = bewegen.kästchen_z_Richtung()
         tile = teil(self.letztesX, self.letztesY)
         if tile in self.tiles:  
-            #print("In Listes")
+            print("In Listes")
             return None
         self.tiles.append(tile)
         
@@ -1388,7 +1390,10 @@ class map:
             tile.connectionTile = 8
         if erkennen(r, g, b) == 6:
             tile.connectionTile = 9
+        if erkennen(r, g, b) == 9:
+            tile.connectionTile = 20
         if startingTile: 
+            print("jaha es ist das Startfeld")
             tile.start = True
         #if zonen.erkennen(r, g, b) == 7:
         #    tile.connectionTile
@@ -1557,6 +1562,16 @@ class map:
                 self.map[yStelle + 3][xStelle + 1] = 9
                 self.map[yStelle + 3][xStelle + 2] = 0
                 self.map[yStelle + 3][xStelle + 3] = 9
+            if t.connectionTile == 20:
+                self.map[yStelle + 1][xStelle + 1] = 'o'
+                self.map[yStelle + 1][xStelle + 2] = 0
+                self.map[yStelle + 1][xStelle + 3] = 'o'
+                self.map[yStelle + 2][xStelle + 1] = 0
+                self.map[yStelle + 2][xStelle + 2] = 0
+                self.map[yStelle + 2][xStelle + 3] = 0
+                self.map[yStelle + 3][xStelle + 1] = 'o'
+                self.map[yStelle + 3][xStelle + 2] = 0
+                self.map[yStelle + 3][xStelle + 3] = 'o'
                 
 
         #print(self.map)
@@ -1732,7 +1747,7 @@ class map:
             if a == t:
                 print("a ist t")
                 return a
-            print("gleich wird none zurueckgegeben")
+        print("gleich wird none zurueckgegeben")
         return None
 
     def richtung(self, x: int, y: int) -> int:
@@ -2653,14 +2668,14 @@ while robot.step(timeStep) != -1:
     ##print(" LIDAR: " + str(len(rangeImage)) + " ", end='')
     #print("LIDAR: links:" + str(round(rangeImage[1024],3)) + "vorne " + str(round(rangeImage[1152],3)) + " rechts:" + str(round(rangeImage[1280],3)) + "hinten" + str(round(rangeImage[1408],3)) )
    # #print("start:" +str(start))
-    print("Distance:" + str(usVorne.getValue()))
-    print(" -__- ")
+    #print("Distance:" + str(usVorne.getValue()))
+    #print(" -__- ")
     #aktuellesX = bewegen.kästchen_x_Richtung()
     #aktuellesZ = bewegen.kästchen_z_Richtung()
     teil_a:(teil | None) = karte.getTeil(int(bewegen.kästchen_x_Richtung()), int(bewegen.kästchen_z_Richtung()))
-    print("timeleft")
     timeLeft = com.timeLeft
-    print("***")
+    print("timeLeft: " + str(timeLeft) + " timeNew: " + str(timeNew))
+    print("Ergebnis: " + str(timeNew- timeLeft))
     #karte:map = map()
     #print( "Links:" + str(erkennen.ecke()[1]))
     #print("Rechts:" + str(erkennen.ecke()[0]))
@@ -2698,11 +2713,21 @@ while robot.step(timeStep) != -1:
             nav.neuerRaumBetreten(raum)
     """
 
-    
+    print("sind wir schon zu lange auf einem Feld?")
+    print("timeNew - timeLeft " + str(timeNew - timeLeft))
+    if teil_a != None:
+        print("teil a anzahl: " + str(teil_a.anzahl))
     if (timeNew - timeLeft >= 10) and robot.step(timeStep) != 1 and ((teil_a != None and teil_a.anzahl < 3) or teil_a == None):
         if teil_a != None:
             teil_a.anzahl += 1
-            #print("anzahl ueberschritten")
+            print("anzahl ueberschritten")
+            timeNew = com.timeLeft
+
+    print("auf einem neuen Feld?")    
+    if (int(bewegen.kästchen_x_Richtung()) != int(letztesX) or int(bewegen.kästchen_z_Richtung()) != int((letztesZ))):
+        print ("neue Zeit")
+        timeNew = com.timeLeft
+
     
     if erkennen.floor(r, g, b) == 3 or erkennen.floor(r,g, b) == 4:
         bewegen.stoppen()
@@ -2741,6 +2766,9 @@ while robot.step(timeStep) != -1:
         ##print("letztesY: " + str(letztesY) + "letztesX: " + str(letztesX) + str(gpsX) + str(gpsY))
         ##print(round(usVorneRechts_0.getValue(), 2),round(usHalbVorneRechts_1.getValue(), 2),round(usRechts_2.getValue(), 2),round(usHintenRechts_3.getValue(), 2), round(usHintenLinks_4.getValue(), 2),  round(usLinks_5.getValue(), 2),round(usHalbVorneLinks_6.getValue(), 2),round(usVorneLinks_7.getValue(), 2))
     '''
+
+    karte.ueberpruefeFeld(letztesX, letztesZ)  
+    
     if collectImages == True:   
         if (teil_a == None): # or teil_b == None):
             pass
