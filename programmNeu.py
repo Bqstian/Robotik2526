@@ -689,11 +689,17 @@ class umfahren:
             if erkennen.aussen_groesste_Richtung() == 4:
                 #print("halbwnad nach links umfahren")
                 bewegen.neunzigGradDrehung_links()
-                #bewegen.correctlinks()
-
+                bewegen.correctrechts()
+                #bewegen.correctlinks()#
+            if erkennen.ecke()[0] == 2 and erkennen.ecke()[1] == 2: 
+                bewegen.fahre_zurueck()
+                bewegen.delay(10) 
+                bewegen.neunzigGradDrehung_rechts() 
+                bewegen.neunzigGradDrehung_rechts() 
             else:
                 #print("halbwand nach rechts umfahren")
                 bewegen.neunzigGradDrehung_rechts()
+                bewegen.correctlinks()
                 #bewegen.correctrechts()
             return True
 
