@@ -1358,9 +1358,9 @@ class map:
             #print("In Listes")
             return None
         self.tiles.append(tile)
-        """
+        
         for i in [-2,-1,0]:   # ,1    # hintere Sensoren ignorieren
-            if(zonen.ecke()[i+2] == 2):
+            if(erkennen.ecke()[i+2] == 2):
                 #print("Richtung: " + str(richtung) + " Wert i: " + str(i))
                 stelle:int = richtung + i #self.verschiebenBerechnen(richtung, i)
                 if (stelle == 8) or (stelle == -11) or (stelle == 21) or (stelle == -20):
@@ -1375,20 +1375,21 @@ class map:
                 elif (stelle == 11) or (stelle == -10) or (stelle == 19) or (stelle == -22):
                     #print("Wand Unten")
                     tile.wandUnten = True
-        """            
+               
             # Bilder sind auch richtungsabhängig
-        """
-        if zonen.erkennen(r, g,b ) == 1:
+        
+        if erkennen.floor(r, g,b ) == 1:
             tile.loch = True
-        if zonen.erkennen(r, g, b) == 2:
+        if erkennen.floor(r, g, b) == 2:
             tile.swamp = True
-        if zonen.erkennen(r, g, b) == 3:
+        if erkennen.floor(r, g, b) == 3:
             tile.connectionTile = 7
-        if zonen.erkennen(r, g, b) == 4:
+        if erkennen.floor(r, g, b) == 4:
             tile.connectionTile = 8
-        if zonen.erkennen(r, g, b) == 6:
+        if erkennen(r, g, b) == 6:
             tile.connectionTile = 9
-        if(startingTile): tile.start = True
+        if startingTile: 
+            tile.start = True
         #if zonen.erkennen(r, g, b) == 7:
         #    tile.connectionTile
 
@@ -1406,6 +1407,7 @@ class map:
             self.groeßtesY = tile.z
         
         """
+        """
         for i in range(3):
             bewegen.neunzigGradDrehung_rechts()
         
@@ -1414,7 +1416,7 @@ class map:
         #bewegen.delay(500)
         #print("Verlasse neuesTeil")
         return tile
-        pass 
+        
     
 
     def verschiebenBerechnen(self, richtung: int, seite: int) ->int:
@@ -1461,7 +1463,7 @@ class map:
         t:teil
         for t in self.tiles:
             xStelle = self.stelleImArrayBerechnen((t.x), self.kleinstesX)
-            yStelle = self.stelleImArrayBerechnen((t.y), self.kleinstesY) 
+            yStelle = self.stelleImArrayBerechnen((t.z), self.kleinstesY) 
             ##print(str(t.x) + ":" + str(t.y) + " - " + str(xStelle) + ":" + str(yStelle))
             #robot.step(timeStep)
             if t.start:
@@ -1515,25 +1517,25 @@ class map:
                 self.map[yStelle + 3][xStelle + 2] = 0
                 self.map[yStelle + 3][xStelle + 3] = 3
             if t.connectionTile == 7:
-                self.map[yStelle + 1][xStelle + 1] = 6
+                self.map[yStelle + 1][xStelle + 1] = 'b'
                 self.map[yStelle + 1][xStelle + 2] = 0
-                self.map[yStelle + 1][xStelle + 3] = 6
+                self.map[yStelle + 1][xStelle + 3] = 'b'
                 self.map[yStelle + 2][xStelle + 1] = 0
                 self.map[yStelle + 2][xStelle + 2] = 0
                 self.map[yStelle + 2][xStelle + 3] = 0
-                self.map[yStelle + 3][xStelle + 1] = 6
+                self.map[yStelle + 3][xStelle + 1] = 'b'
                 self.map[yStelle + 3][xStelle + 2] = 0
-                self.map[yStelle + 3][xStelle + 3] = 6
+                self.map[yStelle + 3][xStelle + 3] = 'b'
             if t.connectionTile == 8:
-                self.map[yStelle + 1][xStelle + 1] = 7
+                self.map[yStelle + 1][xStelle + 1] = 'p'
                 self.map[yStelle + 1][xStelle + 2] = 0
-                self.map[yStelle + 1][xStelle + 3] = 7
+                self.map[yStelle + 1][xStelle + 3] = 'p'
                 self.map[yStelle + 2][xStelle + 1] = 0
                 self.map[yStelle + 2][xStelle + 2] = 0
                 self.map[yStelle + 2][xStelle + 3] = 0
-                self.map[yStelle + 3][xStelle + 1] = 7
+                self.map[yStelle + 3][xStelle + 1] = 'p'
                 self.map[yStelle + 3][xStelle + 2] = 0
-                self.map[yStelle + 3][xStelle + 3] = 7
+                self.map[yStelle + 3][xStelle + 3] = 'p'
             if t.connectionTile == 9:
                 self.map[yStelle + 1][xStelle + 1] = 8
                 self.map[yStelle + 1][xStelle + 2] = 0
@@ -1629,26 +1631,40 @@ class comunication:
     
     def receive(self) -> int:
         print("in recieve")
-        while self.rec.getQueueLength() > 0:
+        """
+        message = struct.pack('c', 'G'.encode())
+        self.emi.send(message)
+        if self.rec.getQueueLength() > 0:
+            receivedData = self.rec.getBytes()
+            tup = struct.unpack('c f i i', receivedData)
+            if tup[0].decode("utf-8") == 'G':
+                print(f'Game Score: {tup[1]} Remaining time: {tup[2]}')
+                self.rec.nextPacket()
+        print(" if block vorbei jetzt ")
+        """
+        if self.rec.getQueueLength() > 0:
             data = self.rec.getBytes()
-            print("type: " + str(type(data)))
+            #print("type: " + str(type(data)))
             if len(data) > 3:       # G:12      L:1
-                print("data an stelle 0: " + str(data[0]))
-                print("data an stelle 1: " + str(data[1]))
-                print("data an stelle 2: " + str(data[2]))
+                #print("data an stelle 0: " + str(data[0]))
+                #print("data an stelle 1: " + str(data[1]))
+                #print("data an stelle 2: " + str(data[2]))
                 robot.step(timeStep)
                 tup = struct.unpack('c f i i', data)
             else:
                 tup = struct.unpack('c', data)
+
             sign:str = tup[0].decode("utf-8")
+            
             if sign == "L":
                 self.onLOP()
+
             elif sign == "G":
                 if(self.score != tup[1]):
                     self.onChangePoints(self.score, tup[1])
                 self.score = float(tup[1])
                 self.timeLeft = int(tup[2])
-                ##print(self.timeLeft)
+                print(self.timeLeft)
                 ##print(self.timeLeft <= endGameTime)
                 if(self.timeLeft <= endGameTime):
                     self.onGameEnd()
@@ -1894,7 +1910,7 @@ class map:
         t:teil
         for t in self.tiles:
             xStelle = self.stelleImArrayBerechnen((t.x), self.kleinstesX)
-            yStelle = self.stelleImArrayBerechnen((t.y), self.kleinstesY) 
+            yStelle = self.stelleImArrayBerechnen((t.z), self.kleinstesY) 
             ##print(str(t.x) + ":" + str(t.y) + " - " + str(xStelle) + ":" + str(yStelle))
             #robot.step(timeStep)
             if t.start:
@@ -1968,15 +1984,15 @@ class map:
                 self.map[yStelle + 3][xStelle + 2] = 0
                 self.map[yStelle + 3][xStelle + 3] = 7
             if t.connectionTile == 9:
-                self.map[yStelle + 1][xStelle + 1] = 8
+                self.map[yStelle + 1][xStelle + 1] = 'r'
                 self.map[yStelle + 1][xStelle + 2] = 0
-                self.map[yStelle + 1][xStelle + 3] = 8
+                self.map[yStelle + 1][xStelle + 3] = 'r'
                 self.map[yStelle + 2][xStelle + 1] = 0
                 self.map[yStelle + 2][xStelle + 2] = 0
                 self.map[yStelle + 2][xStelle + 3] = 0
-                self.map[yStelle + 3][xStelle + 1] = 8
+                self.map[yStelle + 3][xStelle + 1] = 'r'
                 self.map[yStelle + 3][xStelle + 2] = 0
-                self.map[yStelle + 3][xStelle + 3] = 8
+                self.map[yStelle + 3][xStelle + 3] = 'r'
             
             if t.connectionTile == 10:
                 self.map[yStelle + 1][xStelle + 1] = 9
@@ -2739,7 +2755,7 @@ while robot.step(timeStep) != -1:
             elif debug: 
                 print("Bereits Bild an dieser Stelle gefunden: " + str(teil_a.victims) + ":" + str(teil_a.besuche)) # Doch mit Punkten arbeiten?
     robot.step(timeStep)
-    com.sendGameInfo
+    com.sendGameInfo()
     print(" recieven jetzt")
     com.receive()
     print( "danach ")
