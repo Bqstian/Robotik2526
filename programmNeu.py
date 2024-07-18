@@ -16,6 +16,7 @@ saveImages: bool = True
 saveMap: bool = True 
 endGameTime: int = 20 
 richtung:int = 0
+direction:int = 0
 
 # Var:
 timeStep:int = 32       # Zeit für einen Simulationsschritt 
@@ -372,84 +373,86 @@ class bewegen():
         bewegen.stoppen()
 
     
-    def fahr_max(r:int) -> int : 
+    def fahr_max():
+        global direction 
         ##print(" bin in fahre max")
         #print(" bin in fahre max")
         #print(usVorne.getValue())
-        print("r: " + str(r))
-        direction = abfrage.allgemein(r)
+        print("direction: " + str(direction))
+        direction = abfrage.allgemein()
         print(" richtung, die nach der allgemeinen abfrage in fahrmax landet: " + str(direction))
         while robot.step(timeStep) != -1 and erkennen.groeßte_richtung() == 1:
             bewegen.gps_correct()
             bewegen.fahre_vorwaerts()
             abfrage.allgemein()
+        print(direction)
         if  erkennen.groeßte_richtung() == 4: 
             bewegen.neunzigGradDrehung_links()
-            direction = r + 1
+            direction = direction + 1
             if direction == 5:
                 direction = 1
             #bewegen.correctlinks()
         elif erkennen.groeßte_richtung() == 2: 
             bewegen.neunzigGradDrehung_rechts()
-            direction = r - 1
+            direction = direction - 1
             if direction == 0:
                 direction = 4
             #bewegen.correctrechts()
         print("richtung, die in fahrmax berechnet wurde: " + str(direction))
             
-    """
-    def correct_richtung(letztesX, letztesY) -> list:
+    
+    def correct_richtung():
+        global oldX, oldY
         x = gps.getValues()[0]
         y = gps.getValues()[2]
         print("correct_richtung")
-        print(str(x) + " " + str(y) + " " + str(self.letztesX) + " " + str(self.letztesY))
-        if abs(x-self.letztesX) > abs(y-self.letztesY):
+        print(str(x) + " " + str(y) + " " + str(oldX) + " " + str(oldY))
+        if abs(x-oldX) > abs(y-oldY):
                     
 
             #if self.letztesY < 0:
             
-            if(y > self.letztesY):
+            if(y > oldY):
 
                 print("wir sind nach oben gefahren")
-                #self.letztesY = y
+                oldY = y
                 #self.letzteRichtung = "oben"
-                return [10, y]
+                return 10
                 
-            elif(y < self.letztesY):
+            elif(y < oldY):
 
                 print("wir sind nach unten gefahren")
-                #self.letztesY = y
+                oldY = y
                 #self.letzteRichtung = "unten"
-                return [-10, y]
+                return -10
                     # das, was der Roboter vorne sieht, muss nicht verschoben werden
 
         
         else:
-            if(x < self.letztesX):  
+            if(x < oldX):  
             
                 print("wir sind nach links gefahren")
-                self.letztesX = x
-                self.letzteRichtung = "links"
-                return [20, x]
+                oldX = x
+                letzteRichtung = "links"
+                return 20
                 # das, was der Roboter jetzt vorne sieht, muss um einen nach links geschoben werden
                 
-            elif(x > self.letztesX):
+            elif(x > oldX):
 
                 print("wir sind nach rechts gefahren")
-                self.letztesX = x
-                self.letzteRichtung = "rechts"
+                oldX = x
+                letzteRichtung = "rechts"
                 return -20
                 # das, was der Roboter vorne sieht, muss um einen nach rechts verschoben werden
-            print("wir haben die Richtung " + self.letzteRichtung + " beibehalten")
             return 0
 
-    """        
+            
 
     def aktuelle_richtung():
         pass
 
     def gps_correct():
-        richtung = bewegen.aktuelle_richtung()
+        richtung = bewegen.correct_richtung()
         if richtung == abs(10):#richtung oben und unten da -10 und 10 als 10 durch abs behanelt werden
             print("up/down")
             old_x = gps.getValues()[0]
@@ -457,6 +460,7 @@ class bewegen():
             mid_x = gps.getValues()[0]
             print(f'{old_x} und {mid_x}')
 
+            
             if richtung == 10:
                 while mid_x > old_x and robot.step(timeStep) != -1:
                     print("correct left")
@@ -502,7 +506,8 @@ class bewegen():
                 while mid_z < old_z and robot.step(timeStep) != -1:
                     bewegen.klein_links()
                     print("correct left")
-                    abfrage.allgemein()  
+                    abfrage.allgemein()
+        
     '''
 
     def sfahr_max(xK:int, zK:int, richtung:int, wohin:list):    #-> int:
@@ -720,12 +725,13 @@ class bewegen():
 
 
 class umfahren: 
-    def loch(r:int) -> int: 
+    def loch():
+        global direction 
         image = colorSensor.getImage()
         r = colorSensor.imageGetRed(image, 1, 0, 0)
         g = colorSensor.imageGetGreen(image, 1, 0, 0)
         b = colorSensor.imageGetBlue(image, 1, 0, 0) 
-        direction:int = 0
+        direction = 0
 
         if  erkennen.floor(r,g,b) == 1:
             print("Loch")
@@ -738,7 +744,7 @@ class umfahren:
                 print("Loch-SACKGASSE: Umdrehen (doppelrechts)")
                 bewegen.neunzigGradDrehung_rechts()
                 bewegen.neunzigGradDrehung_rechts()
-                direction = r - 2
+                direction = direction - 2
                 if direction == 0:
                     direction = 4
                 elif direction == -1:
@@ -749,7 +755,7 @@ class umfahren:
             elif erkennen.ecke()[0] != 9:
                 print("Loch nach links umfahren")
                 bewegen.neunzigGradDrehung_links()
-                direction = r + 1
+                direction = direction + 1
                 if direction == 5:
                     direction = 1
                 bewegen.fahre_vorwaerts()
@@ -757,7 +763,7 @@ class umfahren:
             elif erkennen.ecke()[1] != 9: 
                 print("Loch nach rechts umfahren")
                 bewegen.neunzigGradDrehung_rechts()
-                direction = r - 1
+                direction = direction - 1
                 if direction == 0:
                     direction = 4
                 bewegen.fahre_vorwaerts()
@@ -765,7 +771,7 @@ class umfahren:
             else:
                 print("Loch umfahren")
                 bewegen.neunzigGradDrehung_rechts()
-                direction = r - 1
+                direction = direction - 1
                 if direction == 0:
                     direction = 4
                 bewegen.fahre_vorwaerts()
@@ -782,7 +788,7 @@ class umfahren:
                 print("Loch-SACKGASSE: Umdrehen (doppelrechts)")
                 bewegen.neunzigGradDrehung_rechts()
                 bewegen.neunzigGradDrehung_rechts()
-                direction = r - 2
+                direction = direction - 2
                 if direction == 0:
                     direction = 4
                 elif direction == -1:
@@ -793,7 +799,7 @@ class umfahren:
             elif erkennen.ecke()[0] != 9:
                 print("Loch nach links umfahren")
                 bewegen.neunzigGradDrehung_links()
-                direction = r + 1
+                direction = direction + 1
                 if direction == 5:
                     direction = 1
                 bewegen.fahre_vorwaerts()
@@ -801,7 +807,7 @@ class umfahren:
             elif erkennen.ecke()[1] != 9: 
                 print("Loch nach rechts umfahren")
                 bewegen.neunzigGradDrehung_rechts()
-                direction = r - 1
+                direction = direction - 1
                 if direction == 0:
                     direction = 4
                 bewegen.fahre_vorwaerts() 
@@ -831,11 +837,13 @@ class umfahren:
             return True
 
 class abfrage: 
-    def allgemein(dir:int) -> int:
+    def allgemein():
         identify.Bild()
-        back = umfahren.loch(dir)
+        back = umfahren.loch()
+        print(back)
         umfahren.halbwand()
         bewegen.wand()
+        print(back)
         return back
         #print("abfrage abgeschlossen")
 
@@ -2401,6 +2409,9 @@ elif erkennen.ecke()[0] == 9 and erkennen.ecke()[1] == 9:
 timeNew = com.timeLeft
 counter:int = 0
 
+oldX = gps.getValues()[0]
+oldY = gps.getValues()[2]
+print(f'old coordinates: {oldX} + {oldY}')
 
 while robot.step(timeStep) != -1:
 
@@ -2530,7 +2541,8 @@ while robot.step(timeStep) != -1:
     #com.receive()
     #com.sendGameInfo
     identify.Bild()
-    richtung = bewegen.fahr_max(richtung)
-    print(" richtung nach fahrMax: " + str(richtung))
+    print(" direction vor fahrMax: " + str(direction))
+    bewegen.fahr_max()
+    print(" direction nach fahrMax: " + str(direction))
     #erkennen.floorloch()
     #umfahren.loch()
