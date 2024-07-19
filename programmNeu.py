@@ -2672,6 +2672,8 @@ while robot.step(timeStep) != -1:
     #print(" -__- ")
     #aktuellesX = bewegen.kästchen_x_Richtung()
     #aktuellesZ = bewegen.kästchen_z_Richtung()
+    com.sendGameInfo()
+    com.receive()
     teil_a:(teil | None) = karte.getTeil(int(bewegen.kästchen_x_Richtung()), int(bewegen.kästchen_z_Richtung()))
     timeLeft = com.timeLeft
     print("timeLeft: " + str(timeLeft) + " timeNew: " + str(timeNew))
@@ -2782,18 +2784,15 @@ while robot.step(timeStep) != -1:
                     timeNew = com.timeLeft
             elif debug: 
                 print("Bereits Bild an dieser Stelle gefunden: " + str(teil_a.victims) + ":" + str(teil_a.besuche)) # Doch mit Punkten arbeiten?
-    robot.step(timeStep)
-    com.sendGameInfo()
-    print(" recieven jetzt")
-    com.receive()
-    print( "danach ")
+    #robot.step(timeStep)
+    
     
     #identify.Bild()
     xNow = gps.getValues()[0]
     zNow = gps.getValues()[1]
-    print(" richtung vor fahrmax: " +str(richtung))
+    #print(" richtung vor fahrmax: " +str(richtung))
     aendR = bewegen.fahr_max(richtung, xNow, zNow)
     
 
-    print("neue Richtung, pls work: " + str(aendR))
+    #print("neue Richtung, pls work: " + str(aendR))
     
