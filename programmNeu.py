@@ -2723,7 +2723,25 @@ while robot.step(timeStep) != -1:
             print("anzahl ueberschritten")
             bewegen.stoppen()
             bewegen.fahre_zurueck()
-            bewegen.delay(150)
+            bewegen.delay(400)
+            print("zurueck gefahren")
+            rangeImage = lidar.getRangeImage()
+            if erkennen.ecke()[1] == 2:
+                print("wie wieseln uns jetzt nach rechts raus")
+                while robot.step(timeStep) != -1 and erkennen.ecke()[0] != 2:
+                    bewegen.drehe_rechts()
+                    rangeImage = lidar.getRangeImage()
+                print("raus aus dem rabbithole")
+            elif erkennen.ecke()[0] == 2:
+                print("wie wieseln uns jetzt nach links raus")
+                while robot.step(timeStep) != -1 and erkennen.ecke()[1] != 2:
+                    bewegen.drehe_links()
+                    rangeImage = lidar.getRangeImage()
+                print("raus aus dem rabbithole")
+            else:
+                bewegen.neunzigGradDrehung_links_norm()
+            bewegen.fahre_vorwaerts()
+            bewegen.delay(200)
             print("eif mal rausfahren")
         timeNew = com.timeLeft
         print(" timeNew: " + str(timeNew))
