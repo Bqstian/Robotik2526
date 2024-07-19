@@ -2590,8 +2590,15 @@ while robot.step(timeStep) != -1:
     #print("Distance:" + str(usVorne.getValue()))
     #aktuellesX = bewegen.kästchen_x_Richtung()
     #aktuellesZ = bewegen.kästchen_z_Richtung()
-    teil_a:(teil | None) = karte.getTeil(int(bewegen.kästchen_x_Richtung()), int(bewegen.kästchen_z_Richtung()))
+    com.sendGameInfo()
+    com.receive()
     timeLeft = com.timeLeft
+    teil_a:(teil | None) = karte.getTeil(int(bewegen.kästchen_x_Richtung()), int(bewegen.kästchen_z_Richtung()))
+    print("timeLeft: " + str(timeLeft) + " timeNew: " + str(timeNew))
+    print("Ergebnis: " + str(timeNew- timeLeft))
+
+    
+    
     #karte:map = map()
     #print( "Links:" + str(erkennen.ecke()[1]))
     #print("Rechts:" + str(erkennen.ecke()[0]))
