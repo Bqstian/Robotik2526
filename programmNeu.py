@@ -2771,11 +2771,11 @@ while robot.step(timeStep) != -1:
 
     print("auf einem neuen Feld?")    
     
-    if (int(bewegen.kästchen_x_Richtung()) != int(letztesX) or int(bewegen.kästchen_z_Richtung()) != int((letztesY))):
+    if (int(bewegen.kästchen_x_Richtung()) != int(letztesX) or int(bewegen.kästchen_z_Richtung()) != int((letztesZ))):
         # print ("neue Zeit")
         timeNew = com.timeLeft
 
-    if (int(bewegen.kästchen_x_Richtung()) != int(letztesX) or int(bewegen.kästchen_z_Richtung()) != int(letztesY)):
+    if (int(bewegen.kästchen_x_Richtung()) != int(letztesX) or int(bewegen.kästchen_z_Richtung()) != int(letztesZ)):
         if teil_a != None:
             teil_a.besuche += 1
             #print("Feld: " + str(teil_a.besuche))
@@ -2793,8 +2793,8 @@ while robot.step(timeStep) != -1:
 
 
     letztesX = bewegen.kästchen_x_Richtung()
-    letztesY = bewegen.kästchen_z_Richtung()
-    karte.ueberpruefeFeld(letztesX, letztesY)
+    letztesZ = bewegen.kästchen_z_Richtung()
+    karte.ueberpruefeFeld(letztesX, letztesZ)
     
     if erkennen.floor(r, g, b) == 3 or erkennen.floor(r,g, b) == 4:
         bewegen.stoppen()
