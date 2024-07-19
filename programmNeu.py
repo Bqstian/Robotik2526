@@ -602,7 +602,118 @@ class bewegen():
         startwertX = bewegen.kästchen_x_Richtung()
         startwertZ = bewegen.kästchen_z_Richtung()
         
-        if map.richtung()
+        if xKoordinate != startwertX:
+            print("Es muss in x Richtung gefahren werden")
+            wieVielX = abs(startwertX) - abs(xKoordinate)
+            print("und zwar so viele Tiles: " + str(wieVielX))
+            if xKoordinate < startwertX:
+                print("die Zielkoordinate ist kleiner als die Startkoordinate")
+                if map.richtung() == -10:
+                    print("wir sind nach oben gefahren")
+                    bewegen.neunzigGradDrehung_links()
+                    bewegen.neunzigGradDrehung_links()
+                    for i in wieVielX:
+                        #bewegen.fahreFeld()
+                        pass
+                if map.richtung() == 10:
+                    print("wir sind nach unten gefahren")
+                    for i in wieVielX:
+                        #bewegen.fahreFeld()
+                        pass
+                if map.richtung() == 20:
+                    # wir sind nach links gefahren
+                    print("wir sind nach links gefahren")
+                    bewegen.neunzigGradDrehung_rechts()
+                    for i in wieVielX:
+                        pass
+                if map.richtung() ==  -20:
+                    print("wir sind nach rechts gefahren")
+                    bewegen.neunzigGradDrehung_links()
+                    for i in wieVielX:
+                        pass
+            elif xKoordinate > startwertX:
+                print("die zielkoordinate ist groeßer als die startkoordinate")
+                if map.richtung() == -10:
+                    print("wir sind nach oben gefahren")
+                    for i in wieVielX:
+                        #bewegen.fahreFeld()
+                        pass
+                if map.richtung() == 10:
+                    print("wir sind nach unten gefahren")
+                    bewegen.neunzigGradDrehung_links()
+                    bewegen.neunzigGradDrehung_links()
+                    for i in wieVielX:
+                        #bewegen.fahreFeld()
+                        pass
+                if map.richtung() == 20:
+                    print("wir sind nach links gefahren")
+                    # wir sind nach links gefahren
+                    bewegen.neunzigGradDrehung_links()
+                    for i in wieVielX:
+                        pass
+                if map.richtung() ==  -20:
+                    print("wir sind nach rechts gefahren")
+                    bewegen.neunzigGradDrehung_rechts()
+                    for i in wieVielX:
+                        pass
+        
+        if zKoordinate != startwertZ:
+            print("es muss in z Richtung gefahren werden")
+            wieVielZ = abs(startwertZ) - abs(zKoordinate)
+            print("und zwar so viele: " + str(wieVielZ))
+            if zKoordinate < startwertZ:
+                print("Zielkoordinate kleiner als Startkoordinate")
+                if map.richtung() == -10:
+                    print("wir sind nach oben gefahren")
+                    bewegen.neunzigGradDrehung_links()
+                    for i in wieVielZ:
+                        #bewegen.fahreFeld()
+                        pass
+                if map.richtung() == 10:
+                    print("wir sind nach unten gefahren")
+                    bewegen.neunzigGradDrehung_rechts()
+                    for i in wieVielZ:
+                        #bewegen.fahreFeld()
+                        pass
+                if map.richtung() == 20:
+                    print("wir sind nach links gefahren")
+                    # wir sind nach links gefahren
+                    for i in wieVielZ:
+                        pass
+                if map.richtung() ==  -20:
+                    print("wir sind nach rechts gefahren")
+                    bewegen.neunzigGradDrehung_links()
+                    bewegen.neunzigGradDrehung_links()
+                    for i in wieVielZ:
+                        pass
+            elif zKoordinate > startwertZ:
+                print("zielkoordinate groeßer als startkoordinate")
+                if map.richtung() == -10:
+                    print("wir sind nach oben gefahren")
+                    bewegen.neunzigGradDrehung_rechts()
+                    for i in wieVielZ:
+                        #bewegen.fahreFeld()
+                        pass
+                if map.richtung() == 10:
+                    print("wir sind nach unten gefahren")
+                    bewegen.neunzigGradDrehung_links()
+                    for i in wieVielZ:
+                        #bewegen.fahreFeld()
+                        pass
+                if map.richtung() == 20:
+                    print("wir sind nach links gefahren")
+                    # wir sind nach links gefahren
+                    bewegen.neunzigGradDrehung_links()
+                    bewegen.neunzigGradDrehung_links()
+                    for i in wieVielZ:
+                        pass
+                if map.richtung() ==  -20:
+                    print("wir sind nach rechts gefahren")
+                    for i in wieVielZ:
+                        pass
+
+                
+
 
          
         
@@ -1693,6 +1804,7 @@ class map:
     kleinstesY:int
     letztesX:int         # speichert die Koordinaten vom letzten Feld zwischen
     letztesY:int
+    #letzteRichtung:str
     
     def __init__(self) -> None:
         self.letztesX = bewegen.kästchen_x_Richtung()  
@@ -1711,33 +1823,46 @@ class map:
                 return a
         return None
 
-    def richtung(self, x: int, y: int) -> int:
-        #print(str(x) + " " + str(y) + " " + str(self.letztesX) + " " + str(self.letztesY))
+    def richtung(self) -> int:
+        x:int = bewegen.kästchen_x_Richtung()
+        y:int = bewegen.kästchen_z_Richtung()  
+        print(str(x) + " " + str(y) + " " + str(self.letztesX) + " " + str(self.letztesY))
 
-        if(y < self.letztesY and x == self.letztesX):
-
-            #print("wir sind nach oben gefahren")
-            return 10
-            # das, was der Roboter vorne sieht, muss nicht verschoben werden
-
-        elif(y > self.letztesY and x == self.letztesX):
-
-            #print("wir sind nach unten gefahren")
-            return -10
-            # das, was der Roboter vorne sieht, muss um zwei nach rechts oder links verschoben werden
-    
-        elif(x < self.letztesX and y == self.letztesY):  
+        #if self.letztesY < 0:
         
-           #print("wir sind nach links gefahren")
-           return 20
+        if(y > self.letztesY):
+
+            print("wir sind nach oben gefahren")
+            self.letztesY = y
+            #self.letzteRichtung = "oben"
+            return 10
+            
+        elif(y < self.letztesY):
+
+            print("wir sind nach unten gefahren")
+            self.letztesY = y
+            #self.letzteRichtung = "unten"
+            return -10
+                # das, was der Roboter vorne sieht, muss nicht verschoben werden
+
+        if(x < self.letztesX):  
+        
+            print("wir sind nach links gefahren")
+            self.letztesX = x
+            #self.letzteRichtung = "links"
+            return 20
             # das, was der Roboter jetzt vorne sieht, muss um einen nach links geschoben werden
             
-        elif(x > self.letztesX and y == self.letztesY):
+        elif(x > self.letztesX):
 
-            #print("wir sind nach rechts gefahren")
+            print("wir sind nach rechts gefahren")
+            self.letztesX = x
+            #self.letzteRichtung = "rechts"
             return -20
             # das, was der Roboter vorne sieht, muss um einen nach rechts verschoben werden
+        #print("wir haben die Richtung " + self.letzteRichtung + " beibehalten")
         return 0
+    
     
     def ueberpruefeFeld(self, x:int, y:int):
         #print("Checking Position: " + str(x) + " - " + str(y))
@@ -1770,7 +1895,7 @@ class map:
         #    return
 
         #print(str(bewegen.kästchen_x_Richtung()) + " - " + str(bewegen.kästchen_z_Richtung()) + " wurde erkannt")
-        richtung:int = self.richtung(bewegen.kästchen_x_Richtung(),  bewegen.kästchen_z_Richtung())
+        richtung:int = self.richtung()
         self.letztesX:int = bewegen.kästchen_x_Richtung()    
         self.letztesY:int = bewegen.kästchen_z_Richtung()
         tile = teil(self.letztesX, self.letztesY)
@@ -2580,6 +2705,8 @@ counter:int = 0
 letztesX = bewegen.kästchen_x_Richtung()
 letztesZ = bewegen.kästchen_z_Richtung()
 
+print("Anfangsx: " + str(letztesX) + " AnfangsZ: " + str(letztesZ))
+
 
 while robot.step(timeStep) != -1:
 
@@ -2594,23 +2721,16 @@ while robot.step(timeStep) != -1:
     g = colorSensor.imageGetGreen(image, 1, 0, 0)
     b = colorSensor.imageGetBlue(image, 1, 0, 0)
 
-    print ("r" + str(r) + "g" + str(g) + "b" + str(b)) 
+   
     rangeImage = lidar.getRangeImage()  # Step 4: Retrieve the range image
     ##print(" LIDAR: " + str(len(rangeImage)) + " ", end='')
-    print("LIDAR: links:" + str(round(rangeImage[1024],3)) + "vorne " + str(round(rangeImage[1152],3)) + " rechts:" + str(round(rangeImage[1280],3)) + "hinten" + str(round(rangeImage[1408],3)) )
-    print("L: vl:" + str(round(rangeImage[1088],3)) + "vh:" + str(round(rangeImage[1472],3)) + "vr" + str(round(rangeImage[1216],3)))
-    #print("start:" +str(start))
-    #print("Distance:" + str(usVorne.getValue()))
-    #aktuellesX = bewegen.kästchen_x_Richtung()
-    #aktuellesZ = bewegen.kästchen_z_Richtung()
+    
     
     timeLeft = com.timeLeft
     com.sendGameInfo()
     com.receive()
     teil_a:(teil | None) = karte.getTeil(int(bewegen.kästchen_x_Richtung()), int(bewegen.kästchen_z_Richtung()))
-    print("timeLeft: " + str(timeLeft) + " timeNew: " + str(timeNew))
-    print("Ergebnis: " + str(timeNew- timeLeft))
-
+    
     
     
     #karte:map = map()
@@ -2712,116 +2832,12 @@ while robot.step(timeStep) != -1:
                 print("Bereits Bild an dieser Stelle gefunden: " + str(teil_a.victims) + ":" + str(teil_a.besuche)) # Doch mit Punkten arbeiten?
     '''
 
-    if teil_a != None:
-        print("teil a anzahl: " + str(teil_a.anzahl))
-        print("besuche: " + str(teil_a.besuche))
-    if (timeNew - timeLeft >= 10) and robot.step(timeStep) != 1 and ((teil_a != None and teil_a.anzahl < 3) or teil_a == None):
-        if teil_a != None:
-            teil_a.anzahl += 1
-            print("anzahl ueberschritten. Neue Anzahl: " + str(teil_a.anzahl))
-            bewegen.stoppen()
-            bewegen.fahre_zurueck()
-            bewegen.delay(400)
-            print("zurueck gefahren")
-            rangeImage = lidar.getRangeImage()
-            if erkennen.ecke()[1] == 2:
-                print("wie wieseln uns jetzt nach rechts raus")
-                while robot.step(timeStep) != -1 and erkennen.ecke()[0] != 2:
-                    bewegen.drehe_rechts()
-                    rangeImage = lidar.getRangeImage()
-                print("raus aus dem rabbithole")
-            elif erkennen.ecke()[0] == 2:
-                print("wie wieseln uns jetzt nach links raus")
-                while robot.step(timeStep) != -1 and erkennen.ecke()[1] != 2:
-                    bewegen.drehe_links()
-                    rangeImage = lidar.getRangeImage()
-                print("raus aus dem rabbithole")
-            else:
-                bewegen.neunzigGradDrehung_links_norm()
-            bewegen.fahre_vorwaerts()
-            bewegen.delay(200)
-            print("eif mal rausfahren")
-        timeNew = com.timeLeft
-        print(" timeNew: " + str(timeNew))
-     
-
-
-    if (timeNew - timeLeft >= 10) and robot.step(timeStep) != 1:
-        print("Zu lange auf einem Kaestchen aufgehalten, Befreien")
-        bewegen.stoppen()
-        bewegen.fahre_zurueck()
-        bewegen.delay(50)   # TODO 50 oder 900 (TESTEN!!!)
-        bewegen.neunzigGradDrehung_links_norm()
-        bewegen.neunzigGradDrehung_links_norm()
-        #bewegen.fahre_zurueck()
-        #bewegen.delay(900)
-        #print("zurueck gefahren")
-        #bewegen.stoppen()
-        #bewegen.neunzigGradDrehung_links_norm()
-        #while robot.step(timeStep) != -1 and zonen.ecke()[0] != 2 and zonen.ecke()[2] != 2:
-        #    bewegen.fahre_vorwaerts()
-        #    print("geradeaus, bis Wand rechts oder vorne " + str(zonen.ecke()[0]) + str(zonen.ecke()[2]))
-        #if zonen.ecke()[2] == 2:
-        #    bewegen.drehe_links()
-        #    bewegen.delay(40)
-        timeNew = com.timeLeft
-        print("befreit und neue Zeit: " + str(timeNew))
-
-    print("auf einem neuen Feld?")    
-    
-    if (int(bewegen.kästchen_x_Richtung()) != int(letztesX) or int(bewegen.kästchen_z_Richtung()) != int((letztesZ))):
-        # print ("neue Zeit")
-        timeNew = com.timeLeft
-
-    if (int(bewegen.kästchen_x_Richtung()) != int(letztesX) or int(bewegen.kästchen_z_Richtung()) != int(letztesZ)):
-        if teil_a != None:
-            teil_a.besuche += 1
-            print("Feld: " + str(teil_a.besuche))
-
-    if teil_a != None:
-        if teil_a.besuche > 6:  # and erkennen.ecke()[0] == 2 and erkennen.ecke()[1] == 2:
-            print("Jungs, zu oft auf diesem Feld, lass mal raus aus dem Kreis")
-            bewegen.stoppen()
-            daNichtHin = erkennen.groeßte_richtung()
-            print("dahin am besten nicht: " + str(daNichtHin))
-            if daNichtHin == 1:
-                if erkennen.ecke()[0] == 2:
-                    bewegen.neunzigGradDrehung_links_norm()
-                elif erkennen.ecke()[1] == 2:
-                    bewegen.neunzigGradDrehung_rechts_norm()
-                else:
-                    bewegen.neunzigGradDrehung_links_norm()
-            elif daNichtHin == 2:
-                if erkennen.ecke()[1] != 2:
-                    bewegen.neunzigGradDrehung_links_norm()
-                else: 
-                    bewegen.fahre_vorwaerts()
-                    bewegen.delay(250)
-            elif daNichtHin == 4:
-                if erkennen.ecke()[0] != 2:
-                    bewegen.neunzigGradDrehung_rechts_norm()
-                else: 
-                    bewegen.fahre_vorwaerts()
-                    bewegen.delay(250)
-            #bewegen.neunzigGradDrehung_rechts_norm()
-            bewegen.stoppen()
-            teil_a.besuche = 3
-        elif teil_a.besuche > 7 and erkennen.ecke()[0] == 2 and erkennen.ecke()[1] == 2:
-            print("elif statement")
-            bewegen.neunzigGradDrehung_links_norm()
-            bewegen.stoppen()
-            teil_a.besuche = 3
-
 
     letztesX = bewegen.kästchen_x_Richtung()
     letztesZ = bewegen.kästchen_z_Richtung()
+    print("X: " + str(letztesX) + " Z: " + str(letztesZ))
+    bewegen.fahreZuFeld(-3, -4)
     karte.ueberpruefeFeld(letztesX, letztesZ)
 
     
-    #com.receive()
-    #com.sendGameInfo
-    identify.Bild()
-    bewegen.fahr_max()
-    #erkennen.floorloch()
-    #umfahren.loch()
-    #bewegen.stoppen()
+    
