@@ -274,6 +274,14 @@ class bewegen():
     def klein_links():
         wheel1.setVelocity(6.0)
         wheel2.setVelocity(5.7)
+
+    def klein_klein_rechts():#noch kleinere Richtungsanpassung für kleinere GPS-Unterschiede
+        wheel1.setVelocity(5.95)
+        wheel2.setVelocity(6.0)
+
+    def klein_klein_links():
+        wheel1.setVelocity(6.0)
+        wheel2.setVelocity(5.95)
     
     def neunzigGradDrehung_rechts(): 
         startwert = rotationsSensorRechts.getValue() 
@@ -484,7 +492,10 @@ class bewegen():
                     (str(round(rangeImage[1280],3)))
                     print(f'following x:{followingX} und x:{x}')
                     print("correct right oben")
-                    bewegen.klein_rechts()
+                    if abs(followingX-x)> 0.001:
+                        bewegen.klein_rechts()
+                    else:
+                        bewegen.klein_klein_rechts()
                     abfrage.allgemein()
                     richtung = bewegen.correct_richtung()
                     print(richtung)
@@ -492,7 +503,10 @@ class bewegen():
                 while x < followingX and erkennen.ecke()[1] != 4 and  erkennen.groeßte_richtung() == 1 and robot.step(timeStep) != -1:
                     (str(round(rangeImage[1024],3)))
                     print(f'following x:{followingX} und x:{x}')
-                    bewegen.klein_links()
+                    if abs(followingX-x)> 0.001:
+                        bewegen.klein_links()
+                    else:
+                        bewegen.klein_klein_links()
                     print("correct left oben")
                     abfrage.allgemein()
                     richtung = bewegen.correct_richtung()
@@ -503,7 +517,10 @@ class bewegen():
                 while x > followingX and erkennen.ecke()[1] != 4 and erkennen.groeßte_richtung() == 1 and robot.step(timeStep) != -1:
                     print(str(round(rangeImage[1024],3)))
                     print(f'following x:{followingX} und x:{x}')
-                    bewegen.klein_links()
+                    if abs(followingX-x)> 0.001:
+                        bewegen.klein_links()
+                    else:
+                        bewegen.klein_klein_links()
                     print("correct left unten")
                     abfrage.allgemein()
                     richtung = bewegen.correct_richtung()
@@ -512,7 +529,10 @@ class bewegen():
                 while x < followingX and erkennen.ecke()[0] != 4 and erkennen.groeßte_richtung() == 1 and robot.step(timeStep) != -1:
                     print(str(round(rangeImage[1280],3)))
                     print(f'following x:{followingX} und x:{x}')
-                    bewegen.klein_rechts()
+                    if abs(followingX-x)> 0.001:
+                        bewegen.klein_rechts()
+                    else:
+                        bewegen.klein_klein_rechts()
                     print("correct right unten")
                     abfrage.allgemein() 
                     richtung = bewegen.correct_richtung()
@@ -530,7 +550,10 @@ class bewegen():
                 while y > followingY and erkennen.ecke()[0] != 4 and erkennen.groeßte_richtung() == 1 and robot.step(timeStep) != -1:
                     print(str(round(rangeImage[1280],3)))
                     print(f'following y:{followingY} und y:{y}')
-                    bewegen.klein_rechts()
+                    if abs(followingY-y)> 0.001:
+                        bewegen.klein_rechts()
+                    else:
+                        bewegen.klein_klein_rechts()
                     print("correct right linke")
                     abfrage.allgemein()
                     richtung = bewegen.correct_richtung()
@@ -539,7 +562,10 @@ class bewegen():
                 while y < followingY and erkennen.ecke()[1] != 4 and erkennen.groeßte_richtung() == 1 and robot.step(timeStep) != -1:
                     print(str(round(rangeImage[1024],3)))
                     print(f'following y:{followingY} und y:{y}')
-                    bewegen.klein_links()
+                    if abs(followingY-y)> 0.001:
+                        bewegen.klein_links()
+                    else:
+                        bewegen.klein_klein_links()
                     print("correct left linke")
                     abfrage.allgemein() 
                     richtung = bewegen.correct_richtung()
@@ -550,7 +576,10 @@ class bewegen():
                 while y > followingY and erkennen.ecke()[1] != 4 and erkennen.groeßte_richtung() == 1 and robot.step(timeStep) != -1:
                     print(str(round(rangeImage[1024],3)))
                     print(f'following y:{followingY} und y:{y}')
-                    bewegen.klein_links()
+                    if abs(followingY-y)> 0.001:
+                        bewegen.klein_links()
+                    else:
+                        bewegen.klein_klein_links()
                     print("correct left rechte")
                     print(richtung)
                     abfrage.allgemein()
@@ -560,7 +589,10 @@ class bewegen():
                 while y < followingY and erkennen.ecke()[0] != 4 and erkennen.groeßte_richtung() == 1 and robot.step(timeStep) != -1:
                     print(str(round(rangeImage[1280],3)))
                     print(f'following y:{followingY} und y:{y}')
-                    bewegen.klein_rechts()
+                    if abs(followingY-y)> 0.001:
+                        bewegen.klein_rechts()
+                    else:
+                        bewegen.klein_klein_rechts()
                     print("correct right rechte")
                     print(richtung)
                     abfrage.allgemein()
