@@ -2590,9 +2590,10 @@ while robot.step(timeStep) != -1:
     #print("Distance:" + str(usVorne.getValue()))
     #aktuellesX = bewegen.kästchen_x_Richtung()
     #aktuellesZ = bewegen.kästchen_z_Richtung()
+    
+    timeLeft = com.timeLeft
     com.sendGameInfo()
     com.receive()
-    timeLeft = com.timeLeft
     teil_a:(teil | None) = karte.getTeil(int(bewegen.kästchen_x_Richtung()), int(bewegen.kästchen_z_Richtung()))
     print("timeLeft: " + str(timeLeft) + " timeNew: " + str(timeNew))
     print("Ergebnis: " + str(timeNew- timeLeft))
@@ -2697,6 +2698,112 @@ while robot.step(timeStep) != -1:
             elif debug: 
                 print("Bereits Bild an dieser Stelle gefunden: " + str(teil_a.victims) + ":" + str(teil_a.besuche)) # Doch mit Punkten arbeiten?
     '''
+
+    if teil_a != None:
+        print("teil a anzahl: " + str(teil_a.anzahl))
+        print("besuche: " + str(teil_a.besuche))
+    if (timeNew - timeLeft >= 10) and robot.step(timeStep) != 1 and ((teil_a != None and teil_a.anzahl < 3) or teil_a == None):
+        if teil_a != None:
+            teil_a.anzahl += 1
+            print("anzahl ueberschritten. Neue Anzahl: " + str(teil_a.anzahl))
+            bewegen.stoppen()
+            bewegen.fahre_zurueck()
+            bewegen.delay(400)
+            print("zurueck gefahren")
+            rangeImage = lidar.getRangeImage()
+            if erkennen.ecke()[1] == 2:
+                print("wie wieseln uns jetzt nach rechts raus")
+                while robot.step(timeStep) != -1 and erkennen.ecke()[0] != 2:
+                    bewegen.drehe_rechts()
+                    rangeImage = lidar.getRangeImage()
+                print("raus aus dem rabbithole")
+            elif erkennen.ecke()[0] == 2:
+                print("wie wieseln uns jetzt nach links raus")
+                while robot.step(timeStep) != -1 and erkennen.ecke()[1] != 2:
+                    bewegen.drehe_links()
+                    rangeImage = lidar.getRangeImage()
+                print("raus aus dem rabbithole")
+            else:
+                bewegen.neunzigGradDrehung_links_norm()
+            bewegen.fahre_vorwaerts()
+            bewegen.delay(200)
+            print("eif mal rausfahren")
+        timeNew = com.timeLeft
+        print(" timeNew: " + str(timeNew))
+     
+
+
+    if (timeNew - timeLeft >= 10) and robot.step(timeStep) != 1:
+        print("Zu lange auf einem Kaestchen aufgehalten, Befreien")
+        bewegen.stoppen()
+        bewegen.fahre_zurueck()
+        bewegen.delay(50)   # TODO 50 oder 900 (TESTEN!!!)
+        bewegen.neunzigGradDrehung_links_norm()
+        bewegen.neunzigGradDrehung_links_norm()
+        #bewegen.fahre_zurueck()
+        #bewegen.delay(900)
+        #print("zurueck gefahren")
+        #bewegen.stoppen()
+        #bewegen.neunzigGradDrehung_links_norm()
+        #while robot.step(timeStep) != -1 and zonen.ecke()[0] != 2 and zonen.ecke()[2] != 2:
+        #    bewegen.fahre_vorwaerts()
+        #    print("geradeaus, bis Wand rechts oder vorne " + str(zonen.ecke()[0]) + str(zonen.ecke()[2]))
+        #if zonen.ecke()[2] == 2:
+        #    bewegen.drehe_links()
+        #    bewegen.delay(40)
+        timeNew = com.timeLeft
+        print("befreit und neue Zeit: " + str(timeNew))
+
+    print("auf einem neuen Feld?")    
+    
+    if (int(bewegen.kästchen_x_Richtung()) != int(letztesX) or int(bewegen.kästchen_z_Richtung()) != int((letztesZ))):
+        # print ("neue Zeit")
+        timeNew = com.timeLeft
+
+    if (int(bewegen.kästchen_x_Richtung()) != int(letztesX) or int(bewegen.kästchen_z_Richtung()) != int(letztesZ)):
+        if teil_a != None:
+            teil_a.besuche += 1
+            print("Feld: " + str(teil_a.besuche))
+
+    if teil_a != None:
+        if teil_a.besuche > 6:  # and erkennen.ecke()[0] == 2 and erkennen.ecke()[1] == 2:
+            print("Jungs, zu oft auf diesem Feld, lass mal raus aus dem Kreis")
+            bewegen.stoppen()
+            daNichtHin = erkennen.groeßte_richtung()
+            print("dahin am besten nicht: " + str(daNichtHin))
+            if daNichtHin == 1:
+                if erkennen.ecke()[0] == 2:
+                    bewegen.neunzigGradDrehung_links_norm()
+                elif erkennen.ecke()[1] == 2:
+                    bewegen.neunzigGradDrehung_rechts_norm()
+                else:
+                    bewegen.neunzigGradDrehung_links_norm()
+            elif daNichtHin == 2:
+                if erkennen.ecke()[1] != 2:
+                    bewegen.neunzigGradDrehung_links_norm()
+                else: 
+                    bewegen.fahre_vorwaerts()
+                    bewegen.delay(250)
+            elif daNichtHin == 4:
+                if erkennen.ecke()[0] != 2:
+                    bewegen.neunzigGradDrehung_rechts_norm()
+                else: 
+                    bewegen.fahre_vorwaerts()
+                    bewegen.delay(250)
+            #bewegen.neunzigGradDrehung_rechts_norm()
+            bewegen.stoppen()
+            teil_a.besuche = 3
+        elif teil_a.besuche > 7 and erkennen.ecke()[0] == 2 and erkennen.ecke()[1] == 2:
+            print("elif statement")
+            bewegen.neunzigGradDrehung_links_norm()
+            bewegen.stoppen()
+            teil_a.besuche = 3
+
+
+    letztesX = bewegen.kästchen_x_Richtung()
+    letztesZ = bewegen.kästchen_z_Richtung()
+    karte.ueberpruefeFeld(letztesX, letztesZ)
+
     
     #com.receive()
     #com.sendGameInfo
