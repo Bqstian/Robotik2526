@@ -2567,6 +2567,7 @@ timeNew = com.timeLeft
 counter:int = 0
 
 
+
 while robot.step(timeStep) != -1:
 
     image = colorSensor.getImage()  
