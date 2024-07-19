@@ -2717,10 +2717,11 @@ while robot.step(timeStep) != -1:
 
     if teil_a != None:
         print("teil a anzahl: " + str(teil_a.anzahl))
+        print("besuche: " + str(teil_a.besuche))
     if (timeNew - timeLeft >= 10) and robot.step(timeStep) != 1 and ((teil_a != None and teil_a.anzahl < 3) or teil_a == None):
         if teil_a != None:
             teil_a.anzahl += 1
-            print("anzahl ueberschritten")
+            print("anzahl ueberschritten. Neue Anzahl: " + str(teil_a.anzahl))
             bewegen.stoppen()
             bewegen.fahre_zurueck()
             bewegen.delay(400)
@@ -2778,15 +2779,38 @@ while robot.step(timeStep) != -1:
     if (int(bewegen.kästchen_x_Richtung()) != int(letztesX) or int(bewegen.kästchen_z_Richtung()) != int(letztesZ)):
         if teil_a != None:
             teil_a.besuche += 1
-            #print("Feld: " + str(teil_a.besuche))
+            print("Feld: " + str(teil_a.besuche))
 
     if teil_a != None:
-        if teil_a.besuche > 6 and erkennen.ecke()[0] == 2 and erkennen.ecke()[1] == 2:
-            bewegen.neunzigGradDrehung_rechts_norm()
+        if teil_a.besuche > 6:  # and erkennen.ecke()[0] == 2 and erkennen.ecke()[1] == 2:
+            print("Jungs, zu oft auf diesem Feld, lass mal raus aus dem Kreis")
+            bewegen.stoppen()
+            daNichtHin = erkennen.groeßte_richtung()
+            print("dahin am besten nicht: " + str(daNichtHin))
+            if daNichtHin == 1:
+                if erkennen.ecke()[0] == 2:
+                    bewegen.neunzigGradDrehung_links_norm()
+                elif erkennen.ecke()[1] == 2:
+                    bewegen.neunzigGradDrehung_rechts_norm()
+                else:
+                    bewegen.neunzigGradDrehung_links_norm()
+            elif daNichtHin == 2:
+                if erkennen.ecke()[1] != 2:
+                    bewegen.neunzigGradDrehung_links_norm()
+                else: 
+                    bewegen.fahre_vorwaerts()
+                    bewegen.delay(250)
+            elif daNichtHin == 4:
+                if erkennen.ecke()[0] != 2:
+                    bewegen.neunzigGradDrehung_rechts_norm()
+                else: 
+                    bewegen.fahre_vorwaerts()
+                    bewegen.delay(250)
             #bewegen.neunzigGradDrehung_rechts_norm()
             bewegen.stoppen()
             teil_a.besuche = 3
         elif teil_a.besuche > 7 and erkennen.ecke()[0] == 2 and erkennen.ecke()[1] == 2:
+            print("elif statement")
             bewegen.neunzigGradDrehung_links_norm()
             bewegen.stoppen()
             teil_a.besuche = 3
