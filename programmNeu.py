@@ -148,6 +148,7 @@ class erkennen():
     # 1: Abstand zwischen einm halben Feld und einem Feld
     # 2: Abstand unter einem halben Feld
     # 3: Abstand für die Bilderkennung
+    # 4: Abstand zur nahen Wand 
     
     # return: rechts, links, vorne, 
     def ecke() -> 'list[int]':
@@ -160,6 +161,8 @@ class erkennen():
             rechts = 1 
         elif ((round(rangeImage[1280] ,3))  <= 0.098):
             rechts = 2
+        elif ((round(rangeImage[1280] ,3)) <= 0.05):
+            rechts = 4
         else: 
             rechts = 5 
         
@@ -170,6 +173,8 @@ class erkennen():
             links = 1 
         elif ((round(rangeImage[1024] ,3))  <= 0.098):
             links = 2
+        elif ((round(rangeImage[1024],3)) <= 0.05):
+            links = 4
         else: 
             links = 5 
         
@@ -180,6 +185,8 @@ class erkennen():
             vorne = 1 
         elif ((round(rangeImage[1152] ,3)) <= 0.098):
             vorne = 2
+        elif ((round(rangeImage[1152] ,3)) <= 0.05):
+            vorne = 4
         else: 
             vorne = 5 
         
@@ -190,6 +197,8 @@ class erkennen():
             hinten = 1 
         elif ((round(rangeImage[1408] ,3))  <= 0.098):
             hinten = 2
+        elif ((round(rangeImage[1408] ,3)) <= 0.05): 
+            hinten = 4 
         else: 
             hinten = 5 
         return [rechts, links, vorne, hinten]
@@ -260,11 +269,11 @@ class bewegen():
         wheel1.setVelocity(6.0)    
         wheel2.setVelocity(3.0)
     def klein_rechts():
-        wheel1.setVelocity(5.5)
+        wheel1.setVelocity(5.7)
         wheel2.setVelocity(6.0)
     def klein_links():
         wheel1.setVelocity(6.0)
-        wheel2.setVelocity(5.5)
+        wheel2.setVelocity(5.7)
     
     def neunzigGradDrehung_rechts(): 
         startwert = rotationsSensorRechts.getValue() 
@@ -402,12 +411,13 @@ class bewegen():
             
     
     def correct_richtung():
-        global oldX, oldY
+        global oldX, oldY, letzte_richtung, followingX, followingY
         x = gps.getValues()[0]
         y = gps.getValues()[2]
         print("correct_richtung")
-        print(str(x) + " " + str(y) + " " + str(oldX) + " " + str(oldY))
-        if abs(x-oldX) > abs(y-oldY):
+        print(f'neu: x:{x}, y:{y}; alt: x:{oldX}, y:{oldY}')
+        print(f'x-differenz: {abs(x-oldX)}; y-differenz: {abs(y-oldY)}')
+        if abs(x-oldX) < abs(y-oldY):
                     
 
             #if self.letztesY < 0:
@@ -415,15 +425,20 @@ class bewegen():
             if(y > oldY):
 
                 print("wir sind nach oben gefahren")
-                oldY = y
-                #self.letzteRichtung = "oben"
+                oldY = gps.getValues()[2]
+                if letzte_richtung != "oben":            #Überprüfen, ob die Richtung beibealten wurde
+                    followingX = gps.getValues()[0]
+                    letzte_richtung = "oben"
                 return 10
                 
             elif(y < oldY):
 
                 print("wir sind nach unten gefahren")
-                oldY = y
-                #self.letzteRichtung = "unten"
+                oldY = gps.getValues()[2]
+                print(f'neu {y}, alt: {oldY}')
+                if letzte_richtung != "unten":            #Überprüfen, ob die Richtung beibealten wurde
+                    followingX = gps.getValues()[0]
+                    letzte_richtung = "unten"
                 return -10
                     # das, was der Roboter vorne sieht, muss nicht verschoben werden
 
@@ -432,16 +447,20 @@ class bewegen():
             if(x < oldX):  
             
                 print("wir sind nach links gefahren")
-                oldX = x
-                letzteRichtung = "links"
+                oldX = gps.getValues()[0]
+                if letzte_richtung != "links":            #Überprüfen, ob die Richtung beibealten wurde
+                    followingY = gps.getValues()[2]
+                    letzte_richtung = "links"
                 return 20
                 # das, was der Roboter jetzt vorne sieht, muss um einen nach links geschoben werden
                 
             elif(x > oldX):
 
                 print("wir sind nach rechts gefahren")
-                oldX = x
-                letzteRichtung = "rechts"
+                oldX = gps.getValues()[0]
+                if letzte_richtung != "rechts":            #Überprüfen, ob die Richtung beibealten wurde
+                    followingY = gps.getValues()[2]
+                    letzte_richtung = "rechts"
                 return -20
                 # das, was der Roboter vorne sieht, muss um einen nach rechts verschoben werden
             return 0
@@ -452,61 +471,102 @@ class bewegen():
         pass
 
     def gps_correct():
+        global followingX, followingY
         richtung = bewegen.correct_richtung()
-        if richtung == abs(10):#richtung oben und unten da -10 und 10 als 10 durch abs behanelt werden
-            print("up/down")
-            old_x = gps.getValues()[0]
-            bewegen.delay(2)
-            mid_x = gps.getValues()[0]
-            print(f'{old_x} und {mid_x}')
+        
+        if richtung == 10 or richtung == -10:#richtung oben und unten
+            x = gps.getValues()[0]
+            print(f'following x:{followingX} und x:{x}')
 
             
-            if richtung == 10:
-                while mid_x > old_x and robot.step(timeStep) != -1:
-                    print("correct left")
-                    bewegen.klein_links()
-                    abfrage.allgemein()
-                while mid_x < old_x and robot.step(timeStep) != -1:
+            if richtung == 10:#oben
+                while x > followingX  and erkennen.ecke()[0] != 4 and erkennen.groeßte_richtung() == 1 and robot.step(timeStep) != -1:
+                    (str(round(rangeImage[1280],3)))
+                    print(f'following x:{followingX} und x:{x}')
+                    print("correct right oben")
                     bewegen.klein_rechts()
-                    print("correct right")
-                    abfrage.allgemein()   
+                    abfrage.allgemein()
+                    richtung = bewegen.correct_richtung()
+                    print(richtung)
+                    x = gps.getValues()[0]
+                while x < followingX and erkennen.ecke()[1] != 4 and  erkennen.groeßte_richtung() == 1 and robot.step(timeStep) != -1:
+                    (str(round(rangeImage[1024],3)))
+                    print(f'following x:{followingX} und x:{x}')
+                    bewegen.klein_links()
+                    print("correct left oben")
+                    abfrage.allgemein()
+                    richtung = bewegen.correct_richtung()
+                    print(richtung)  
+                    x = gps.getValues()[0] 
                     
-            elif richtung == -10:
-                while mid_x > old_x and robot.step(timeStep) != -1:
-                    bewegen.klein_rechts()
-                    print("correct right")
-                    abfrage.allgemein()
-                while mid_x < old_x and robot.step(timeStep) != -1:
+            elif richtung == -10:#unten
+                while x > followingX and erkennen.ecke()[1] != 4 and erkennen.groeßte_richtung() == 1 and robot.step(timeStep) != -1:
+                    print(str(round(rangeImage[1024],3)))
+                    print(f'following x:{followingX} und x:{x}')
                     bewegen.klein_links()
-                    print("correct right")
+                    print("correct left unten")
+                    abfrage.allgemein()
+                    richtung = bewegen.correct_richtung()
+                    print(richtung)
+                    x = gps.getValues()[0]
+                while x < followingX and erkennen.ecke()[0] != 4 and erkennen.groeßte_richtung() == 1 and robot.step(timeStep) != -1:
+                    print(str(round(rangeImage[1280],3)))
+                    print(f'following x:{followingX} und x:{x}')
+                    bewegen.klein_rechts()
+                    print("correct right unten")
                     abfrage.allgemein() 
+                    richtung = bewegen.correct_richtung()
+                    print(richtung)
+                    x = gps.getValues()[0]
 
-        if richtung == abs(20):#richtung oben und unten da -10 und 10 als 10 durch abs behanelt werden
+        if richtung == 20 or richtung == -20:#richtung links und rechts
             print("left/right")
-            old_z = gps.getValues()[2]
+            followingY = gps.getValues()[2]
             bewegen.delay(2)
-            mid_z = gps.getValues()[2]
-            print(f'{old_z} und {mid_z}')
+            y = gps.getValues()[2]
+            print(f'{followingY} und {y}')
 
-            if richtung == 20:
-                while mid_z > old_z and robot.step(timeStep) != -1:
-                    bewegen.klein_links()
-                    print("correct left")
-                    abfrage.allgemein()
-                while mid_z < old_z and robot.step(timeStep) != -1:
+            if richtung == 20:#links
+                while y > followingY and erkennen.ecke()[0] != 4 and erkennen.groeßte_richtung() == 1 and robot.step(timeStep) != -1:
+                    print(str(round(rangeImage[1280],3)))
+                    print(f'following y:{followingY} und y:{y}')
                     bewegen.klein_rechts()
-                    print("correct right")
+                    print("correct right linke")
+                    abfrage.allgemein()
+                    richtung = bewegen.correct_richtung()
+                    print(richtung)
+                    y = gps.getValues()[2]
+                while y < followingY and erkennen.ecke()[1] != 4 and erkennen.groeßte_richtung() == 1 and robot.step(timeStep) != -1:
+                    print(str(round(rangeImage[1024],3)))
+                    print(f'following y:{followingY} und y:{y}')
+                    bewegen.klein_links()
+                    print("correct left linke")
                     abfrage.allgemein() 
+                    richtung = bewegen.correct_richtung()
+                    print(richtung)
+                    y = gps.getValues()[2]
                     
-            elif richtung == -20:
-                while mid_z > old_z and robot.step(timeStep) != -1:
-                    bewegen.klein_rechts()
-                    print("correct right")
-                    abfrage.allgemein()
-                while mid_z < old_z and robot.step(timeStep) != -1:
+            elif richtung == -20:#rechts
+                while y > followingY and erkennen.ecke()[1] != 4 and erkennen.groeßte_richtung() == 1 and robot.step(timeStep) != -1:
+                    print(str(round(rangeImage[1024],3)))
+                    print(f'following y:{followingY} und y:{y}')
                     bewegen.klein_links()
-                    print("correct left")
+                    print("correct left rechte")
+                    print(richtung)
                     abfrage.allgemein()
+                    richtung = bewegen.correct_richtung()
+                    print(richtung)
+                    y = gps.getValues()[2]
+                while y < followingY and erkennen.ecke()[0] != 4 and erkennen.groeßte_richtung() == 1 and robot.step(timeStep) != -1:
+                    print(str(round(rangeImage[1280],3)))
+                    print(f'following y:{followingY} und y:{y}')
+                    bewegen.klein_rechts()
+                    print("correct right rechte")
+                    print(richtung)
+                    abfrage.allgemein()
+                    richtung = bewegen.correct_richtung()
+                    print(richtung)
+                    y = gps.getValues()[2]
         
     '''
 
@@ -841,8 +901,8 @@ class abfrage:
         identify.Bild()
         back = umfahren.loch()
         print(back)
-        umfahren.halbwand()
-        bewegen.wand()
+        #umfahren.halbwand()
+        #bewegen.wand()
         print(back)
         return back
         #print("abfrage abgeschlossen")
@@ -2412,6 +2472,10 @@ counter:int = 0
 oldX = gps.getValues()[0]
 oldY = gps.getValues()[2]
 print(f'old coordinates: {oldX} + {oldY}')
+letzte_richtung = "start"
+followingX:int
+followingY:int
+
 
 while robot.step(timeStep) != -1:
 
