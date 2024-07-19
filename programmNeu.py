@@ -598,19 +598,11 @@ class bewegen():
 '''
     
     def fahreZuFeld(xKoordinate:int, zKoordinate:int):
+        
         startwertX = bewegen.kästchen_x_Richtung()
         startwertZ = bewegen.kästchen_z_Richtung()
         
-        differenzX = abs(xKoordinate - startwertX)
-        differenzZ = abs(zKoordinate - startwertZ)
-            
-        # while keine Wand vorne und kein Loch vorne und kein Hindernis vorne:
-        #   if xKoordinate > startwertX:
-        #       bewegen.fahreZuKoordinate_xrichtung_rechts()
-        #       
-        #   if Bild an der Seite:
-        #       Bilderkennung starten 
-        #   
+        if map.richtung()
 
          
         
