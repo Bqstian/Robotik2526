@@ -2662,6 +2662,7 @@ while robot.step(timeStep) != -1:
     r = colorSensor.imageGetRed(image, 1, 0, 0)
     g = colorSensor.imageGetGreen(image, 1, 0, 0)
     b = colorSensor.imageGetBlue(image, 1, 0, 0)
+    timeLeft = com.timeLeft
 
     print (str(r)+ str(g)+ str(b))
     rangeImage = lidar.getRangeImage()  # Step 4: Retrieve the range image
@@ -2675,7 +2676,6 @@ while robot.step(timeStep) != -1:
     com.sendGameInfo()
     com.receive()
     teil_a:(teil | None) = karte.getTeil(int(bewegen.kästchen_x_Richtung()), int(bewegen.kästchen_z_Richtung()))
-    timeLeft = com.timeLeft
     print("timeLeft: " + str(timeLeft) + " timeNew: " + str(timeNew))
     print("Ergebnis: " + str(timeNew- timeLeft))
     #karte:map = map()
@@ -2715,21 +2715,68 @@ while robot.step(timeStep) != -1:
             nav.neuerRaumBetreten(raum)
     """
 
-    print("sind wir schon zu lange auf einem Feld?")
-    print("timeNew - timeLeft " + str(timeNew - timeLeft))
     if teil_a != None:
         print("teil a anzahl: " + str(teil_a.anzahl))
     if (timeNew - timeLeft >= 10) and robot.step(timeStep) != 1 and ((teil_a != None and teil_a.anzahl < 3) or teil_a == None):
         if teil_a != None:
             teil_a.anzahl += 1
             print("anzahl ueberschritten")
-            timeNew = com.timeLeft
+            bewegen.stoppen()
+            bewegen.fahre_zurueck()
+            bewegen.delay(150)
+            print("eif mal rausfahren")
+        timeNew = com.timeLeft
+        print(" timeNew: " + str(timeNew))
+     
+
+
+    if (timeNew - timeLeft >= 10) and robot.step(timeStep) != 1:
+        print("Zu lange auf einem Kaestchen aufgehalten, Befreien")
+        bewegen.stoppen()
+        bewegen.fahre_zurueck()
+        bewegen.delay(50)   # TODO 50 oder 900 (TESTEN!!!)
+        bewegen.neunzigGradDrehung_links_norm()
+        bewegen.neunzigGradDrehung_links_norm()
+        #bewegen.fahre_zurueck()
+        #bewegen.delay(900)
+        #print("zurueck gefahren")
+        #bewegen.stoppen()
+        #bewegen.neunzigGradDrehung_links_norm()
+        #while robot.step(timeStep) != -1 and zonen.ecke()[0] != 2 and zonen.ecke()[2] != 2:
+        #    bewegen.fahre_vorwaerts()
+        #    print("geradeaus, bis Wand rechts oder vorne " + str(zonen.ecke()[0]) + str(zonen.ecke()[2]))
+        #if zonen.ecke()[2] == 2:
+        #    bewegen.drehe_links()
+        #    bewegen.delay(40)
+        timeNew = com.timeLeft
+        print("befreit und neue Zeit: " + str(timeNew))
 
     print("auf einem neuen Feld?")    
-    if (int(bewegen.kästchen_x_Richtung()) != int(letztesX) or int(bewegen.kästchen_z_Richtung()) != int((letztesZ))):
-        print ("neue Zeit")
+    
+    if (int(bewegen.kästchen_x_Richtung()) != int(letztesX) or int(bewegen.kästchen_z_Richtung()) != int((letztesY))):
+        # print ("neue Zeit")
         timeNew = com.timeLeft
 
+    if (int(bewegen.kästchen_x_Richtung()) != int(letztesX) or int(bewegen.kästchen_z_Richtung()) != int(letztesY)):
+        if teil_a != None:
+            teil_a.besuche += 1
+            #print("Feld: " + str(teil_a.besuche))
+
+    if teil_a != None:
+        if teil_a.besuche > 6 and erkennen.ecke()[0] == 2 and erkennen.ecke()[1] == 2:
+            bewegen.neunzigGradDrehung_rechts_norm()
+            #bewegen.neunzigGradDrehung_rechts_norm()
+            bewegen.stoppen()
+            teil_a.besuche = 3
+        elif teil_a.besuche > 7 and erkennen.ecke()[0] == 2 and erkennen.ecke()[1] == 2:
+            bewegen.neunzigGradDrehung_links_norm()
+            bewegen.stoppen()
+            teil_a.besuche = 3
+
+
+    letztesX = bewegen.kästchen_x_Richtung()
+    letztesY = bewegen.kästchen_z_Richtung()
+    karte.ueberpruefeFeld(letztesX, letztesY)
     
     if erkennen.floor(r, g, b) == 3 or erkennen.floor(r,g, b) == 4:
         bewegen.stoppen()
@@ -2768,8 +2815,6 @@ while robot.step(timeStep) != -1:
         ##print("letztesY: " + str(letztesY) + "letztesX: " + str(letztesX) + str(gpsX) + str(gpsY))
         ##print(round(usVorneRechts_0.getValue(), 2),round(usHalbVorneRechts_1.getValue(), 2),round(usRechts_2.getValue(), 2),round(usHintenRechts_3.getValue(), 2), round(usHintenLinks_4.getValue(), 2),  round(usLinks_5.getValue(), 2),round(usHalbVorneLinks_6.getValue(), 2),round(usVorneLinks_7.getValue(), 2))
     '''
-
-    karte.ueberpruefeFeld(letztesX, letztesZ)  
     
     if collectImages == True:   
         if (teil_a == None): # or teil_b == None):
