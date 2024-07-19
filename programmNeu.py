@@ -1619,24 +1619,44 @@ class comunication:
         self.emi.send(map_evaluate_request)
     
     def receive(self) -> int:
-        while self.rec.getQueueLength() > 0:
+        print("in recieve")
+        """
+        message = struct.pack('c', 'G'.encode())
+        self.emi.send(message)
+        if self.rec.getQueueLength() > 0:
+            receivedData = self.rec.getBytes()
+            tup = struct.unpack('c f i i', receivedData)
+            if tup[0].decode("utf-8") == 'G':
+                print(f'Game Score: {tup[1]} Remaining time: {tup[2]}')
+                self.rec.nextPacket()
+        print(" if block vorbei jetzt ")
+        """
+        if self.rec.getQueueLength() > 0:
             data = self.rec.getBytes()
+            #print("type: " + str(type(data)))
             if len(data) > 3:       # G:12      L:1
-                tup = struct.unpack('c f i', data)
+                #print("data an stelle 0: " + str(data[0]))
+                #print("data an stelle 1: " + str(data[1]))
+                #print("data an stelle 2: " + str(data[2]))
+                robot.step(timeStep)
+                tup = struct.unpack('c f i i', data)
             else:
                 tup = struct.unpack('c', data)
+
             sign:str = tup[0].decode("utf-8")
+            
             if sign == "L":
                 self.onLOP()
+
             elif sign == "G":
                 if(self.score != tup[1]):
                     self.onChangePoints(self.score, tup[1])
                 self.score = float(tup[1])
                 self.timeLeft = int(tup[2])
-                ##print(self.timeLeft)
+                print(self.timeLeft)
                 ##print(self.timeLeft <= endGameTime)
-                if(self.timeLeft <= endGameTime):
-                    self.onGameEnd()
+                #if(self.timeLeft <= endGameTime):
+                    #self.onGameEnd()
                 if(self.timeLeft <= (self.maxTime / 3) *2 and not allowZone2):
                     allowZone2 = True
                 if(self.timeLeft <= (self.maxTime / 3) and allowZone2 and not allowZone3):
@@ -1646,6 +1666,7 @@ class comunication:
                 #print(tup)
             self.rec.nextPacket()
         return 0
+    
     
     def onLOP(self):
         #print("LOP")
@@ -1873,7 +1894,7 @@ class map:
         t:teil
         for t in self.tiles:
             xStelle = self.stelleImArrayBerechnen((t.x), self.kleinstesX)
-            yStelle = self.stelleImArrayBerechnen((t.y), self.kleinstesY) 
+            yStelle = self.stelleImArrayBerechnen((t.z), self.kleinstesY) 
             ##print(str(t.x) + ":" + str(t.y) + " - " + str(xStelle) + ":" + str(yStelle))
             #robot.step(timeStep)
             if t.start:
@@ -2563,9 +2584,9 @@ elif erkennen.ecke()[0] == 9 and erkennen.ecke()[1] == 9:
 timeNew = com.timeLeft
 counter:int = 0
 
-timeNew = com.timeLeft
-counter:int = 0
 
+letztesX = bewegen.kästchen_x_Richtung()
+letztesZ = bewegen.kästchen_z_Richtung()
 
 
 while robot.step(timeStep) != -1:
