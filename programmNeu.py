@@ -797,8 +797,8 @@ class umfahren:
             print("Loch")
             print(str(r) + str(g) + str(b) )
             #print("Distance:" + str(usVorne.getValue()))
-            bewegen.fahre_zurueck()
-            bewegen.delay(150)
+            bewegen.fahre_zurueck()                                     #zurück zur mitte des feldes
+            bewegen.delay(400)
 
             if erkennen.ecke()[0] != 9 and erkennen.ecke()[1] != 9:
                 print("Loch-SACKGASSE: Umdrehen (doppelrechts)")
