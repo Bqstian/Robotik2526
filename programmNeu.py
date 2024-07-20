@@ -14,7 +14,7 @@ collectImages: bool = False
 debug: bool = True 
 saveImages: bool = True 
 saveMap: bool = True 
-endGameTime: int = 400 
+endGameTime: int = 20 
 numberH:int = 0
 numberS:int = 0
 numberU:int = 0
@@ -1678,10 +1678,10 @@ class comunication:
                     self.onChangePoints(self.score, tup[1])
                 self.score = float(tup[1])
                 self.timeLeft = int(tup[2])
-                #print(self.timeLeft)
+                print(self.timeLeft)
                 ##print(self.timeLeft <= endGameTime)
                 if(self.timeLeft <= endGameTime):
-                    print("beende Runde")
+                    #print("beende Runde")
                     self.onGameEnd()
                 if(self.timeLeft <= (self.maxTime / 3) *2 and not allowZone2):
                     allowZone2 = True
