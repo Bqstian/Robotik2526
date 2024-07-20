@@ -1136,6 +1136,8 @@ class identify:
         bewegen.delay(30)
         
         if img_side == "c": 
+            pass 
+            '''
             colours:list = self.countColour(self.getImage(cam_c))
             img_c = self.getImage(cam_c)
             #print("Farben auf Kamera 'C': " + str(colours))
@@ -1167,7 +1169,7 @@ class identify:
 
             bewegen.fahre_vorwaerts()
             bewegen.delay(500)
-            
+            '''
         
         # nur auf der einen Seite darf erkannt werden 
         if img_side == "r": 
