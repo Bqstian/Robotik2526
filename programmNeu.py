@@ -902,11 +902,11 @@ class identify:
             if debug: #print("Überprüfe Vorne")
                 pass
             bildR:list[int] == self.checkImg(img_c)
-        if erkennen.ecke()[1] == 2:             #usHalbVorneLinks_6.getValue() < 0.7:
+        if erkennen.ecke()[1] != 2:             #usHalbVorneLinks_6.getValue() < 0.7:
             if debug: #print("Überprüfe Links")
                 pass
             bildL:list[int] = self.checkImg(img_l)
-        if erkennen.ecke()[0] == 2 :             #usHalbVorneRechts_1.getValue() < 0.7 and usVorneRechts_0.getValue() < 0.2:
+        if erkennen.ecke()[0] != 2 :             #usHalbVorneRechts_1.getValue() < 0.7 and usVorneRechts_0.getValue() < 0.2:
             if debug: #print("Überprüfe Rechts")
                 pass
             bildR:list[int] = self.checkImg(img_r)
@@ -1061,18 +1061,22 @@ class identify:
     
         
         if (int(count_orange) > 5):
+            com.sendPos("O")
             print("I packed pineapple jucie")
             numberO = numberO + 1
             print("numberO: " + str(numberO))
         elif (int(count_red) > 5):
+            com.sendPos("F")
             print("I took some eggs")
             numberF = numberF + 1
             print("numberF: " + str(numberF))
         elif (800 < int(count_white) < 980) and (300 < int(count_black) < 450):
+            com.sendPos("H")
             print("I got the milk")
             numberH = numberH + 1
             print("numberH: " + str(numberH))
         elif (230 < int(count_black) < 280) and (530 < int(count_white) < 570):
+            com.sendPos("H")
             print("I got the milk")
             numberH = numberH + 1
             print("numberH: " + str(numberH))
@@ -1081,10 +1085,12 @@ class identify:
         #elif (460 < int(count_black) < 500) and (1100 < int(count_white) < 1200):
          #   com.sendPos("U")
         elif (880 < int(count_white)) and (370 < int(count_black) < 480):
+            com.sendPos("S")
             print("I picked up bread")
             numberS = numberS + 1
             print("numberS: " + str(numberS))
         elif (330 < int(count_black) < 480) and (680 < int(count_white) < 940):
+            com.sendPos("S")
             print("I picked up bread")
             numberS = numberS + 1
             print("numberS: " + str(numberS))
@@ -1173,6 +1179,12 @@ class identify:
         
         # nur auf der einen Seite darf erkannt werden 
         if img_side == "r": 
+            bewegen.fahre_vorwaerts()
+            bewegen.delay (10)
+            bewegen.neunzigGradDrehung_rechts()
+            while robot.step(timeStep) != -1 and erkennen.groeßte_richtung() == 1:
+                bewegen.fahre_vorwaerts()
+            bewegen.neunzigGradDrehung_links()
             #bewegen.abstand()
             #print("drehe")
             #print("L: vl:" + str(round(rangeImage[1088],3)) + "hl:" + str(round(rangeImage[1472],3)) + "vr" + str(round(rangeImage[1216],3)) + "vl" + str(round(rangeImage[1344],3)))
@@ -1203,14 +1215,26 @@ class identify:
             bewegen.delay(2000)
 
             sign:str = self.getsign(colours)
-            #if (sign != ""):
-            #  com.send(sign)
+            if (sign != ""):
+              com.send(sign)
             
-            bewegen.fahre_vorwaerts()
-            bewegen.delay(500)
+            #bewegen.fahre_vorwaerts()
+            #bewegen.delay(500)
+            bewegen.neunzigGradDrehung_rechts()
+            while robot.step(timeStep) != -1 and erkennen.groeßte_richtung() == 1:
+                bewegen.fahre_vorwaerts()
+            bewegen.neunzigGradDrehung_links()
+
+
 
         # nur auf der einen Seite darf erkannt werden 
         if img_side == "l": 
+            bewegen.fahre_vorwaerts()
+            bewegen.delay (10)
+            bewegen.neunzigGradDrehung_links()
+            while robot.step(timeStep) != -1 and erkennen.groeßte_richtung() == 1:
+                bewegen.fahre_vorwaerts()
+            bewegen.neunzigGradDrehung_rechts()
             #bewegen.abstand()
             #print("drehe")
             #print("L: vl:" + str(round(rangeImage[1088],3)) + "hl:" + str(round(rangeImage[1472],3)) + "vr" + str(round(rangeImage[1216],3)) + "vl" + str(round(rangeImage[1344],3)))
@@ -1240,11 +1264,15 @@ class identify:
             bewegen.delay(2000)
 
             sign:str = self.getsign(colours)
-            #if (sign != ""):
-            #  com.send(sign)
+            if (sign != ""):
+              com.send(sign)
             
-            bewegen.fahre_vorwaerts()
-            bewegen.delay(500)
+            #bewegen.fahre_vorwaerts()
+            #bewegen.delay(500)
+            bewegen.neunzigGradDrehung_rechts()
+            while robot.step(timeStep) != -1 and erkennen.groeßte_richtung() == 1:
+                bewegen.fahre_vorwaerts()
+            bewegen.neunzigGradDrehung_links()
         
 
 
@@ -2741,8 +2769,8 @@ while robot.step(timeStep) != -1:
                 print("Bereits Bild an dieser Stelle gefunden: " + str(teil_a.victims) + ":" + str(teil_a.besuche)) # Doch mit Punkten arbeiten?
     '''
     
+    com.sendGameInfo()
     com.receive()
-    com.sendGameInfo
     identify.Bild()
     bewegen.fahr_max()
     #erkennen.floorloch()
