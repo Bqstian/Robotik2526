@@ -1273,6 +1273,7 @@ class identify:
             while robot.step(timeStep) != -1 and erkennen.groeßte_richtung() == 1:
                 bewegen.fahre_vorwaerts()
             bewegen.neunzigGradDrehung_links()
+            
         
 
 
