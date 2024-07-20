@@ -595,7 +595,7 @@ class bewegen():
                     bewegen.fahre_links()
                     #print("ZWert zu klein, wir korrigieren nach rechts")
     """
-'''
+    '''
     
     def fahreZuFeld(xKoordinate:int, zKoordinate:int):
         
@@ -608,50 +608,50 @@ class bewegen():
             print("und zwar so viele Tiles: " + str(wieVielX))
             if xKoordinate < startwertX:
                 print("die Zielkoordinate ist kleiner als die Startkoordinate")
-                if map.richtung() == -10:
+                if karte.richtung() == -10:
                     print("wir sind nach oben gefahren")
                     bewegen.neunzigGradDrehung_links()
                     bewegen.neunzigGradDrehung_links()
                     for i in wieVielX:
                         #bewegen.fahreFeld()
                         pass
-                if map.richtung() == 10:
+                if karte.richtung() == 10:
                     print("wir sind nach unten gefahren")
                     for i in wieVielX:
                         #bewegen.fahreFeld()
                         pass
-                if map.richtung() == 20:
+                if karte.richtung() == 20:
                     # wir sind nach links gefahren
                     print("wir sind nach links gefahren")
                     bewegen.neunzigGradDrehung_rechts()
                     for i in wieVielX:
                         pass
-                if map.richtung() ==  -20:
+                if karte.richtung() ==  -20:
                     print("wir sind nach rechts gefahren")
                     bewegen.neunzigGradDrehung_links()
                     for i in wieVielX:
                         pass
             elif xKoordinate > startwertX:
                 print("die zielkoordinate ist groeßer als die startkoordinate")
-                if map.richtung() == -10:
+                if karte.richtung() == -10:
                     print("wir sind nach oben gefahren")
                     for i in wieVielX:
                         #bewegen.fahreFeld()
                         pass
-                if map.richtung() == 10:
+                if karte.richtung() == 10:
                     print("wir sind nach unten gefahren")
                     bewegen.neunzigGradDrehung_links()
                     bewegen.neunzigGradDrehung_links()
                     for i in wieVielX:
                         #bewegen.fahreFeld()
                         pass
-                if map.richtung() == 20:
+                if karte.richtung() == 20:
                     print("wir sind nach links gefahren")
                     # wir sind nach links gefahren
                     bewegen.neunzigGradDrehung_links()
                     for i in wieVielX:
                         pass
-                if map.richtung() ==  -20:
+                if karte.richtung() ==  -20:
                     print("wir sind nach rechts gefahren")
                     bewegen.neunzigGradDrehung_rechts()
                     for i in wieVielX:
@@ -663,24 +663,24 @@ class bewegen():
             print("und zwar so viele: " + str(wieVielZ))
             if zKoordinate < startwertZ:
                 print("Zielkoordinate kleiner als Startkoordinate")
-                if map.richtung() == -10:
+                if karte.richtung() == -10:
                     print("wir sind nach oben gefahren")
                     bewegen.neunzigGradDrehung_links()
                     for i in wieVielZ:
                         #bewegen.fahreFeld()
                         pass
-                if map.richtung() == 10:
+                if karte.richtung() == 10:
                     print("wir sind nach unten gefahren")
                     bewegen.neunzigGradDrehung_rechts()
                     for i in wieVielZ:
                         #bewegen.fahreFeld()
                         pass
-                if map.richtung() == 20:
+                if karte.richtung() == 20:
                     print("wir sind nach links gefahren")
                     # wir sind nach links gefahren
                     for i in wieVielZ:
                         pass
-                if map.richtung() ==  -20:
+                if karte.richtung() ==  -20:
                     print("wir sind nach rechts gefahren")
                     bewegen.neunzigGradDrehung_links()
                     bewegen.neunzigGradDrehung_links()
@@ -688,26 +688,26 @@ class bewegen():
                         pass
             elif zKoordinate > startwertZ:
                 print("zielkoordinate groeßer als startkoordinate")
-                if map.richtung() == -10:
+                if karte.richtung() == -10:
                     print("wir sind nach oben gefahren")
                     bewegen.neunzigGradDrehung_rechts()
                     for i in wieVielZ:
                         #bewegen.fahreFeld()
                         pass
-                if map.richtung() == 10:
+                if karte.richtung() == 10:
                     print("wir sind nach unten gefahren")
                     bewegen.neunzigGradDrehung_links()
                     for i in wieVielZ:
                         #bewegen.fahreFeld()
                         pass
-                if map.richtung() == 20:
+                if karte.richtung() == 20:
                     print("wir sind nach links gefahren")
                     # wir sind nach links gefahren
                     bewegen.neunzigGradDrehung_links()
                     bewegen.neunzigGradDrehung_links()
                     for i in wieVielZ:
                         pass
-                if map.richtung() ==  -20:
+                if karte.richtung() ==  -20:
                     print("wir sind nach rechts gefahren")
                     for i in wieVielZ:
                         pass
