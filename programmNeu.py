@@ -15,6 +15,11 @@ debug: bool = True
 saveImages: bool = True 
 saveMap: bool = True 
 endGameTime: int = 20 
+numberH:int = 0
+numberS:int = 0
+numberU:int = 0
+numberF:int = 0
+numberO:int = 0
 
 # Var:
 timeStep:int = 32       # Zeit für einen Simulationsschritt 
@@ -1000,6 +1005,8 @@ class identify:
         return[count_red, count_orange, count_black, count_white]
     
     def getsign(self, colours:list) -> str:
+
+        global numberS, numberH, numberU, numberF, numberO
         
         teil_a:(teil | None) = karte.getTeil(int(bewegen.kästchen_x_Richtung()), int(bewegen.kästchen_z_Richtung()))
         if (teil_a == None): 
@@ -1053,20 +1060,32 @@ class identify:
         
         if (int(count_orange) > 5):
             print("I packed pineapple jucie")
+            numberO = numberO + 1
+            print("numberO: " + str(numberO))
         elif (int(count_red) > 5):
             print("I took some eggs")
+            numberF = numberF + 1
+            print("numberF: " + str(numberF))
         elif (800 < int(count_white) < 980) and (300 < int(count_black) < 450):
             print("I got the milk")
+            numberH = numberH + 1
+            print("numberH: " + str(numberH))
         elif (230 < int(count_black) < 280) and (530 < int(count_white) < 570):
             print("I got the milk")
+            numberH = numberH + 1
+            print("numberH: " + str(numberH))
         #elif ( 900 < int(count_white) < 1100) and (450 < int(count_black) < 550):
          #   com.sendPos("U") 
         #elif (460 < int(count_black) < 500) and (1100 < int(count_white) < 1200):
          #   com.sendPos("U")
         elif (880 < int(count_white)) and (370 < int(count_black) < 480):
             print("I picked up bread")
+            numberS = numberS + 1
+            print("numberS: " + str(numberS))
         elif (330 < int(count_black) < 480) and (680 < int(count_white) < 940):
             print("I picked up bread")
+            numberS = numberS + 1
+            print("numberS: " + str(numberS))
        # elif (int(count_black) >= int(count_white)) and count_white > 10 and count_black > 20:
         #    com.sendPos("C")
       #  elif (int(count_black) < 100) and (int(count_white < 350)) :
@@ -1141,12 +1160,14 @@ class identify:
             bewegen.delay(2000)
         
             sign:str = self.getsign(colours)
-            if (sign != ""):
-              com.send(sign)
+            #if (sign != ""):
+            #  com.send(sign)
 
             bewegen.fahre_vorwaerts()
             bewegen.delay(500)
-
+            
+        
+        # nur auf der einen Seite darf erkannt werden 
         if img_side == "r": 
             #bewegen.abstand()
             #print("drehe")
@@ -1176,14 +1197,15 @@ class identify:
             bewegen.stoppen()
             robot.step(timeStep)
             bewegen.delay(2000)
-        
+
             sign:str = self.getsign(colours)
-            if (sign != ""):
-              com.send(sign)
+            #if (sign != ""):
+            #  com.send(sign)
             
             bewegen.fahre_vorwaerts()
             bewegen.delay(500)
 
+        # nur auf der einen Seite darf erkannt werden 
         if img_side == "l": 
             #bewegen.abstand()
             #print("drehe")
@@ -1212,10 +1234,10 @@ class identify:
             bewegen.stoppen()
             robot.step(timeStep)
             bewegen.delay(2000)
-        
+
             sign:str = self.getsign(colours)
-            if (sign != ""):
-              com.send(sign)
+            #if (sign != ""):
+            #  com.send(sign)
             
             bewegen.fahre_vorwaerts()
             bewegen.delay(500)
