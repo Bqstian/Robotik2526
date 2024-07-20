@@ -376,10 +376,48 @@ class bewegen():
         #print(" bin in fahre max")
         #print(usVorne.getValue())
         abfrage.allgemein()
+
+        
+        if erkennen.ecke()[0] == 9:
+            print( "drinne")
+            bewegen.fahre_vorwaerts()
+            bewegen.delay(200)
+            bewegen.neunzigGradDrehung_rechts()
+            while robot.step(timeStep) != -1 and erkennen.groeßte_richtung() == 1:
+                identify.Bild()
+                bewegen.fahre_vorwaerts()
+                identify.Bild() 
+            bewegen.neunzigGradDrehung_links()
+            identify.Bild()
+            bewegen.neunzigGradDrehung_rechts()
+            while robot.step(timeStep) != -1 and erkennen.groeßte_richtung() == 1:
+                identify.Bild()
+                bewegen.fahre_vorwaerts()
+            bewegen.neunzigGradDrehung_links()
+        
+        if erkennen.ecke()[1] == 9: 
+            print("drinne")
+            bewegen.fahre_vorwaerts()
+            bewegen.delay(200)
+            bewegen.neunzigGradDrehung_links()
+            while robot.step(timeStep) != -1 and erkennen.groeßte_richtung() == 1:
+                identify.Bild()
+                bewegen.fahre_vorwaerts()
+                identify.Bild()
+            bewegen.neunzigGradDrehung_rechts()
+            identify.Bild()
+            bewegen.neunzigGradDrehung_rechts()
+            while robot.step(timeStep) != -1 and erkennen.groeßte_richtung() == 1:
+                identify.Bild()
+                bewegen.fahre_vorwaerts()
+
+            bewegen.neunzigGradDrehung_links()
+
         while robot.step(timeStep) != -1 and erkennen.groeßte_richtung() == 1:
             bewegen.fahre_vorwaerts()
             abfrage.allgemein()
             break 
+
         if  erkennen.groeßte_richtung() == 4: 
             bewegen.neunzigGradDrehung_links()
             #bewegen.correctlinks()
@@ -902,11 +940,11 @@ class identify:
             if debug: #print("Überprüfe Vorne")
                 pass
             bildR:list[int] == self.checkImg(img_c)
-        if erkennen.ecke()[1] != 2:             #usHalbVorneLinks_6.getValue() < 0.7:
+        if erkennen.ecke()[1] == 2:             #usHalbVorneLinks_6.getValue() < 0.7:
             if debug: #print("Überprüfe Links")
                 pass
             bildL:list[int] = self.checkImg(img_l)
-        if erkennen.ecke()[0] != 2 :             #usHalbVorneRechts_1.getValue() < 0.7 and usVorneRechts_0.getValue() < 0.2:
+        if erkennen.ecke()[0] == 2 :             #usHalbVorneRechts_1.getValue() < 0.7 and usVorneRechts_0.getValue() < 0.2:
             if debug: #print("Überprüfe Rechts")
                 pass
             bildR:list[int] = self.checkImg(img_r)
@@ -1042,10 +1080,10 @@ class identify:
         count_white = colours[3]
 
         if debug or True:  # Testweise immer ausgeben
-            #print("Red:    " + str(count_red))
-            #print("Orange: " + str(count_orange))
-            #print("Black:  " + str(count_black))
-            #print("White:  " + str(count_white))
+            print("Red:    " + str(count_red))
+            print("Orange: " + str(count_orange))
+            print("Black:  " + str(count_black))
+            print("White:  " + str(count_white))
             pass
         
         if (count_black == 0 and count_white == 0 and count_red == 0 and count_orange == 0):
@@ -1143,7 +1181,7 @@ class identify:
         
         if img_side == "c": 
             pass 
-            '''
+            
             colours:list = self.countColour(self.getImage(cam_c))
             img_c = self.getImage(cam_c)
             #print("Farben auf Kamera 'C': " + str(colours))
@@ -1175,16 +1213,11 @@ class identify:
 
             bewegen.fahre_vorwaerts()
             bewegen.delay(500)
-            '''
+            
         
         # nur auf der einen Seite darf erkannt werden 
         if img_side == "r": 
-            bewegen.fahre_vorwaerts()
-            bewegen.delay (10)
-            bewegen.neunzigGradDrehung_rechts()
-            while robot.step(timeStep) != -1 and erkennen.groeßte_richtung() == 1:
-                bewegen.fahre_vorwaerts()
-            bewegen.neunzigGradDrehung_links()
+           
             #bewegen.abstand()
             #print("drehe")
             #print("L: vl:" + str(round(rangeImage[1088],3)) + "hl:" + str(round(rangeImage[1472],3)) + "vr" + str(round(rangeImage[1216],3)) + "vl" + str(round(rangeImage[1344],3)))
@@ -1218,23 +1251,15 @@ class identify:
             if (sign != ""):
               com.send(sign)
             
-            #bewegen.fahre_vorwaerts()
-            #bewegen.delay(500)
-            bewegen.neunzigGradDrehung_rechts()
-            while robot.step(timeStep) != -1 and erkennen.groeßte_richtung() == 1:
-                bewegen.fahre_vorwaerts()
-            bewegen.neunzigGradDrehung_links()
+            bewegen.fahre_vorwaerts()
+            bewegen.delay(500)
+           
 
 
 
         # nur auf der einen Seite darf erkannt werden 
         if img_side == "l": 
-            bewegen.fahre_vorwaerts()
-            bewegen.delay (10)
-            bewegen.neunzigGradDrehung_links()
-            while robot.step(timeStep) != -1 and erkennen.groeßte_richtung() == 1:
-                bewegen.fahre_vorwaerts()
-            bewegen.neunzigGradDrehung_rechts()
+           
             #bewegen.abstand()
             #print("drehe")
             #print("L: vl:" + str(round(rangeImage[1088],3)) + "hl:" + str(round(rangeImage[1472],3)) + "vr" + str(round(rangeImage[1216],3)) + "vl" + str(round(rangeImage[1344],3)))
@@ -1267,12 +1292,9 @@ class identify:
             if (sign != ""):
               com.send(sign)
             
-            #bewegen.fahre_vorwaerts()
-            #bewegen.delay(500)
-            bewegen.neunzigGradDrehung_rechts()
-            while robot.step(timeStep) != -1 and erkennen.groeßte_richtung() == 1:
-                bewegen.fahre_vorwaerts()
-            bewegen.neunzigGradDrehung_links()
+            bewegen.fahre_vorwaerts()
+            bewegen.delay(500)
+            
         
 
 
@@ -2771,7 +2793,7 @@ while robot.step(timeStep) != -1:
     
     com.sendGameInfo()
     com.receive()
-    identify.Bild()
+    #identify.Bild()
     bewegen.fahr_max()
     #erkennen.floorloch()
     #umfahren.loch()
