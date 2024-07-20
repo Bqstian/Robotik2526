@@ -1165,6 +1165,7 @@ class identify:
             #if (sign != ""):
             #  com.send(sign)
 
+
             bewegen.fahre_vorwaerts()
             bewegen.delay(500)
             
