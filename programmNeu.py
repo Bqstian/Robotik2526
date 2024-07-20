@@ -14,7 +14,7 @@ collectImages: bool = False
 debug: bool = True 
 saveImages: bool = True 
 saveMap: bool = True 
-endGameTime: int = 20 
+endGameTime: int = 460 
 numberH:int = 0
 numberS:int = 0
 numberU:int = 0
@@ -1708,7 +1708,7 @@ class comunication:
                     self.onChangePoints(self.score, tup[1])
                 self.score = float(tup[1])
                 self.timeLeft = int(tup[2])
-                #print(self.timeLeft)
+                print(self.timeLeft)
                 ##print(self.timeLeft <= endGameTime)
                 if(self.timeLeft <= endGameTime):
                     self.onGameEnd()
@@ -2646,6 +2646,14 @@ counter:int = 0
 timeNew = com.timeLeft
 counter:int = 0
 
+bewegen.fahre_vorwaerts()
+bewegen.delay(250)
+bewegen.neunzigGradDrehung_links()
+bewegen.neunzigGradDrehung_links()
+bewegen.fahre_vorwaerts()
+bewegen.delay(250)
+bewegen.stoppen()
+
 
 while robot.step(timeStep) != -1:
 
@@ -2770,10 +2778,11 @@ while robot.step(timeStep) != -1:
                 print("Bereits Bild an dieser Stelle gefunden: " + str(teil_a.victims) + ":" + str(teil_a.besuche)) # Doch mit Punkten arbeiten?
     '''
     
+
     com.sendGameInfo()
     com.receive()
     identify.Bild()
-    bewegen.fahr_max()
+    #bewegen.fahr_max()
     #erkennen.floorloch()
     #umfahren.loch()
     #bewegen.stoppen()
