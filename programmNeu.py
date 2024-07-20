@@ -14,7 +14,7 @@ collectImages: bool = False
 debug: bool = True 
 saveImages: bool = True 
 saveMap: bool = True 
-endGameTime: int = 20 
+endGameTime: int = 400 
 numberH:int = 0
 numberS:int = 0
 numberU:int = 0
@@ -1681,6 +1681,7 @@ class comunication:
                 #print(self.timeLeft)
                 ##print(self.timeLeft <= endGameTime)
                 if(self.timeLeft <= endGameTime):
+                    print("beende Runde")
                     self.onGameEnd()
                 if(self.timeLeft <= (self.maxTime / 3) *2 and not allowZone2):
                     allowZone2 = True
@@ -2740,8 +2741,8 @@ while robot.step(timeStep) != -1:
                 print("Bereits Bild an dieser Stelle gefunden: " + str(teil_a.victims) + ":" + str(teil_a.besuche)) # Doch mit Punkten arbeiten?
     '''
     
+    com.sendGameInfo()
     com.receive()
-    com.sendGameInfo
     identify.Bild()
     bewegen.fahr_max()
     #erkennen.floorloch()
