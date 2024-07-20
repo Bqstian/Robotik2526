@@ -215,15 +215,15 @@ class erkennen():
         rangeImage = lidar.getRangeImage(); # Step 4: Retrieve the range image
         #print(str(round(rangeImage[1119],3)) + str(round(rangeImage[1185],3)))
         if round(rangeImage[1119],3) < 0.05:
-            print("halbwand links vorne")
+            #print("halbwand links vorne")
             return 1
         elif round(rangeImage[1185],3) < 0.05:
-            print("halbwand rechts vorne")
+            #print("halbwand rechts vorne")
             return 1
         
     def floorloch(): 
         if usVorne.getValue() > 0.65: 
-            print("Loch weit vorne")
+            #print("Loch weit vorne")
             return 1 
 
         
@@ -437,14 +437,14 @@ class bewegen():
             
     def wand(): 
         if (round(rangeImage[1280] ,3)) < 0.045: 
-            print("rechts wand und correct")
+            #print("rechts wand und correct")
             bewegen.klein_links()
         if (round(rangeImage[1024] ,3)) < 0.045: 
-            print("links wand und correct")
+            #print("links wand und correct")
             bewegen.klein_rechts()
     
     def abstand(): 
-        print("L: vl:" + str(round(rangeImage[1088],3)) + "hl:" + str(round(rangeImage[1472],3)) + "vr" + str(round(rangeImage[1216],3)) + "vl" + str(round(rangeImage[1344],3)))
+        #print("L: vl:" + str(round(rangeImage[1088],3)) + "hl:" + str(round(rangeImage[1472],3)) + "vr" + str(round(rangeImage[1216],3)) + "vl" + str(round(rangeImage[1344],3)))
         #linke Seite
         if ((round(rangeImage[1472],3)) - (round(rangeImage[1088],3))) > 0.45 and (erkennen.ecke()[1] != 9): # auf vorne überprüfen 
             bewegen.klein_rechts() 
@@ -921,8 +921,8 @@ class identify:
             bild = ["r", str(bildR[0]), str(bildR[1]), str(bildR[2]), str(bildR[3]), str(bildR[4]), str(bildR[5])]
         
         if len(bild) > 0:
-            print("Bild auf Kamera " + str(bild[0]) + ": " + str(bild))
-            
+            #print("Bild auf Kamera " + str(bild[0]) + ": " + str(bild))
+            pass
             self.scanImageOld(bild[0])  # ,bild
             return True
         return ""
@@ -954,13 +954,13 @@ class identify:
             #if contArea > 200 and contArea < 900 and ratio > 0.5 and ratio < 1.5 and (x != 0 and y != 0 and x+w != 64 and y+h != 40):
             if ((contArea > 90 and contArea < 900 and ratio > 0.5 and ratio < 1.5) or ( contArea > 35 and ratio > 0.95 and ratio < 1.05)) : #sand (x != 0 and y != 0 and x+w != 64):  # y+h != 40)
                 if debug:
-                    print("Bild x;y: " + str(x) + ";" + str(y) + "  w;h: " + str(w) + ";" + str(h))
-                    print("Flaeche: " + str(contArea))
-                    print("w/h Verhaeltnis: " + str(ratio))
+                    #print("Bild x;y: " + str(x) + ";" + str(y) + "  w;h: " + str(w) + ";" + str(h))
+                    #print("Flaeche: " + str(contArea))
+                    #print("w/h Verhaeltnis: " + str(ratio))
                     pass
                     
                 colours:list = self.countColour(o2_img)
-                print("Farben auf Kamera: " + str(colours))
+                #print("Farben auf Kamera: " + str(colours))
                 if colours == [0,0,0,0]: return ""
                 
                 timeNew = com.timeLeft
@@ -968,11 +968,11 @@ class identify:
             else:
                 if debug:
                     pass
-                    print("Nichts")
-                    print("Bild x;y: " + str(x) + ";" + str(y) + "  w;h: " + str(w) + ";" + str(h))
-                    print("Flaeche: " + str(contArea))
-                    print("w/h Verhaeltnis: " + str(ratio))
-                    print("Nichts2")
+                    #print("Nichts")
+                    #print("Bild x;y: " + str(x) + ";" + str(y) + "  w;h: " + str(w) + ";" + str(h))
+                    #print("Flaeche: " + str(contArea))
+                    #print("w/h Verhaeltnis: " + str(ratio))
+                    #print("Nichts2")
         timeNew = com.timeLeft
         return []
     
@@ -1010,7 +1010,8 @@ class identify:
         
         teil_a:(teil | None) = karte.getTeil(int(bewegen.kästchen_x_Richtung()), int(bewegen.kästchen_z_Richtung()))
         if (teil_a == None): 
-            print("Koordinate unbekannt!!!")
+            #print("Koordinate unbekannt!!!")
+            pass
         else:
             if teil_a.victims != "":     
                 return ""
@@ -1027,7 +1028,8 @@ class identify:
             abst = self.abstand_r(img_r)
 
         if debug: 
-            print(abst)
+            #print(abst)
+            pass
         
         if (abst[0] + abst[1]) > 32:
             return ""
@@ -1040,10 +1042,10 @@ class identify:
         count_white = colours[3]
 
         if debug or True:  # Testweise immer ausgeben
-            print("Red:    " + str(count_red))
-            print("Orange: " + str(count_orange))
-            print("Black:  " + str(count_black))
-            print("White:  " + str(count_white))
+            #print("Red:    " + str(count_red))
+            #print("Orange: " + str(count_orange))
+            #print("Black:  " + str(count_black))
+            #print("White:  " + str(count_white))
             pass
         
         if (count_black == 0 and count_white == 0 and count_red == 0 and count_orange == 0):
@@ -1054,7 +1056,7 @@ class identify:
             ## TODO TODO TODO
         
         # Wenn nicht Rechteck an Farbe erkennen
-        if debug: print("F, P, C, O")
+        #if debug: print("F, P, C, O")
         #if saveImages: cam_c.saveImage(imagePath + "_red.png", 1)
     
         
@@ -1129,7 +1131,7 @@ class identify:
         return "U"
         
     def scanImageOld(self, img_side:str):
-        print("Bild auf Seite: " + str(img_side))
+        #print("Bild auf Seite: " + str(img_side))
         bewegen.stoppen()
         bewegen.delay(30)
         
@@ -1171,7 +1173,7 @@ class identify:
         if img_side == "r": 
             #bewegen.abstand()
             #print("drehe")
-            print("L: vl:" + str(round(rangeImage[1088],3)) + "hl:" + str(round(rangeImage[1472],3)) + "vr" + str(round(rangeImage[1216],3)) + "vl" + str(round(rangeImage[1344],3)))
+            #print("L: vl:" + str(round(rangeImage[1088],3)) + "hl:" + str(round(rangeImage[1472],3)) + "vr" + str(round(rangeImage[1216],3)) + "vl" + str(round(rangeImage[1344],3)))
             
             colours:list = self.countColour(self.getImage(cam_r))
             img_r = self.getImage(cam_r)
@@ -1209,7 +1211,7 @@ class identify:
         if img_side == "l": 
             #bewegen.abstand()
             #print("drehe")
-            print("L: vl:" + str(round(rangeImage[1088],3)) + "hl:" + str(round(rangeImage[1472],3)) + "vr" + str(round(rangeImage[1216],3)) + "vl" + str(round(rangeImage[1344],3)))
+            #print("L: vl:" + str(round(rangeImage[1088],3)) + "hl:" + str(round(rangeImage[1472],3)) + "vr" + str(round(rangeImage[1216],3)) + "vl" + str(round(rangeImage[1344],3)))
             colours:list = self.countColour(self.getImage(cam_l))
             img_l = self.getImage(cam_l)
             #print("Farben auf Kamera 'C': " + str(colours))
@@ -1641,21 +1643,41 @@ class comunication:
         self.emi.send(map_evaluate_request)
     
     def receive(self) -> int:
-        while self.rec.getQueueLength() > 0:
+        #print("in recieve")
+        """
+        message = struct.pack('c', 'G'.encode())
+        self.emi.send(message)
+        if self.rec.getQueueLength() > 0:
+            receivedData = self.rec.getBytes()
+            tup = struct.unpack('c f i i', receivedData)
+            if tup[0].decode("utf-8") == 'G':
+                print(f'Game Score: {tup[1]} Remaining time: {tup[2]}')
+                self.rec.nextPacket()
+        print(" if block vorbei jetzt ")
+        """
+        if self.rec.getQueueLength() > 0:
             data = self.rec.getBytes()
+            #print("type: " + str(type(data)))
             if len(data) > 3:       # G:12      L:1
-                tup = struct.unpack('c f i', data)
+                #print("data an stelle 0: " + str(data[0]))
+                #print("data an stelle 1: " + str(data[1]))
+                #print("data an stelle 2: " + str(data[2]))
+                robot.step(timeStep)
+                tup = struct.unpack('c f i i', data)
             else:
                 tup = struct.unpack('c', data)
+
             sign:str = tup[0].decode("utf-8")
+            
             if sign == "L":
                 self.onLOP()
+
             elif sign == "G":
                 if(self.score != tup[1]):
                     self.onChangePoints(self.score, tup[1])
                 self.score = float(tup[1])
                 self.timeLeft = int(tup[2])
-                ##print(self.timeLeft)
+                #print(self.timeLeft)
                 ##print(self.timeLeft <= endGameTime)
                 if(self.timeLeft <= endGameTime):
                     self.onGameEnd()
@@ -1669,6 +1691,7 @@ class comunication:
             self.rec.nextPacket()
         return 0
     
+    
     def onLOP(self):
         #print("LOP")
         pass
@@ -1678,14 +1701,18 @@ class comunication:
         pass
 
     def onGameEnd(self):
-        if self.mapSend: 
-            self.sendEnd()
-            return 
+        #if self.mapSend: 
+        #    self.sendEnd()
+        #    return 
         #print("Beende die Runde")
-        karte.uebersetzung()
+        #karte.uebersetzung()
         #if saveMap: karte.speichern(karte.map)
-        self.sendMap(karte.map)
-        self.mapSend = True
+        #self.sendMap(karte.map)
+        #self.mapSend = True
+        print("I packed " + str(numberO) + " pineapple juices.")
+        print("I took " + str(numberF) + " eggs.")
+        print("I got " + str(numberH) + " milks.")
+        print("I picked up " + str(numberS) + " breads.")
         self.sendEnd()
         robot.step(timeStep)
         pass
@@ -2602,11 +2629,11 @@ while robot.step(timeStep) != -1:
     g = colorSensor.imageGetGreen(image, 1, 0, 0)
     b = colorSensor.imageGetBlue(image, 1, 0, 0)
 
-    print ("r" + str(r) + "g" + str(g) + "b" + str(b)) 
+    #print ("r" + str(r) + "g" + str(g) + "b" + str(b)) 
     rangeImage = lidar.getRangeImage()  # Step 4: Retrieve the range image
     ##print(" LIDAR: " + str(len(rangeImage)) + " ", end='')
-    print("LIDAR: links:" + str(round(rangeImage[1024],3)) + "vorne " + str(round(rangeImage[1152],3)) + " rechts:" + str(round(rangeImage[1280],3)) + "hinten" + str(round(rangeImage[1408],3)) )
-    print("L: vl:" + str(round(rangeImage[1088],3)) + "vh:" + str(round(rangeImage[1472],3)) + "vr" + str(round(rangeImage[1216],3)))
+    #print("LIDAR: links:" + str(round(rangeImage[1024],3)) + "vorne " + str(round(rangeImage[1152],3)) + " rechts:" + str(round(rangeImage[1280],3)) + "hinten" + str(round(rangeImage[1408],3)) )
+    #print("L: vl:" + str(round(rangeImage[1088],3)) + "vh:" + str(round(rangeImage[1472],3)) + "vr" + str(round(rangeImage[1216],3)))
     #print("start:" +str(start))
     #print("Distance:" + str(usVorne.getValue()))
     #aktuellesX = bewegen.kästchen_x_Richtung()
@@ -2712,8 +2739,8 @@ while robot.step(timeStep) != -1:
                 print("Bereits Bild an dieser Stelle gefunden: " + str(teil_a.victims) + ":" + str(teil_a.besuche)) # Doch mit Punkten arbeiten?
     '''
     
-    #com.receive()
-    #com.sendGameInfo
+    com.receive()
+    com.sendGameInfo
     identify.Bild()
     bewegen.fahr_max()
     #erkennen.floorloch()
