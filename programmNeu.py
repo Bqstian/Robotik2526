@@ -1033,10 +1033,10 @@ class identify:
         count_white = colours[3]
 
         if debug or True:  # Testweise immer ausgeben
-            print("Red:    " + str(count_red))
-            print("Orange: " + str(count_orange))
-            print("Black:  " + str(count_black))
-            print("White:  " + str(count_white))
+           # print("Red:    " + str(count_red))
+            #print("Orange: " + str(count_orange))
+           # print("Black:  " + str(count_black))
+           # print("White:  " + str(count_white))
             pass
         
         if (count_black == 0 and count_white == 0 and count_red == 0 and count_orange == 0):
